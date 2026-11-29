@@ -45,17 +45,17 @@
       <p>We think that label is the wrong default. The model needs the question to answer it. It does not need to know who you are, and nobody needs to keep the question once it has been answered.</p>
 
       <h2>Two costs, one fix</h2>
-      <p>The first cost of AI is money. List prices are set for the many and negotiated down for the few. A large company with a committed-use contract pays less per token than a student, a freelancer or a five-person startup. Volume earns discounts; individuals rarely reach volume.</p>
+      <p>The first cost of AI is money, and it is often hidden. Plans bundle usage into a monthly fee, so you rarely know what a single question cost or what the model maker charges for it.</p>
       <p>The second cost is knowledge about you. To use most AI products you open an account, which means an email, then a payment method, which means your legal name. Your prompts are logged for safety review and product analytics, and sometimes for training. Each of those is reasonable on its own. Together they produce a detailed, durable record of what you were thinking about.</p>
-      <blockquote class="pull" style="--k:var(--accent)">Pool enough people behind one key and both costs fall at once: the price drops because the volume is real, and the identity drops because the host only ever sees the pool.<cite>The core idea</cite></blockquote>
-      <p>That is the whole trick, and it is an old one. A cooperative buys in bulk for its members. A mixnet hides each sender in a crowd. Glim does both for AI inference.</p>
+      <blockquote class="pull" style="--k:var(--accent)">Pool everyone behind one key and show the price in the open: the identity drops because the host only ever sees the pool, and the cost stops being a mystery because every call shows the list price beside what you paid.<cite>The core idea</cite></blockquote>
+      <p>That is the whole idea, and it is an old one. A mixnet hides each sender in a crowd. A good receipt itemises every line. Glim does both for AI inference.</p>
 
       <h2 id="privacy">What privacy should mean here</h2>
       <p>“Private” is used loosely, so we want to be precise about what we promise and what we do not.</p>
       <h3>Anonymized</h3>
-      <p>On the Anonymized tier, your request reaches the model under one pooled Glim key. Before it leaves our servers we remove your wallet, IP address, user agent and client details, and we rebuild the request from an allow-list of fields, so nothing we did not intend to forward gets through. We keep no copy of your prompt or the reply. The model host can still read the content, under its own policy, but it cannot tell whose content it is.</p>
-      <h3>Sealed</h3>
-      <p>On the Sealed tier, the model runs inside attested hardware with encrypted memory. Neither the host nor Glim can read the content. Before we forward anything, we check the enclave's signed measurement against the published build, and every reply comes back with an attestation record you can verify yourself.</p>
+      <p>Every model on Glim today is Anonymized. Your request reaches the model under one pooled Glim key. Before it leaves our servers we remove your wallet, IP address, user agent and client details, and we rebuild the request from an allow-list of fields, so nothing we did not intend to forward gets through. We keep no copy of your prompt or the reply. The model host can still read the content, under its own policy, but it cannot tell whose content it is.</p>
+      <h3>Sealed, next</h3>
+      <p>A Sealed tier is on our roadmap: the model would run inside attested hardware with encrypted memory, so neither the host nor Glim could read the content, and every reply would carry an attestation record you can verify yourself. It needs a confidential-computing provider and is not running yet.</p>
       <h3>What we keep</h3>
       <p>Billing rows hold the model, the token count, the cost and the key, never the content. We keep them for 90 days, then only daily totals. Error logs are content-free and kept for 7 days. Your chat history lives in your browser, where you can export it or wipe it.</p>
 
@@ -78,21 +78,21 @@
       <p>It also changes how payment works. You send USDC to an address that is yours alone. There is no card on file, no subscription to forget, no minimum, and no processor building a profile of your spending.</p>
 
       <h2>Why prices should be shown, not hidden</h2>
-      <p>Most products show a monthly plan and leave the real cost of each request unknowable. We show every call's cost beside the maker's list price, and every list price beside the date we checked it. Each call holds its worst case and charges only what it used, so a failed call costs nothing.</p>
-      <p>If the discount is real, showing it costs us nothing. If it is not, you deserve to know.</p>
+      <p>Most products show a monthly plan and leave the real cost of each request unknowable. We charge every model at its provider's list price plus a 10% fee, and we show both numbers on every call, with the date we last checked the list price. Each call holds its worst case and charges only what it used, so a failed call costs nothing.</p>
+      <p>The fee pays for the gateway that keeps your identity off the request. Showing it costs us nothing, and you deserve to know it.</p>
 
       <h2>Why a token</h2>
-      <p>$GLIM exists to give the people who use Glim a share of what its market produces. A fixed 3% tax on every swap is split three ways: a quarter of a percent is burned, three quarters of a percent is paid hourly to holders as platform credit, and two percent funds development. Holder Credit can only buy inference. It turns trading into AI for the people who hold the token.</p>
+      <p>$GLIM, which launches on Montra on Elysium and is not live yet, exists to give the people who use Glim a share of what its market produces. A fixed 3% tax on every swap is split three ways: a quarter of a percent is burned at swap time, three quarters of a percent is paid hourly to holders as platform credit, and two percent funds development. Holder Credit can only buy inference. It turns trading into AI for the people who hold the token.</p>
 
       <h2>What we will not claim</h2>
       <ul>
-        <li>We cannot make content anonymous. A prompt that names you names you. Use the Sealed tier for content that must stay unreadable.</li>
+        <li>We cannot make content anonymous. A prompt that names you names you. Until a Sealed tier runs, do not send content that must stay unreadable to the model host.</li>
         <li>We cannot stop a model host from reading Anonymized content; we can only stop it from knowing whose it is.</li>
-        <li>Not every model is cheaper by the same amount. Some sit close to list, and we say so on each one.</li>
+        <li>Glim is not cheaper than going to the provider directly: you pay the list price plus 10%, and we say so on every model and every receipt.</li>
       </ul>
 
       <h2>The default we want</h2>
-      <p>We want asking a model a question to feel like asking a librarian: you get the answer, you leave, and nobody writes your name in a book. Glim is our attempt to make that the default for AI, at a price that does not depend on who you are.</p>
+      <p>We want asking a model a question to feel like asking a librarian: you get the answer, you leave, and nobody writes your name in a book. Glim is our attempt to make that the default for AI, at a price you can see before you ask.</p>
     </div>
   </section>
 
@@ -100,7 +100,7 @@
     <canvas class="scene" id="th-cta"></canvas>
     <div class="eyebrow"><svg class="t-lime"><use href="#i-arrow"/></svg>Try it</div>
     <h2>Ask your first question<br><em class="t-lime" style="font-style:normal">without an account</em></h2>
-    <p>Connect a wallet, or use a demo wallet, and pick any of 60 models. The model gets your question and nothing else.</p>
+    <p>Connect a wallet and pick any of <span data-c="available">39</span> models. The model gets your question and nothing else.</p>
     <div class="ctas"><a class="btn primary" href="chat.html">Open Glim Chat</a><a class="btn" href="whitepaper.html">Read the whitepaper</a><a class="btn" href="docs.html#privacy">Privacy in the docs</a></div>
   </section>
 </main>
@@ -117,5 +117,6 @@
   GlimPage.progress(document.getElementById('progress'));
   if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 80);
 </script>
+<script>try{const C=window.GlimData.COUNTS;document.querySelectorAll('[data-c="available"]').forEach(e=>e.textContent=C.available)}catch(e){}</script>
 </body>
 </html>

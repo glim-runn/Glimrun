@@ -19,7 +19,7 @@ config.js → data.js → scenes.js → site.js → media.js → page script
 | File | Role |
 |---|---|
 | `config.js` | Mode (`api`), public links, contract address |
-| `data.js` | The model catalog: 60 models with price, list price, kind, maker. The server reads this same file, so prices have one source |
+| `data.js` | The model catalog: real models from Anthropic and OpenRouter with list price, Glim price (list + 10%), route and upstream id. The server reads this same file, so prices have one source |
 | `scenes.js` | The dot-matrix engine. Each scene draws ordinary canvas shapes into a low-resolution buffer; the engine upscales it and masks it with a square-dot pattern, adds a soft bloom, then draws voxel sprites on top. Scenes only animate while on screen |
 | `site.js` | Shared runtime: nav and footer, wallet sign-in, the store, billing, API keys, the chat engine, IndexedDB, toasts and modals, and the live-mode adapter |
 | `media.js` | In-browser generators for demo mode: a dot-matrix image from the prompt, a WebM recorded from a canvas, a WAV rendered with `OfflineAudioContext` |
@@ -66,8 +66,8 @@ Claude models use the official Anthropic SDK with server-side refusal fallback o
 
 Both jobs start only when their settings are present.
 
-- **Deposits.** Each wallet gets an index at first sign-in and a deposit address derived from `DEPOSIT_XPUB`. The watcher polls `USDC.Transfer` logs from the last processed block and credits after `DEPOSIT_CONFIRMATIONS`. Each `txHash:logIndex` is credited once.
-- **Holder Credit.** Every 5 minutes the server snapshots $GLIM balances from `Transfer` logs. At the top of each hour it values the USDC received by `HOLDER_CREDIT_WALLET` in that hour and pays it as credit to wallets whose average balance was worth at least `HOLDER_MIN_USD`, pro rata. Wallets that never signed in receive their share when they first do.
+- **Deposits.** Deposits run on their own network, set by the `DEPOSIT_*` settings: USDC on HyperEVM today, Elysium once its mainnet is live. Each wallet gets an index at first sign-in and a deposit address derived from `DEPOSIT_XPUB`. The watcher polls `USDC.Transfer` logs from the last processed block and credits after `DEPOSIT_CONFIRMATIONS`. Each `txHash:logIndex` is credited once.
+- **Holder Credit** (starts when $GLIM launches). Every 5 minutes the server snapshots $GLIM balances from `Transfer` logs. At the top of each hour it values the USDC received by `HOLDER_CREDIT_WALLET` in that hour and pays it as credit to wallets whose average balance was worth at least `HOLDER_MIN_USD`, pro rata. Wallets that never signed in receive their share when they first do.
 
 ## 3. The token
 

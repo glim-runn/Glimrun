@@ -202,3 +202,6 @@ footer { border-top: 0; background-image: repeating-linear-gradient(90deg, var(-
 /* $GLIM launch switch (site.js sets html.token-live or html.token-soon from config.js) */
 html.token-soon [data-live], html.token-live [data-soon] { display: none !important; }
 .chip.soon { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+
+/* List prices are shown beside the Glim price, not struck through: Glim charges list price + a 10% fee, so nothing is discounted. */
+s { text-decoration: none; color: var(--text-3); }

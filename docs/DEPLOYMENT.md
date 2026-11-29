@@ -12,10 +12,10 @@ There are two ways to run Glim in public:
 | A domain | Both |
 | `SESSION_SECRET` (32+ random bytes) | Full Glim |
 | `ANTHROPIC_API_KEY` | Claude models |
-| An OpenAI-compatible upstream (for example OpenRouter): `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY` | Every other model |
-| `MEDIA_BASE_URL`, `MEDIA_API_KEY` | Image, video, music (optional) |
-| `RPC_URL`, `USDC_ADDRESS`, `DEPOSIT_XPUB` | USDC deposits |
-| The deployed $GLIM token and pair, and `HOLDER_CREDIT_WALLET` | Holder Credit |
+| OpenRouter: `UPSTREAM_BASE_URL=https://openrouter.ai/api/v1`, `UPSTREAM_API_KEY` | Every non-Claude chat model and all image models |
+| `DEPOSIT_XPUB` (from `node server/scripts/new-deposit-wallet.js`) | USDC deposits on HyperEVM; the other deposit values are preset in `render.yaml` |
+| `MEDIA_BASE_URL`, `MEDIA_API_KEY` | Video and music, once a provider is chosen (optional) |
+| `RPC_URL`, `USDC_ADDRESS`, the deployed $GLIM token and pair, and `HOLDER_CREDIT_WALLET` | Holder Credit, once $GLIM launches on Elysium |
 
 Generate a session secret:
 

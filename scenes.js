@@ -524,6 +524,9 @@ const MAKER = {
   MiniMax: (c, W, H) => { [4, 8, 10, 6, 3].forEach((h, i) => rect(c, 2 + i * 2.6, H / 2 - h / 2, 1.5, h, rgba(C.pink, .95))); },
   'Black Forest Labs': (c, W, H) => { c.fillStyle = rgba('#ededed', .9); c.beginPath(); c.moveTo(W / 2, 2); c.lineTo(W - 2, H - 2); c.lineTo(2, H - 2); c.fill(); },
   PixVerse: (c, W, H) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) rect(c, 2 + i * 4, 2 + j * 4, 3, 3, rgba(C.pink, .9)); },
+  Mistral: (c, W, H) => { const cols = [C.orange, '#ffb37a', C.orange, '#d95f0e']; for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) if (r === 0 ? i % 4 === 0 : r === 1 ? i !== 2 : true) rect(c, 2 + i * 2.4, 2 + r * 2.8, 2, 2.4, rgba(cols[r], .95)); },
+  Meta: (c, W, H) => { c.strokeStyle = rgba(C.blue, .95); c.lineWidth = 2; c.beginPath(); c.ellipse(W * .32, H / 2, W * .18, H * .26, 0, 0, TAU); c.moveTo(W * .86, H / 2); c.ellipse(W * .68, H / 2, W * .18, H * .26, 0, 0, TAU); c.stroke(); },
+  _default: (c, W, H) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) rect(c, 2 + i * 4, 2 + j * 4, 3, 3, rgba(C.violet, .35 + ((i + j) % 2) * .55)); },
 };
 
 window.Glim = { mount, heroDraw, heroOverlay, ICONS, S, MAKER, voxels, GLIM, PAL };

@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Glim">
 <meta property="og:title" content="Glim Docs — quickstart, API reference and guides">
-<meta property="og:description" content="The Glim API: one OpenAI-compatible endpoint for 60 chat, image, video and music models, below list price and without your identity.">
+<meta property="og:description" content="The Glim API: one OpenAI-compatible endpoint for chat and image models at the list price plus a 10% fee, without your identity.">
 <meta property="og:url" content="https://glim.run/docs.html">
 <meta property="og:image" content="https://glim.run/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@glimrun">
 <meta name="twitter:image" content="https://glim.run/og.png">
-<meta name="description" content="The Glim API: one OpenAI-compatible endpoint for 60 chat, image, video and music models, below list price and without your identity.">
+<meta name="description" content="The Glim API: one OpenAI-compatible endpoint for chat and image models at the list price plus a 10% fee, without your identity.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
     <canvas class="scene" id="docs-canvas"></canvas>
     <div class="eyebrow"><svg class="t-teal"><use href="#i-doc"/></svg>Glim Docs<span class="sep"></span><span class="sub">API v1</span></div>
     <h1>Build on <em>one key</em>, call any model</h1>
-    <p>The Glimpoint is an OpenAI-compatible API at <code class="mono">https://glim.run/v1</code>. Point the SDK you already use at it, and 60 chat, image, video and music models answer without ever seeing who you are.</p>
+    <p>The Glimpoint is an OpenAI-compatible API at <code class="mono">https://glim.run/v1</code>. Point the SDK you already use at it, and every chat and image model on Glim answers without ever seeing who you are.</p>
     <div class="docs-search">
       <label><svg><use href="#i-search"/></svg><input id="docs-q" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><kbd>/</kbd></label>
       <div class="search-res" id="docs-res" role="listbox"></div>
@@ -50,19 +50,19 @@
 <!-- ======================= GETTING STARTED ======================= -->
 <section class="doc" id="introduction" data-group="Getting started" data-title="Introduction">
   <h2>Introduction</h2>
-  <p class="lede">Glim is private AI inference below list price. One wallet, one balance and one Glim API key reach every chat, image, video and music model on the network.</p>
+  <p class="lede">Glim is private AI inference, priced in the open. One wallet, one balance and one Glim API key reach every chat and image model on the network; video and music are coming soon.</p>
   <h3 id="what-glim-does">What Glim does</h3>
   <p>Every request you send reaches the model under one pooled key. Before it leaves our servers we remove your wallet, IP address, user agent and client details, so the host sees the question and never you. We keep no copy of prompts or outputs.</p>
   <ul>
     <li><b>One endpoint.</b> The Glimpoint speaks the OpenAI wire format, so the chat SDKs you use today keep working once you change the base URL.</li>
-    <li><b>Below list price.</b> Most models sit up to 50% below the list price each maker publishes, and most Claude models 55% below. Every response carries what it cost beside what it would have cost at list.</li>
+    <li><b>Priced in the open.</b> Every model costs its provider's list price plus a 10% Glim fee. Every response carries what it cost beside the list price.</li>
     <li><b>Held, then settled.</b> Each call holds its worst case and charges only what it used. A call that fails before any output releases its hold in full.</li>
     <li><b>No account.</b> You sign one message with a wallet. No email, no password, no form.</li>
   </ul>
   <h3 id="base-url">Base URL</h3>
   <pre class="code-block" data-lang="bash">https://glim.run/v1</pre>
   <h3 id="where-next">Where to go next</h3>
-  <p>New here? Start with the <a href="#quickstart">Quickstart</a>. Moving an existing app? Read <a href="#sdks">SDKs</a>. Building with an AI coding tool? Add the <a href="#mcp-server">MCP server</a>.</p>
+  <p>New here? Start with the <a href="#quickstart">Quickstart</a>. Moving an existing app? Read <a href="#sdks">SDKs</a>. Building with an AI coding tool? Read about the <a href="#mcp-server">MCP server</a>, coming next.</p>
 </section>
 
 <section class="doc" id="quickstart" data-group="Getting started" data-title="Quickstart">
@@ -70,7 +70,7 @@
   <p class="lede">From a wallet to your first streamed reply in about two minutes.</p>
   <ol class="steps-doc">
     <li><b>Connect a wallet.</b> Open <a href="console.html">Glim Console</a> and sign one message. It costs nothing and sends no transaction. Your wallet is stored only as a hash.</li>
-    <li><b>Top up.</b> Send USDC on HyperEVM to the deposit address shown under <a href="console.html#billing">Billing</a>. There is no minimum. Paying in $GLIM is credited at face value.</li>
+    <li><b>Top up.</b> Send USDC on HyperEVM to the deposit address shown under <a href="console.html#billing">Billing</a>. There is no minimum. Paying in $GLIM opens when the token launches.</li>
     <li><b>Create a key.</b> Under <a href="console.html#keys">API keys</a>, press <i>Create key</i>. The secret starts with <code>glim_</code> and is shown once. Store it as an environment variable.</li>
     <li><b>Send your first request.</b></li>
   </ol>
@@ -128,57 +128,59 @@ console.log(reply.choices[0].message.content);</pre>
 <section class="doc" id="models" data-group="Getting started" data-title="Models">
   <h2>Models</h2>
   <p class="lede">Every model on the Glimpoint, live from the catalog, with its id, kind, price and list price.</p>
-  <p>Use the <b>id</b> as the <code>model</code> field. Prices are in USD: per 1M tokens (input / output) for chat, per image, per second of video and per song.</p>
+  <p>Use the <b>id</b> as the <code>model</code> field. Prices are in USD: per 1M tokens (input / output) for chat and about one image for image models. Each price is the list price plus the 10% Glim fee. Video and music models are listed as coming soon.</p>
   <div class="model-filter"><input class="inp" id="model-q" placeholder="Filter models, e.g. claude, video, google"><select class="inp" id="model-kind" style="width:auto"><option value="">All kinds</option><option>chat</option><option>image</option><option>video</option><option>music</option></select></div>
-  <div class="tbl-wrap"><table class="tbl" id="model-table"><thead><tr><th>Model</th><th>id</th><th>Kind</th><th>Maker</th><th class="num">Price</th><th class="num">List</th><th class="num">Below list</th></tr></thead><tbody></tbody></table></div>
+  <div class="tbl-wrap"><table class="tbl" id="model-table"><thead><tr><th>Model</th><th>id</th><th>Kind</th><th>Maker</th><th class="num">Price</th><th class="num">List</th><th class="num">Glim fee</th></tr></thead><tbody></tbody></table></div>
   <p class="muted" style="font-size:13px" id="model-count"></p>
-  <p>The same list is served by <a href="#models-endpoint"><code>GET /v1/models</code></a>. Models marked <span class="pill live">Sealed</span> run in attested hardware; see <a href="#sealed">Sealed models</a>.</p>
+  <p>The models a server can run right now are served by <a href="#models-endpoint"><code>GET /v1/models</code></a>. Every model is Anonymized today; see <a href="#privacy">Privacy</a>.</p>
 </section>
 
 <section class="doc" id="pricing" data-group="Getting started" data-title="Pricing & holds">
   <h2>Pricing &amp; holds</h2>
-  <p class="lede">Each call holds its worst case, charges only what it used, and releases the rest at once.</p>
+  <p class="lede">Every model costs its provider's list price plus a 10% Glim fee. Each call holds its worst case, charges only what it used, and releases the rest at once.</p>
   <h3 id="how-holds-work">How a call is billed</h3>
   <ol>
-    <li><b>Hold.</b> Before the request leaves, Glim reserves the most the call could cost: the input tokens plus <code>max_tokens</code> of output (default 16,000), or the full length of a media job.</li>
+    <li><b>Hold.</b> Before the request leaves, Glim reserves the most the call could cost: the input tokens plus <code>max_tokens</code> of output (default 16,000) at the Glim price, or a worst case of image tokens for an image.</li>
     <li><b>Run.</b> The model answers. If your balance cannot cover the hold, the call fails with <code>402 insufficient_balance</code> and nothing is sent.</li>
-    <li><b>Settle.</b> When the response ends, Glim charges the tokens or units actually used at the Glim price.</li>
+    <li><b>Settle.</b> When the response ends, Glim charges the tokens actually used at the Glim price (list + 10%). For images it charges the provider's reported cost plus 10%.</li>
     <li><b>Release.</b> The rest of the hold returns to your balance. A call that fails before any output releases its hold in full.</li>
   </ol>
   <h3 id="worked-example">Worked example</h3>
-  <p>A request to <code>claude-sonnet-5.5</code> ($0.90 / $4.50 per 1M tokens) with 1,200 input tokens and the default 16,000 <code>max_tokens</code>:</p>
+  <p>A request to <code>claude-sonnet-5.5</code> (list $2.00 / $10.00, Glim $2.20 / $11.00 per 1M tokens) with 1,200 input tokens and the default 16,000 <code>max_tokens</code>:</p>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Calculation</th><th class="num">Amount</th></tr></thead><tbody>
-    <tr><td>Hold</td><td>1,200 × $0.90 / 1M + 16,000 × $4.50 / 1M</td><td class="num">$0.073080</td></tr>
+    <tr><td>Hold</td><td>1,200 × $2.20 / 1M + 16,000 × $11.00 / 1M</td><td class="num">$0.178640</td></tr>
     <tr><td>Used</td><td>1,200 in, 380 out</td><td class="num"></td></tr>
-    <tr><td>Charge</td><td>1,200 × $0.90 / 1M + 380 × $4.50 / 1M</td><td class="num">$0.002790</td></tr>
-    <tr><td>Release</td><td>$0.073080 − $0.002790</td><td class="num">$0.070290</td></tr>
     <tr><td>At list price</td><td>1,200 × $2.00 / 1M + 380 × $10.00 / 1M</td><td class="num">$0.006200</td></tr>
+    <tr><td>Charge</td><td>1,200 × $2.20 / 1M + 380 × $11.00 / 1M</td><td class="num">$0.006820</td></tr>
+    <tr><td>Of which Glim fee</td><td>$0.006820 − $0.006200</td><td class="num">$0.000620</td></tr>
+    <tr><td>Release</td><td>$0.178640 − $0.006820</td><td class="num">$0.171820</td></tr>
   </tbody></table></div>
   <p>Lower <code>max_tokens</code> when you run many calls at once, so less of your balance is held at any moment.</p>
-  <h3 id="price-headers">Price headers</h3>
-  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Header</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><code>x-glim-held</code></td><td>The worst case held for this call, in USD</td></tr>
-    <tr><td><code>x-glim-charged</code></td><td>What the call cost (sent as a trailer on streams)</td></tr>
-    <tr><td><code>x-glim-list</code></td><td>What it would have cost at the maker's list price</td></tr>
-    <tr><td><code>x-glim-privacy</code></td><td><code>anonymized</code> or <code>sealed</code></td></tr>
+  <h3 id="price-headers">The receipt on every response</h3>
+  <p>Non-streaming responses carry a <code>glim</code> object next to <code>usage</code>; streams send it as a final <code>event: glim</code>.</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><code>glim.held</code></td><td>The worst case held for this call, in USD</td></tr>
+    <tr><td><code>glim.cost</code></td><td>What the call cost, fee included</td></tr>
+    <tr><td><code>glim.list</code></td><td>What it costs at the provider's list price</td></tr>
   </tbody></table></div>
-  <p>Every price and its source is on the <a href="pricing.html">pricing page</a>; each maker's list price is checked on its own page and dated.</p>
+  <p>Every price and its source is on the <a href="pricing.html">pricing page</a>. List prices come from OpenRouter and Anthropic and are dated.</p>
 </section>
 
 <section class="doc" id="privacy" data-group="Getting started" data-title="Privacy">
   <h2>Privacy</h2>
-  <p class="lede">Every model is labelled <b>Anonymized</b> or <b>Sealed</b>.</p>
+  <p class="lede">Every model on Glim today is <b>Anonymized</b>. A <b>Sealed</b> tier is on the roadmap.</p>
   <h3 id="anonymized">Anonymized</h3>
   <p>The request reaches the model host under one pooled Glim key. Before it leaves our servers we remove your wallet, IP address, user agent and client details. We keep no copy of prompts or outputs. The host can still read the content under its own policy, but it cannot tell whose it is.</p>
-  <h3 id="sealed-summary">Sealed</h3>
-  <p>The model runs inside attested hardware whose memory neither the host nor Glim can read. You get an attestation record with each reply. See <a href="#sealed">Sealed models &amp; attestation</a>.</p>
+  <h3 id="sealed-summary">Sealed (planned)</h3>
+  <p>A Sealed tier would run open-weight models inside attested hardware whose memory neither the host nor Glim can read, with an attestation record on each reply. It needs a confidential-computing provider and is not running yet. See <a href="#sealed">Sealed models</a>.</p>
   <h3 id="what-is-kept">What is kept, and for how long</h3>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Kept</th></tr></thead><tbody>
     <tr><td>Your prompt</td><td>Not kept</td></tr>
-    <tr><td>The reply, image, clip or song</td><td>Not kept (media is streamed to you, then deleted)</td></tr>
+    <tr><td>The reply</td><td>Not kept</td></tr>
+    <tr><td>A generated image</td><td>Held in memory for one hour so you can download it, never written to disk</td></tr>
     <tr><td>Wallet</td><td>Stored as a hash; never forwarded to a host</td></tr>
     <tr><td>IP address, user agent, device</td><td>Removed before forwarding; not logged</td></tr>
-    <tr><td>Billing rows (model, token count, cost, key)</td><td>90 days, then only daily totals</td></tr>
+    <tr><td>Billing rows (model, token count, cost, list price, key)</td><td>90 days, then only daily totals</td></tr>
     <tr><td>Error logs</td><td>7 days, content-free</td></tr>
   </tbody></table></div>
   <p>Chat history in Glim Chat lives in your browser, where you can export or wipe it. The reasoning behind this design is in the <a href="thesis.html#privacy">thesis</a>.</p>
@@ -285,13 +287,12 @@ for await (const chunk of stream) {
 <section class="doc" id="images" data-group="API reference" data-title="Images">
   <h2>Images</h2>
   <div class="endpoint"><span class="m post">POST</span>/v1/images/generations</div>
-  <p class="lede">Create an image from a prompt. Priced per image, held before it renders.</p>
+  <p class="lede">Create an image from a prompt. A worst case is held before it renders; you are charged the provider's reported cost plus 10%.</p>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
     <tr><td><code>model</code></td><td>string, required</td><td>An image model id, e.g. <code>nano-banana-2</code></td></tr>
     <tr><td><code>prompt</code></td><td>string, required</td><td>What to draw</td></tr>
     <tr><td><code>n</code></td><td>integer</td><td>1 to 4 images. Each is priced and held</td></tr>
-    <tr><td><code>size</code></td><td>string</td><td><code>1024x1024</code>, <code>1536x1024</code> or <code>1024x1536</code></td></tr>
-    <tr><td><code>response_format</code></td><td>string</td><td><code>b64_json</code> (default) or <code>url</code>; URLs expire after 10 minutes</td></tr>
+        <tr><td><code>response_format</code></td><td>string</td><td><code>b64_json</code> (the only format today)</td></tr>
   </tbody></table></div>
   <div class="lang-tabs" data-try>
 <pre class="code-block" data-lang="bash" data-for="curl">curl https://glim.run/v1/images/generations \
@@ -318,96 +319,52 @@ writeFileSync("lighthouse.png", Buffer.from(img.data[0].b64_json, "base64"));</p
 
 <section class="doc" id="video" data-group="API reference" data-title="Video">
   <h2>Video</h2>
-  <p class="lede">Video renders as an async job: create it, poll it, then download the clip. The full clip length is held when the job starts; you pay only for a clip that arrives.</p>
+  <p class="lede">Video is <b>coming soon</b>. Until a media provider is connected, every video request returns <code>503 coming_soon</code> and nothing is held.</p>
+  <p>The endpoints already exist, so code written against them keeps working when video goes on sale:</p>
   <div class="endpoint"><span class="m post">POST</span>/v1/videos</div>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
-    <tr><td><code>model</code></td><td>string, required</td><td>A video model id, e.g. <code>veo-3.1-fast</code></td></tr>
-    <tr><td><code>prompt</code></td><td>string, required</td><td>What happens in the clip</td></tr>
-    <tr><td><code>seconds</code></td><td>integer</td><td>4, 6 or 8. Default 8</td></tr>
-    <tr><td><code>aspect_ratio</code></td><td>string</td><td><code>16:9</code> (default), <code>9:16</code> or <code>1:1</code></td></tr>
+    <tr><td><code>model</code></td><td>string, required</td><td>A video model id, e.g. <code>veo-3.1</code> (coming soon)</td></tr>
+    <tr><td><code>prompt</code></td><td>string, required</td><td>What to film</td></tr>
   </tbody></table></div>
-  <pre class="code-block" data-lang="bash">curl https://glim.run/v1/videos \
-  -H "Authorization: Bearer $GLIM_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model": "veo-3.1-fast", "seconds": 8, "aspect_ratio": "16:9",
-       "prompt": "A slow dolly shot along a row of server racks, status lights blinking in the dark"}'</pre>
-  <pre class="code-block" data-lang="json">{ "id": "vid_01J9X3M2", "object": "video.job", "status": "queued", "model": "veo-3.1-fast", "seconds": 8, "glim": { "held": 0.48 } }</pre>
   <div class="endpoint"><span class="m get">GET</span>/v1/videos/{id}</div>
-  <p>Poll every few seconds. <code>status</code> moves through <code>queued</code>, <code>running</code> (with <code>progress</code> from 0 to 1), then <code>succeeded</code> or <code>failed</code>. A failed job releases its hold in full.</p>
   <div class="endpoint"><span class="m get">GET</span>/v1/videos/{id}/content</div>
-  <p>Returns the MP4 once the job has succeeded. The file is kept for one hour, then deleted.</p>
-  <div class="lang-tabs" data-try>
-<pre class="code-block" data-lang="py" data-for="py">import time, httpx, os
-H = {"Authorization": f"Bearer {os.environ['GLIM_API_KEY']}"}
-API = "https://glim.run/v1"
-
-job = httpx.post(f"{API}/videos", headers=H, json={
-    "model": "veo-3.1-fast", "seconds": 8,
-    "prompt": "A slow dolly shot along a row of server racks",
-}).json()
-
-while job["status"] in ("queued", "running"):
-    time.sleep(4)
-    job = httpx.get(f"{API}/videos/{job['id']}", headers=H).json()
-
-if job["status"] == "succeeded":
-    open("clip.mp4", "wb").write(httpx.get(f"{API}/videos/{job['id']}/content", headers=H).content)</pre>
-<pre class="code-block" data-lang="js" data-for="ts">const API = "https://glim.run/v1";
-const H = { Authorization: `Bearer ${process.env.GLIM_API_KEY}`, "Content-Type": "application/json" };
-
-let job = await (await fetch(`${API}/videos`, { method: "POST", headers: H,
-  body: JSON.stringify({ model: "veo-3.1-fast", seconds: 8, prompt: "A slow dolly shot along a row of server racks" }) })).json();
-
-while (job.status === "queued" || job.status === "running") {
-  await new Promise(r => setTimeout(r, 4000));
-  job = await (await fetch(`${API}/videos/${job.id}`, { headers: H })).json();
-}
-if (job.status === "succeeded") {
-  const clip = await fetch(`${API}/videos/${job.id}/content`, { headers: H });
-  (await import("node:fs")).writeFileSync("clip.mp4", Buffer.from(await clip.arrayBuffer()));
-}</pre>
-<pre class="code-block" data-lang="bash" data-for="curl">curl https://glim.run/v1/videos/vid_01J9X3M2 -H "Authorization: Bearer $GLIM_API_KEY"
-curl -o clip.mp4 https://glim.run/v1/videos/vid_01J9X3M2/content -H "Authorization: Bearer $GLIM_API_KEY"</pre>
-  </div>
+  <pre class="code-block" data-lang="json">{ "error": { "type": "server_error", "code": "coming_soon", "message": "Veo 3.1 is coming soon." } }</pre>
 </section>
 
 <section class="doc" id="music" data-group="API reference" data-title="Music">
   <h2>Music</h2>
+  <p class="lede">Music is <b>coming soon</b>, the same way as video: requests return <code>503 coming_soon</code> and nothing is held.</p>
   <div class="endpoint"><span class="m post">POST</span>/v1/music</div>
-  <p class="lede">Songs render as jobs, the same way as video. One song is held when the job starts.</p>
-  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
-    <tr><td><code>model</code></td><td>string, required</td><td><code>suno</code>, <code>suno-v6-mini</code> or <code>suno-v6-wild</code></td></tr>
-    <tr><td><code>prompt</code></td><td>string, required</td><td>Style, mood, tempo and instruments</td></tr>
-    <tr><td><code>lyrics</code></td><td>string</td><td>Optional lyrics; leave out for an instrumental</td></tr>
-  </tbody></table></div>
-  <pre class="code-block" data-lang="bash">curl https://glim.run/v1/music \
-  -H "Authorization: Bearer $GLIM_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model": "suno", "prompt": "A calm piano piece with a soft synth pad, slow tempo, late at night"}'</pre>
-  <p>Poll <code>GET /v1/music/{id}</code>, then download the MP3 from <code>GET /v1/music/{id}/content</code>.</p>
+  <div class="endpoint"><span class="m get">GET</span>/v1/music/{id}</div>
+  <div class="endpoint"><span class="m get">GET</span>/v1/music/{id}/content</div>
+  <p>The music model listed today is <code>suno-v6</code>, marked coming soon in the <a href="#models">models table</a>.</p>
 </section>
 
 <section class="doc" id="models-endpoint" data-group="API reference" data-title="Models endpoint">
   <h2>Models endpoint</h2>
   <div class="endpoint"><span class="m get">GET</span>/v1/models</div>
-  <p class="lede">List every model with its kind, price and list price. No key is needed.</p>
+  <p class="lede">List the models this server can run right now, with price, list price and fee. Needs your Glim key.</p>
   <pre class="code-block" data-lang="json">{
   "object": "list",
   "data": [
     {
-      "id": "claude-opus-5.5",
+      "id": "claude-sonnet-5.5",
       "object": "model",
-      "owned_by": "anthropic",
-      "kind": "chat",
-      "context_window": 1000000,
-      "privacy": "anonymized",
-      "price": { "input": 1.80, "output": 9.00, "unit": "per_1m_tokens" },
-      "list_price": { "input": 4.00, "output": 20.00, "checked": "2026-11-26", "source": "platform.claude.com" }
+      "owned_by": "Anthropic",
+      "glim": {
+        "name": "Claude Sonnet 5.5",
+        "kind": "chat",
+        "price": { "in": 2.2, "out": 11 },
+        "list": { "in": 2, "out": 10 },
+        "fee": 0.1,
+        "unit": "per 1M tokens",
+        "context": 1000000,
+        "tier": "anonymized"
+      }
     }
   ]
 }</pre>
-  <div class="endpoint"><span class="m get">GET</span>/v1/models/{id}</div>
-  <p>Returns one model in the same shape.</p>
+  <p>Models whose provider is not configured on the server, and coming-soon models, are left out.</p>
 </section>
 
 <section class="doc" id="balance" data-group="API reference" data-title="Balance endpoint">
@@ -421,34 +378,25 @@ curl -o clip.mp4 https://glim.run/v1/videos/vid_01J9X3M2/content -H "Authorizati
 <section class="doc" id="errors" data-group="API reference" data-title="Errors & limits">
   <h2>Errors &amp; limits</h2>
   <p class="lede">Errors use the OpenAI error shape, with a stable <code>code</code> you can branch on.</p>
-  <pre class="code-block" data-lang="json">{ "error": { "type": "billing_error", "code": "insufficient_balance", "message": "This call holds up to $0.073080 and your spendable balance is $0.012000.", "param": null } }</pre>
+  <pre class="code-block" data-lang="json">{ "error": { "type": "invalid_request_error", "code": "insufficient_balance", "message": "Your spendable balance is $0.012000, and this call holds up to $0.178640." } }</pre>
   <h3 id="error-codes">Status codes</h3>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Status</th><th>code</th><th>Meaning</th><th>Retry?</th></tr></thead><tbody>
-    <tr><td>400</td><td><code>invalid_request</code></td><td>Malformed body or an unknown field value</td><td>No, fix the request</td></tr>
+    <tr><td>400</td><td><code>invalid_request</code>, <code>invalid_json</code>, <code>wrong_model_kind</code></td><td>Malformed body, or a chat model sent to an image endpoint (or the reverse)</td><td>No, fix the request</td></tr>
     <tr><td>401</td><td><code>invalid_api_key</code></td><td>Missing, wrong or revoked key</td><td>No</td></tr>
     <tr><td>402</td><td><code>insufficient_balance</code></td><td>Spendable balance cannot cover the hold</td><td>After a top-up, or with a lower <code>max_tokens</code></td></tr>
-    <tr><td>403</td><td><code>model_not_allowed</code></td><td>The key is restricted and this model is not on its list</td><td>No</td></tr>
-    <tr><td>404</td><td><code>model_not_found</code></td><td>No model with this id</td><td>No</td></tr>
-    <tr><td>408</td><td><code>timeout</code></td><td>The host did not answer in time; the hold is released</td><td>Yes, with backoff</td></tr>
-    <tr><td>413</td><td><code>context_too_long</code></td><td>Input exceeds the model's context window</td><td>No, shorten the input</td></tr>
-    <tr><td>429</td><td><code>rate_limited</code></td><td>Too many requests or tokens per minute for this key</td><td>Yes, after <code>retry-after</code></td></tr>
+    <tr><td>404</td><td><code>model_not_found</code>, <code>job_not_found</code></td><td>No model or job with this id</td><td>No</td></tr>
+    <tr><td>410</td><td><code>file_expired</code></td><td>A generated file is kept in memory for one hour only</td><td>No</td></tr>
+    <tr><td>429</td><td><code>rate_limited</code></td><td>Too many requests for this key or address</td><td>Yes, after <code>retry-after</code></td></tr>
     <tr><td>500</td><td><code>internal_error</code></td><td>Something failed at Glim; the hold is released</td><td>Yes, with backoff</td></tr>
-    <tr><td>502 / 503</td><td><code>upstream_unavailable</code></td><td>The model host is down or overloaded; see <a href="status.html">Status</a></td><td>Yes, with backoff</td></tr>
+    <tr><td>502</td><td><code>upstream_error</code></td><td>The model host failed; the hold is released</td><td>Yes, with backoff</td></tr>
+    <tr><td>503</td><td><code>provider_not_configured</code>, <code>coming_soon</code></td><td>The model's provider is not connected on this server, or the model is not on sale yet</td><td>No</td></tr>
   </tbody></table></div>
   <h3 id="rate-limits">Rate limits</h3>
-  <p>Limits apply per key. Every response carries the current state:</p>
-  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Header</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><code>x-ratelimit-limit-requests</code></td><td>Requests allowed per minute (default 600)</td></tr>
-    <tr><td><code>x-ratelimit-remaining-requests</code></td><td>Requests left in this window</td></tr>
-    <tr><td><code>x-ratelimit-limit-tokens</code></td><td>Tokens allowed per minute (default 2,000,000)</td></tr>
-    <tr><td><code>x-ratelimit-remaining-tokens</code></td><td>Tokens left in this window</td></tr>
-    <tr><td><code>x-ratelimit-reset-requests</code></td><td>Time until the request window resets, e.g. <code>12s</code></td></tr>
-    <tr><td><code>retry-after</code></td><td>On 429, seconds to wait before retrying</td></tr>
-  </tbody></table></div>
+  <p>Each Glim key may make 120 calls a minute, and each address 600 API requests a minute. Over the limit you get <code>429 rate_limited</code> with a <code>retry-after</code> header in seconds.</p>
   <h3 id="retries">Retry guidance</h3>
   <ul>
-    <li>Retry 408, 429, 500, 502 and 503 with exponential backoff and jitter, starting at 1 second and capping at 30. Honour <code>retry-after</code> when it is set.</li>
-    <li>Do not retry 400, 401, 403, 404 or 413: the same request will fail again.</li>
+    <li>Retry 429, 500 and 502 with exponential backoff and jitter, starting at 1 second and capping at 30. Honour <code>retry-after</code> when it is set.</li>
+    <li>Do not retry 400, 401, 404 or 503: the same request will fail again.</li>
     <li>Retries are safe for billing: a failed call releases its hold, so you are never charged twice for one answer.</li>
     <li>The OpenAI SDKs retry twice by default; set <code>max_retries</code> to change it.</li>
   </ul>
@@ -458,42 +406,14 @@ curl -o clip.mp4 https://glim.run/v1/videos/vid_01J9X3M2/content -H "Authorizati
 <!-- ======================= GUIDES ======================= -->
 <section class="doc" id="mcp-server" data-group="Guides" data-title="MCP server">
   <h2>MCP server</h2>
-  <p class="lede">Add Glim's models to any app that speaks the Model Context Protocol: Claude Code, Claude Desktop, Cursor and others.</p>
-  <p>The Glim MCP server lives at <code>https://mcp.glim.example/mcp</code> (streamable HTTP) and authenticates with your Glim API key. It gives the host app these tools:</p>
-  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
-    <tr><td><code>list_models</code></td><td>Lists models, with kind, price and privacy label</td></tr>
-    <tr><td><code>ask_model</code></td><td>Sends a prompt to any chat model and returns the reply and its price</td></tr>
-    <tr><td><code>generate_image</code></td><td>Creates an image and returns it</td></tr>
-    <tr><td><code>generate_video</code>, <code>generate_music</code></td><td>Starts a media job and returns its id</td></tr>
-    <tr><td><code>get_job</code></td><td>Reports a media job's status and, when done, its download link</td></tr>
-    <tr><td><code>get_balance</code></td><td>Returns balance, open holds and Holder Credit</td></tr>
-  </tbody></table></div>
-  <h3 id="mcp-claude-code">Claude Code</h3>
-  <pre class="code-block" data-lang="bash">claude mcp add --transport http glim https://mcp.glim.example/mcp \
-  --header "Authorization: Bearer $GLIM_API_KEY"</pre>
-  <p>Run <code>/mcp</code> inside Claude Code to check that <code>glim</code> is connected, then ask, for example, “use glim to get a second opinion from gpt-6.1-sol on this function”.</p>
-  <h3 id="mcp-json">Other MCP clients</h3>
-  <p>Most clients read a JSON config. Add a <code>glim</code> server:</p>
-  <pre class="code-block" data-lang="json">{
-  "mcpServers": {
-    "glim": {
-      "type": "http",
-      "url": "https://mcp.glim.example/mcp",
-      "headers": { "Authorization": "Bearer glim_..." }
-    }
-  }
-}</pre>
-  <p>For clients that only support stdio, run the bridge package:</p>
-  <pre class="code-block" data-lang="json">{
-  "mcpServers": {
-    "glim": {
-      "command": "npx",
-      "args": ["-y", "@glim/mcp"],
-      "env": { "GLIM_API_KEY": "glim_..." }
-    }
-  }
-}</pre>
-  <div class="callout"><b>Spend control.</b> Create a dedicated key for MCP use so its spend shows separately in Console, and revoke it from there if a tool misbehaves.</div>
+  <p class="lede">An MCP server that adds Glim's models to Claude Code, Claude Desktop, Cursor and other MCP apps is <b>next on the roadmap</b>. It is not released yet.</p>
+  <p>Two things work today:</p>
+  <ul>
+    <li><b>Your MCP servers inside Glim Chat.</b> Under <a href="chat.html">Glim Chat → Connectors</a> you can add your own MCP servers; Claude models can call their tools.</li>
+    <li><b>Glim from any OpenAI-compatible tool.</b> Many coding tools accept a custom OpenAI base URL. Point it at <code>https://glim.run/v1</code> with a Glim key; see <a href="#sdks">SDKs</a>.</li>
+  </ul>
+  <p>When the MCP server ships it will be announced in the <a href="changelog.html">changelog</a> and on <a href="https://x.com/glimrun">@glimrun</a>.</p>
+  <div class="callout"><b>Spend control.</b> Create a dedicated key for each tool so its spend shows separately in Console, and revoke it from there if a tool misbehaves.</div>
 </section>
 
 <section class="doc" id="sdks" data-group="Guides" data-title="SDKs">
@@ -524,39 +444,29 @@ for await (const part of result.textStream) process.stdout.write(part);</pre>
   <p>Anything with an “OpenAI-compatible” or “custom base URL” setting works: LlamaIndex, LiteLLM, Continue, Open WebUI and most editors. Use the model ids from <a href="#models">Models</a>.</p>
 </section>
 
-<section class="doc" id="sealed" data-group="Guides" data-title="Sealed models & attestation">
-  <h2>Sealed models &amp; attestation</h2>
-  <p class="lede">Four open-weight chat models run inside attested hardware, where neither the host nor Glim can read the content.</p>
-  <p>Sealed models today: <span id="sealed-list"></span>. They are available in Glim Chat, Glim Console and the API.</p>
-  <h3 id="how-sealed-works">How it works</h3>
+<section class="doc" id="sealed" data-group="Guides" data-title="Sealed models (planned)">
+  <h2>Sealed models</h2>
+  <p class="lede">A Sealed tier is <b>planned, not running</b>. Every model on Glim today is Anonymized.</p>
+  <p>What Sealed would add on top of Anonymized:</p>
   <ol>
-    <li>The model runs in a confidential-computing enclave on GPUs that encrypt memory. The host operator cannot read it.</li>
-    <li>The enclave produces a signed measurement of the exact code and weights it loaded.</li>
-    <li>Glim checks that measurement against the published one before sending your request, and encrypts the request to the enclave's key. Glim's own servers only see ciphertext.</li>
+    <li>Open-weight models run in a confidential-computing enclave on GPUs that encrypt memory, so the host operator cannot read it.</li>
+    <li>The enclave signs a measurement of the exact code and weights it loaded.</li>
+    <li>Glim checks that measurement before sending your request and encrypts the request to the enclave's key.</li>
     <li>Each reply carries an attestation record you can verify yourself.</li>
   </ol>
-  <pre class="code-block" data-lang="json">"glim": {
-  "privacy": "sealed",
-  "attestation": {
-    "enclave": "verified",
-    "measurement": "9f2c4e…a71e",
-    "issued": "2026-11-29T14:02:11Z",
-    "report_url": "https://glim.run/v1/attestations/att_01J9X5"
-  }
-}</pre>
-  <p>Fetch <code>report_url</code> to get the raw signed report and verify it against the hardware vendor's root certificate.</p>
+  <p>It needs a confidential-computing inference provider. Until one is connected, nothing on Glim is labelled Sealed. Progress is on the <a href="roadmap.html">roadmap</a>.</p>
 </section>
 
 <section class="doc" id="holder-credit" data-group="Guides" data-title="Holder Credit">
   <h2>Holder Credit</h2>
-  <p class="lede">Hold $GLIM, and a share of the swap tax is paid to you every hour as platform credit.</p>
-  <p>Every $GLIM swap pays a fixed 3% tax: 0.25% is burned, 0.75% goes to Holder Credit, and 2% funds development. At the top of every hour the Holder Credit pool is valued in USDC and split across wallets holding about $20 or more of $GLIM, in step with each wallet's average balance over the hour.</p>
+  <p class="lede">Holder Credit starts when $GLIM launches on Montra, on Elysium. The token is not live yet.</p>
+  <p>The design: every $GLIM swap pays a fixed 3% tax. 0.25% is burned at swap time, 0.75% goes to Holder Credit, and 2% funds development. At the top of every hour the Holder Credit pool is valued in USDC and split across wallets holding about $20 or more of $GLIM, in step with each wallet's average balance over the hour.</p>
   <ul>
     <li>Credit is added to your balance by itself and spent before your USDC balance.</li>
     <li>It works for every model, in Glim Chat and through the API.</li>
-    <li><code>GET /v1/balance</code> returns it as <code>holder_credit</code>.</li>
+    <li><code>GET /v1/balance</code> returns it as <code>credit</code>.</li>
   </ul>
-  <p>Live numbers and the next sweep are on the <a href="token.html#holder-credit">token page</a>.</p>
+  <p>The contract address will be announced on <a href="https://x.com/glimrun">@glimrun</a> at launch. Details are on the <a href="token.html#holder-credit">token page</a>.</p>
 </section>
 
 <section class="doc" id="tutorial-first-app" data-group="Guides" data-title="Tutorial: your first app">
@@ -626,8 +536,7 @@ app.listen(3000, () => console.log("Open http://localhost:3000"));</pre>
   <p>Open <code>http://localhost:3000</code> and ask a question. The reply streams in as it is written. Check <a href="console.html#usage">Usage</a> in Console to see the call, its price and its list price.</p>
   <h3 id="tut-next">5. Take it further</h3>
   <ul>
-    <li>Add a model picker: send <code>model</code> from the page, e.g. <code>gpt-6.1-sol</code> or <code>gemini-4-hydrogen</code>.</li>
-    <li>Use a sealed model such as <code>glm-5.3</code> when the content should be unreadable even to the host.</li>
+    <li>Add a model picker: send <code>model</code> from the page, e.g. <code>gpt-6.2-sol</code> or <code>gemini-4-hydrogen</code>.</li>
     <li>Set <code>max_tokens</code> per request to keep holds small when many users chat at once.</li>
   </ul>
 </section>

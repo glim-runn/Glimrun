@@ -408,7 +408,8 @@ async function chatAnthropic({ m, messages, system, onText, signal, connectors }
 
 async function chatOpenAI({ m, messages, system, onText, signal }) {
   const st = state.settings, base = st.oaiBase.replace(/\/+$/, '');
-  const model = (st.oaiPrefix || '') + (m.anthropicId || m.id);
+  // OpenRouter-style endpoints take the provider id (e.g. anthropic/claude-sonnet-5.5); an optional prefix is only for custom gateways.
+  const model = (st.oaiPrefix || '') + (m.upstreamId || m.anthropicId || m.id);
   const res = await fetch(base + '/chat/completions', {
     method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + st.oaiKey },
@@ -510,7 +511,7 @@ const db = {
 
 // ---------- nav + footer ----------
 const NAV = [
-  ['Products', 'chat|console|docs', [['chat.html', 'Glim Chat', 'Every model in one private chat'], ['console.html', 'Glim Console', 'API keys, usage, billing and the Playground'], ['docs.html', 'Glim Docs', 'The quickstart, tutorials and the full API'], ['docs.html#mcp-server', 'MCP server', "Add Glim's models to the AI apps you use"], ['thesis.html#privacy', 'Privacy and Sealed models', 'Your wallet, IP and device stay with us']]],
+  ['Products', 'chat|console|docs', [['chat.html', 'Glim Chat', 'Every model in one private chat'], ['console.html', 'Glim Console', 'API keys, usage, billing and the Playground'], ['docs.html', 'Glim Docs', 'The quickstart, tutorials and the full API'], ['docs.html#mcp-server', 'MCP server', "Add Glim's models to the AI apps you use"], ['thesis.html#privacy', 'Privacy', 'Your wallet, IP and device stay with us']]],
   ['Developers', 'status|changelog|stats', [['console.html', 'Glim Console', 'Usage, billing, the Playground'], ['console.html#keys', 'API keys', 'One Glim API key for many models'], ['docs.html', 'Docs', 'The quickstart and the full API reference'], ['changelog.html', 'Changelog', "Every change you'd notice, newest first"], ['status.html', 'Status', 'Whether every part of Glim answers'], ['stats.html', 'Glim Stats', 'Glim in numbers, live']]],
   ['Learn', 'about|pricing|whitepaper|blog|roadmap|thesis', [['about.html', 'About', 'What Glim is, what we build and how'], ['pricing.html', 'Pricing', "Every model's price beside its list price"], ['whitepaper.html', 'Whitepaper', 'The design in ten pages'], ['blog.html', 'Blog', 'How Glim works, by the people who build it'], ['docs.html#tutorial-first-app', 'Tutorials', 'Build with Glim step by step'], ['roadmap.html', 'Roadmap', 'What runs today, what we build next'], ['thesis.html', 'Thesis', 'AI should cost less and know less about you']]],
 ];
@@ -556,7 +557,7 @@ function footHTML() {
   return `<canvas class="scene footbg" data-scene="footer"></canvas>
   <div class="foot">
     <div><a class="logo" href="index.html"><svg data-logo></svg>glim</a>
-      <p class="about">Glim is private AI inference below list price, where the model sees your question and never you.</p>
+      <p class="about">Glim is private AI inference, priced in the open: every model at its list price plus a 10% fee, where the model sees your question and never you.</p>
       <div class="socials"><a href="${esc(CFG.links.x || 'https://x.com/')}" target="_blank" rel="noopener"><svg style="width:12px;height:12px"><use href="#i-x"/></svg>${esc(X_HANDLE)}</a><a href="${esc(CFG.links.github || 'https://github.com/')}" target="_blank" rel="noopener"><svg style="width:12px;height:12px"><use href="#i-gh"/></svg>GitHub</a><a href="mailto:${esc(CFG.links.email || '')}"><svg style="width:12px;height:12px"><use href="#i-mail"/></svg>${esc(CFG.links.email || '')}</a></div></div>
     <div class="ident"><div><span>identity</span>glim</div><div><span>category</span>Private AI inference</div><div><span>chain</span>Elysium</div></div>
     ${FOOT.map(([h, items]) => `<div class="fcol"><h5>${h}</h5>${items.map(([href, t, c, soon]) => `<a href="${href}"><span class="sq ${c}"></span>${t}${soon ? ' <span class="soon">soon</span>' : ''}</a>`).join('')}</div>`).join('')}

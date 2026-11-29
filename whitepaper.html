@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Glim">
 <meta property="og:title" content="Glim Whitepaper — the design in ten pages">
-<meta property="og:description" content="How Glim delivers private AI inference below list price: architecture, identity removal, the sealed tier, settlement, the $GLIM token and the threat model.">
+<meta property="og:description" content="How Glim delivers private AI inference, priced in the open: architecture, identity removal, settlement, the planned Sealed tier, the $GLIM token and the threat model.">
 <meta property="og:url" content="https://glim.run/whitepaper.html">
 <meta property="og:image" content="https://glim.run/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@glimrun">
 <meta name="twitter:image" content="https://glim.run/og.png">
-<meta name="description" content="How Glim delivers private AI inference below list price: architecture, identity removal, the sealed tier, settlement, the $GLIM token and the threat model.">
+<meta name="description" content="How Glim delivers private AI inference, priced in the open: architecture, identity removal, settlement, the planned Sealed tier, the $GLIM token and the threat model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -49,14 +49,14 @@
 
     <article class="prose" id="wp-body">
       <section class="wp-sec" id="s1"><span class="num">01</span><h2>Abstract</h2>
-        <p class="abstract">Glim is a gateway for AI inference that removes the caller's identity before a request reaches a model, keeps no copy of the content, and sells access to 60 models from 14 makers below each maker's published list price. Users sign in with a wallet, pay in USDC, and see the cost of every call beside its list price. A fixed-supply token, $GLIM, routes a share of its trading tax back to holders as hourly platform credit.</p>
-        <p>This paper describes the design: the request path, how identity is removed, the sealed tier that runs open-weight models inside attested hardware, the hold-and-settle billing model, the token's mechanics, the threats we defend against, and the limits we accept.</p>
+        <p class="abstract">Glim is a gateway for AI inference that removes the caller's identity before a request reaches a model, keeps no copy of the content, and sells access to <span data-c="available">39</span> chat and image models from <span data-c="makers">11</span> makers at each provider's list price plus a 10% fee. Users sign in with a wallet, pay in USDC, and see the cost of every call beside its list price. A fixed-supply token, $GLIM, will route a share of its trading tax back to holders as hourly platform credit once it launches.</p>
+        <p>This paper describes the design: the request path, how identity is removed, the hold-and-settle billing model, the planned Sealed tier that would run open-weight models inside attested hardware, the token's mechanics, the threats we defend against, and the limits we accept. Where something is not running yet, we say so.</p>
       </section>
 
       <section class="wp-sec" id="s2"><span class="num">02</span><h2>Problem</h2>
         <p>Using a frontier model today means handing over three things at once: the question, the identity of the person asking, and a payment relationship that ties the two together for years. Most AI products need an email, a card and a phone number. They log prompts for abuse review, product analytics and training, and they keep those logs long after the conversation is over.</p>
         <p>Developers face a second problem: fragmentation. Each maker has its own account, key, invoice, rate limit and price sheet. Comparing models means comparing contracts.</p>
-        <p>And list prices are high for small buyers. Large customers negotiate committed-use discounts; individuals and small teams pay full price.</p>
+        <p>And the price of a single request is usually hidden inside a monthly plan, so nobody can tell what one question cost or what the maker charges for it.</p>
         <h3>What a better default looks like</h3>
         <ul><li>The model should receive the question, and nothing about the person.</li><li>Nothing sent should be kept after the answer is delivered.</li><li>One key and one balance should reach every model.</li><li>The price should be visible before and after every call, next to the list price.</li></ul>
       </section>
@@ -66,11 +66,11 @@
           <tr><td>Unlinkability</td><td>A host cannot connect two requests to the same person, or any request to a person.</td></tr>
           <tr><td>No retention</td><td>No prompt, reply or media is written to disk. Billing rows hold no content.</td></tr>
           <tr><td>Compatibility</td><td>The API is the OpenAI wire format, so existing SDKs work by changing a base URL.</td></tr>
-          <tr><td>Honest pricing</td><td>Every call reports its charge and its list price. Discounts are real, per model, and dated.</td></tr>
+          <tr><td>Honest pricing</td><td>Every call reports its charge and the provider's list price. The fee is a flat 10%, and list prices are dated.</td></tr>
           <tr><td>No account</td><td>A wallet signature replaces email, password and forms.</td></tr>
           <tr><td>Fail safe</td><td>A failed call costs nothing; a held amount is always released.</td></tr>
         </tbody></table>
-        <p>Non-goals matter too. Glim does not try to hide <em>content</em> from hosts on the Anonymized tier; a host still reads the prompt to answer it. Hiding content is the job of the sealed tier.</p>
+        <p>Non-goals matter too. Glim does not try to hide <em>content</em> from hosts on the Anonymized tier; a host still reads the prompt to answer it. Hiding content is the job of the planned Sealed tier.</p>
       </section>
 
       <section class="wp-sec" id="s4"><span class="num">04</span><h2>Architecture</h2>
@@ -87,7 +87,7 @@
               <rect x="450" y="100" width="110" height="64" fill="#0b0b0e" stroke="#60a5fa"/><text x="505" y="128" text-anchor="middle">Router</text><text x="505" y="146" text-anchor="middle" fill="#85858c" font-size="10">pooled key</text>
               <rect x="626" y="40" width="118" height="44" fill="#0b0b0e" stroke="#2ee6c8"/><text x="685" y="66" text-anchor="middle">Model hosts</text>
               <rect x="626" y="108" width="118" height="44" fill="#0b0b0e" stroke="#2ee6c8"/><text x="685" y="134" text-anchor="middle">Media hosts</text>
-              <rect x="626" y="176" width="118" height="44" fill="#0b0b0e" stroke="#ccff00"/><text x="685" y="198" text-anchor="middle">Sealed enclave</text><text x="685" y="212" text-anchor="middle" fill="#85858c" font-size="10">attested</text>
+              <rect x="626" y="176" width="118" height="44" fill="#0b0b0e" stroke="#ccff00"/><text x="685" y="198" text-anchor="middle">Sealed (planned)</text><text x="685" y="212" text-anchor="middle" fill="#85858c" font-size="10">attested</text>
             </g>
             <g stroke="#5a5a62" fill="none"><path d="M126 128H190"/><path d="M300 132H320"/><path d="M430 132H450"/><path d="M560 132H592V62H626M592 130H626M592 132V198H626"/></g>
             <g fill="#ccff00"><rect x="150" y="125" width="5" height="5"/><rect x="604" y="59" width="5" height="5"/><rect x="604" y="127" width="5" height="5"/><rect x="604" y="195" width="5" height="5"/></g>
@@ -98,7 +98,7 @@
         <h3>Edge</h3><p>Terminates TLS, verifies the API key hash or wallet session, checks the spendable balance and places the hold. The edge is the only component that sees the wallet, and it sees it as a hash.</p>
         <h3>Stripper</h3><p>Rebuilds the request from an allow-list of fields. Anything not on the list is dropped, rather than trying to find and remove identifying fields one by one.</p>
         <h3>Router</h3><p>Chooses a pooled provider key and a region for the model, and streams the response back. Because many users share each pooled key, the host sees one large customer.</p>
-        <h3>Hosts</h3><p>The makers' own APIs, plus third-party hosts for open-weight models, plus the sealed enclaves.</p>
+        <h3>Hosts</h3><p>Anthropic's API for Claude models and OpenRouter for every other model. Sealed enclaves are planned.</p>
       </section>
 
       <section class="wp-sec" id="s5"><span class="num">05</span><h2>Identity removal</h2>
@@ -119,11 +119,11 @@
         </figure>
         <p>Three further measures stop correlation by timing and content:</p>
         <ul><li><b>Pooled keys.</b> Each provider key carries traffic from many users at once.</li><li><b>Shared egress.</b> Requests leave from a pool of addresses shared by all users.</li><li><b>No end-user ids.</b> Fields like <code>user</code> or <code>metadata.user_id</code> are dropped even when a client sends them.</li></ul>
-        <p>The content itself can still identify a person; a prompt that names you names you. Glim cannot fix that on the Anonymized tier, which is why it is labelled clearly and why the sealed tier exists.</p>
+        <p>The content itself can still identify a person; a prompt that names you names you. Glim cannot fix that on the Anonymized tier, which is why it is labelled clearly and why a Sealed tier is planned.</p>
       </section>
 
-      <section class="wp-sec" id="s6"><span class="num">06</span><h2>Sealed tier &amp; attestation</h2>
-        <p>Four open-weight chat models run inside confidential-computing enclaves on GPUs with encrypted memory. The host operator cannot read the enclave's memory, and Glim's servers only relay ciphertext.</p>
+      <section class="wp-sec" id="s6"><span class="num">06</span><h2>Sealed tier &amp; attestation (planned)</h2>
+        <p>This tier is not running yet. The design: open-weight chat models run inside confidential-computing enclaves on GPUs with encrypted memory. The host operator cannot read the enclave's memory, and Glim's servers only relay ciphertext. It needs a confidential-computing inference provider.</p>
         <figure class="fig">
           <svg viewBox="0 0 760 220" role="img" aria-label="Attestation sequence">
             <g font-size="12" fill="#ededed" text-anchor="middle">
@@ -139,14 +139,14 @@
               <path d="M670 196H96" stroke="#ccff00"/><text x="380" y="190" text-anchor="middle">6. encrypted reply + attestation record</text>
             </g>
           </svg>
-          <figcaption>Figure 3. Glim refuses to forward to an enclave whose measurement does not match the published build.</figcaption>
+          <figcaption>Figure 3. In the planned design, Glim refuses to forward to an enclave whose measurement does not match the published build.</figcaption>
         </figure>
-        <p>Each reply carries an attestation record with the measurement, issue time and a link to the raw signed report, so a user can verify it independently against the hardware vendor's root of trust.</p>
+        <p>Each reply would carry an attestation record with the measurement, issue time and a link to the raw signed report, so a user can verify it independently against the hardware vendor's root of trust.</p>
       </section>
 
       <section class="wp-sec" id="s7"><span class="num">07</span><h2>Pricing &amp; settlement</h2>
-        <h3>Why prices sit below list</h3>
-        <p>Glim buys inference in volume under committed-use agreements and passes most of the discount on. It also runs open-weight models on its own capacity. Each model's discount is set per model and shown beside the list price, which is checked on the maker's own page and dated. Most models sit up to 50% below list, most Claude models 55% below, and a few closer to list where Glim's own cost is close to it.</p>
+        <h3>List price plus 10%</h3>
+        <p>Glim charges every model at its provider's list price plus a flat 10% fee. List prices come from Anthropic for Claude models and from OpenRouter for the rest, and each is dated. The fee pays for the gateway that strips identity, settles every call and keeps no content. Both numbers sit on every receipt, so the fee is never hidden.</p>
         <h3>Hold, settle, release</h3>
         <figure class="fig">
           <svg viewBox="0 0 760 150" role="img" aria-label="Hold and settle timeline">
@@ -154,14 +154,14 @@
               <text x="20" y="30">Hold</text><rect x="110" y="18" width="620" height="16" fill="#1c1c22"/><rect x="110" y="18" width="620" height="16" fill="none" stroke="#a78bfa"/>
               <text x="20" y="72">Charge</text><rect x="110" y="60" width="26" height="16" fill="#ccff00"/>
               <text x="20" y="114">Release</text><rect x="136" y="102" width="594" height="16" fill="#60a5fa" opacity=".55"/>
-              <text x="110" y="142" fill="#85858c">worst case: input + max_tokens of output</text><text x="730" y="142" text-anchor="end" fill="#85858c">$0.073080 held · $0.002790 charged · $0.070290 released</text>
+              <text x="110" y="142" fill="#85858c">worst case: input + max_tokens of output</text><text x="730" y="142" text-anchor="end" fill="#85858c">$0.178640 held · $0.006820 charged · $0.171820 released</text>
             </g>
           </svg>
           <figcaption>Figure 4. A typical chat call holds far more than it uses, and the remainder returns at once.</figcaption>
         </figure>
         <p>Holds make it impossible to overspend a balance with concurrent calls, without asking the user to pre-commit an amount. A call that fails before any output releases its hold in full; a stream cut short is charged for the tokens produced.</p>
         <h3>Payment</h3>
-        <p>Users top up with USDC on HyperEVM (moving to Elysium once its mainnet is live) to a deposit address derived for their wallet. There is no card, no subscription and no minimum. $GLIM is accepted at face value; tokens received this way are sold, not burned.</p>
+        <p>Users top up with USDC on HyperEVM (moving to Elysium once its mainnet is live) to a deposit address derived for their wallet. There is no card, no subscription and no minimum. Once $GLIM launches it will be accepted at face value; tokens received this way are sold, not burned.</p>
       </section>
 
       <section class="wp-sec" id="s8"><span class="num">08</span><h2>$GLIM token &amp; Holder Credit</h2>
@@ -183,21 +183,21 @@
       <section class="wp-sec" id="s9"><span class="num">09</span><h2>Security &amp; threat model</h2>
         <table><thead><tr><th>Adversary</th><th>Can</th><th>Cannot</th></tr></thead><tbody>
           <tr><td>Model host (Anonymized)</td><td>Read prompt and reply content</td><td>Learn the wallet, IP or device; link requests to a person</td></tr>
-          <tr><td>Model host (Sealed)</td><td>See ciphertext and timing</td><td>Read content; change the model without failing attestation</td></tr>
+          <tr><td>Model host (Sealed, planned)</td><td>See ciphertext and timing</td><td>Read content; change the model without failing attestation</td></tr>
           <tr><td>Network observer</td><td>See that you talk to Glim</td><td>See content (TLS) or which model you used</td></tr>
           <tr><td>Glim operator</td><td>See request metadata at the edge in memory</td><td>Recover past prompts (never stored); read sealed content</td></tr>
           <tr><td>Stolen API key</td><td>Spend the key's balance</td><td>Read history; survive revocation</td></tr>
           <tr><td>Legal request to Glim</td><td>Obtain billing rows (90 days) and daily totals</td><td>Obtain content, which does not exist</td></tr>
         </tbody></table>
         <h3>Controls</h3>
-        <ul><li>Keys stored as SHA-256 hashes; secrets shown once.</li><li>Per-key spend and last-use tracking with instant revocation.</li><li>Content-free error logs, kept 7 days.</li><li>Billing rows keep model, token count and cost for 90 days, then only daily totals.</li><li>Independent security review of the edge and stripper before each major release.</li></ul>
+        <ul><li>Keys stored as SHA-256 hashes; secrets shown once.</li><li>Per-key spend and last-use tracking with instant revocation.</li><li>Content-free error logs, kept 7 days.</li><li>Billing rows keep model, token count and cost for 90 days, then only daily totals.</li><li>An independent security review of the edge and stripper is planned before the token launch.</li></ul>
       </section>
 
       <section class="wp-sec" id="s10"><span class="num">10</span><h2>Roadmap &amp; limits</h2>
-        <p>Live today: one key for 60 models, wallet sign-in and USDC deposits, image, video and music jobs, Glim Chat, Glim Console, the MCP server, the sealed tier and $GLIM with Holder Credit.</p>
-        <p>Next: a code mode in Glim Chat, Glim Code (a terminal agent) and Glim Browser. The full list is on the <a href="roadmap.html">roadmap</a>.</p>
+        <p>Live today: one key for <span data-c="available">39</span> chat and image models, wallet sign-in and USDC deposits on HyperEVM, image jobs, Glim Chat with Agent and MCP connectors, and Glim Console.</p>
+        <p>Next: $GLIM on Montra with Holder Credit and paying in $GLIM, video and music, an MCP server for other apps, then the Sealed tier, a code mode, Glim Code and Glim Browser. The full list is on the <a href="roadmap.html">roadmap</a>.</p>
         <h3>Known limits</h3>
-        <ul><li>Anonymized hosts can read content. Use the sealed tier for content that must stay unreadable.</li><li>Content that identifies you still identifies you.</li><li>Sealed models are open-weight models; frontier closed models are not yet available sealed.</li><li>Holder Credit depends on trading volume and can be zero in a quiet hour.</li><li>Prices follow makers' list prices, which change; every price shows the date it was checked.</li></ul>
+        <ul><li>Anonymized hosts can read content. Until the Sealed tier runs, do not send content that must stay unreadable to the host.</li><li>Content that identifies you still identifies you.</li><li>When the Sealed tier arrives it will run open-weight models only; frontier closed models cannot run sealed.</li><li>Holder Credit starts with the token and depends on trading volume; it can be zero in a quiet hour.</li><li>Glim costs 10% more than going to a provider directly; that is the price of the privacy layer. List prices change, and every price shows the date it was checked.</li></ul>
         <hr><p class="muted" style="font-size:14px">Questions or corrections: <a href="mailto:dev@glim.example">dev@glim.example</a>. This paper is updated with each major release; the version is in the header.</p>
       </section>
     </article>
@@ -222,5 +222,6 @@
   $$('[data-print]').forEach(b => b.onclick = () => window.print());
 })();
 </script>
+<script>try{const C=window.GlimData.COUNTS;document.querySelectorAll('[data-c="available"]').forEach(e=>e.textContent=C.available);document.querySelectorAll('[data-c="makers"]').forEach(e=>e.textContent=C.makers)}catch(e){}</script>
 </body>
 </html>

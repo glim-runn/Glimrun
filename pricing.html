@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Glim">
 <meta property="og:title" content="Glim Pricing">
-<meta property="og:description" content="Every Glim model&#x27;s price beside the list price its maker publishes. Most models up to 50% below list, most Claude models 55% below.">
+<meta property="og:description" content="Every Glim model&#x27;s price beside its list price: the provider&#x27;s list price plus a 10% Glim fee, with no subscription and no minimum.">
 <meta property="og:url" content="https://glim.run/pricing.html">
 <meta property="og:image" content="https://glim.run/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@glimrun">
 <meta name="twitter:image" content="https://glim.run/og.png">
-<meta name="description" content="Every Glim model's price beside the list price its maker publishes. Most models up to 50% below list, most Claude models 55% below.">
+<meta name="description" content="Every Glim model's price beside its list price: the provider's list price plus a 10% Glim fee, with no subscription and no minimum.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -63,9 +63,9 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
 <main>
   <section class="page-hero">
     <div class="bg"><canvas class="scene" id="hero-bg"></canvas></div>
-    <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Pricing<span class="sep"></span><span class="sub" id="hero-count">60 models</span></div>
+    <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Pricing<span class="sep"></span><span class="sub" id="hero-count">models</span></div>
     <h1><em class="t-orange">Every model's price</em><br>beside its list price</h1>
-    <p>Most models sit up to 50% below the list price each maker publishes, and most Claude models 55% below. There is no subscription and no minimum: you pay per call, from a balance you top up with USDC.</p>
+    <p>Every model costs its provider's list price plus a 10% Glim fee, and both numbers sit side by side here and on every receipt. There is no subscription and no minimum: you pay per call, from a balance you top up with USDC.</p>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap"><a class="btn primary" href="chat.html">Open Glim Chat</a><a class="btn" href="console.html#keys"><svg><use href="#i-key"/></svg>Get an API key ↗</a></div>
   </section>
 
@@ -77,16 +77,16 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
 
   <section class="section" id="table">
     <div class="wrap">
-      <div class="head reveal" style="margin-bottom:36px"><div class="eyebrow"><svg class="t-violet"><use href="#i-search"/></svg>Every price<span class="sep"></span><span class="sub">checked on <span id="checked"></span></span></div><h2>The whole catalog</h2><p>Sort by any column, filter by kind or maker, or search. Each list price comes from the maker's own pricing page.</p></div>
+      <div class="head reveal" style="margin-bottom:36px"><div class="eyebrow"><svg class="t-violet"><use href="#i-search"/></svg>Every price<span class="sep"></span><span class="sub">checked on <span id="checked"></span></span></div><h2>The whole catalog</h2><p>Sort by any column, filter by kind or maker, or search. List prices come from OpenRouter and Anthropic; video and music are listed as coming soon.</p></div>
       <div class="pr-bar">
         <div class="filters" id="pr-kinds"></div>
         <select class="inp" id="pr-maker" aria-label="Maker"><option value="">All makers</option></select>
-        <label class="switch"><input type="checkbox" id="pr-sealed">Sealed only</label>
+        <label class="switch"><input type="checkbox" id="pr-sealed">Available now</label>
         <label class="search"><input id="pr-q" placeholder="Search models" aria-label="Search models"><kbd>/</kbd></label>
       </div>
       <div class="tbl-wrap"><table class="tbl" id="pr-table"><thead><tr>
         <th class="sortable" data-sort="name">Model<span class="ar"></span></th><th class="sortable" data-sort="maker">Maker<span class="ar"></span></th><th class="sortable" data-sort="kind">Kind<span class="ar"></span></th>
-        <th class="sortable num" data-sort="pin">Glim price<span class="ar"></span></th><th class="sortable num" data-sort="lin">List price<span class="ar"></span></th><th class="sortable num" data-sort="off">Below list<span class="ar"></span></th><th>Unit</th><th>Tier</th><th></th>
+        <th class="sortable num" data-sort="pin">Glim price<span class="ar"></span></th><th class="sortable num" data-sort="lin">List price<span class="ar"></span></th><th class="num">Glim fee</th><th>Unit</th><th>Status</th><th></th>
       </tr></thead><tbody></tbody></table></div>
       <p class="muted" style="font-size:12px;margin-top:12px" id="pr-foot"></p>
     </div>
@@ -94,7 +94,7 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
 
   <section class="section" id="calculator">
     <div class="wrap">
-      <div class="head reveal" style="margin-bottom:36px"><div class="eyebrow"><svg class="t-teal"><use href="#i-coin"/></svg>Calculator<span class="sep"></span><span class="sub">a month of it</span></div><h2>What a month costs on Glim</h2><p>Pick a model and a volume. The saving is the list price minus what Glim charges, before any Holder Credit.</p></div>
+      <div class="head reveal" style="margin-bottom:36px"><div class="eyebrow"><svg class="t-teal"><use href="#i-coin"/></svg>Calculator<span class="sep"></span><span class="sub">a month of it</span></div><h2>What a month costs on Glim</h2><p>Pick a model and a volume. You see the list price, the 10% Glim fee and what a month costs in total.</p></div>
       <div class="calc reveal">
         <div>
           <label class="field"><span>Model</span><select class="inp" id="c-model"></select></label>
@@ -104,7 +104,7 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
         <div>
           <small class="muted" style="font-size:12px">On Glim, each month</small>
           <div class="big" id="c-on">$0</div>
-          <div style="font-size:14px;color:var(--text-2)">You save <b class="t-violet" id="c-sv" style="font-weight:400">$0</b> a month, <span id="c-yr"></span> a year</div>
+          <div style="font-size:14px;color:var(--text-2)">Of which Glim fee <b class="t-violet" id="c-sv" style="font-weight:400">$0</b> a month, <span id="c-yr"></span> a year</div>
           <div class="cmp"><div style="--k:var(--line-2)">List<i id="c-bl"></i><b id="c-li">$0</b></div><div style="--k:var(--violet)">Glim<i id="c-bg"></i><b id="c-gl">$0</b></div></div>
           <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap"><a class="btn primary sm" id="c-try" href="chat.html">Try it in Glim Chat</a><a class="btn sm" id="c-detail" href="console.html#models">Model details ↗</a></div>
         </div>
@@ -116,12 +116,12 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
     <div class="wrap">
       <div class="head reveal" style="margin-bottom:36px"><div class="eyebrow"><svg class="t-pink"><use href="#i-bolt"/></svg>How it works<span class="sep"></span><span class="sub">plain rules</span></div><h2>How prices are set and paid</h2></div>
       <div class="grid-3 how-grid reveal">
-        <div class="card"><h3><span class="ic t-orange"><svg><use href="#i-search"/></svg></span>Checked against list</h3><p>Each maker publishes a list price on its own page. We check it, write the date beside it (last checked <span data-checked></span>), and show our price next to it. A model with no public list price says so.</p></div>
+        <div class="card"><h3><span class="ic t-orange"><svg><use href="#i-search"/></svg></span>List price plus 10%</h3><p>Every price is the provider's list price, taken from OpenRouter and Anthropic (last checked <span data-checked></span>), plus a 10% Glim fee. The fee pays for the gateway that keeps your identity off the request.</p></div>
         <div class="card"><h3><span class="ic t-violet"><svg><use href="#i-lock"/></svg></span>Held, then settled</h3><p>A call holds its worst case, its input plus the most output it could return, and charges only what it used. A call that fails before any output releases its hold in full.</p></div>
         <div class="card"><h3><span class="ic t-teal"><svg><use href="#i-coin"/></svg></span>No minimums</h3><p>No subscription, no seat, no monthly floor. Your balance pays per call, and you can top up any amount, however small.</p></div>
         <div class="card"><h3><span class="ic t-blue"><svg><use href="#i-wallet"/></svg></span>Pay with USDC</h3><p>Send USDC on HyperEVM to your own deposit address, with no card. It is credited to the wallet you signed in with.</p></div>
-        <div class="card"><h3><span class="ic t-lime"><svg><use href="#i-flame"/></svg></span>Or pay with $GLIM</h3><p>A top-up in $GLIM is credited at face value, with no bonus. Holding $GLIM also earns Holder Credit every hour, spent before your USDC.</p></div>
-        <div class="card"><h3><span class="ic t-pink"><svg><use href="#i-doc"/></svg></span>A receipt for every call</h3><p>Every reply arrives with what it cost and what it would have cost at list. Billing keeps the model, the token count and the cost for 90 days, then only daily totals.</p></div>
+        <div class="card"><h3><span class="ic t-lime"><svg><use href="#i-flame"/></svg></span>$GLIM, at launch</h3><p>Once $GLIM launches on Montra, a top-up in $GLIM will be credited at face value and holding it will earn Holder Credit every hour. Until then, top-ups are in USDC.</p></div>
+        <div class="card"><h3><span class="ic t-pink"><svg><use href="#i-doc"/></svg></span>A receipt for every call</h3><p>Every reply arrives with what it cost, the list price and the fee. Billing keeps the model, the token count and the cost for 90 days, then only daily totals.</p></div>
       </div>
     </div>
   </section>
@@ -130,18 +130,18 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
     <div class="wrap faq">
       <div class="reveal"><div class="eyebrow"><svg class="t-teal"><use href="#i-q"/></svg>Questions<span class="sep"></span><span class="sub">about price</span></div><h2>What people ask<br>about price</h2></div>
       <div class="qa reveal">
-        <details open><summary>How can Glim sit below list price?</summary><p>Glim buys capacity in volume under one pooled account and passes most of the discount on. The pooled key is also what keeps your identity off the request, so the price and the privacy come from the same design.</p></details>
-        <details><summary>Why are some models closer to list?</summary><p>Our discount depends on what each maker offers us. Where it is small, as with some open-weight and media models, the gap is small too, and every card shows the real number instead of a rounded one.</p></details>
-        <details><summary>What does a call hold?</summary><p>For a chat call, the input tokens plus the maximum output the request allows, priced at the model's rate. For media, the price of the image, clip or song you asked for. The difference comes back the moment the call ends.</p></details>
-        <details><summary>Is there a free tier?</summary><p>There is no free tier and no trial key. A demo wallet in Glim Chat or Glim Console comes with a little demo credit so you can see how holds and receipts work.</p></details>
-        <details><summary>Do prices change?</summary><p>When a maker changes its list price, we re-check it and update both prices. The date beside each list price tells you when it was last checked, and the <a href="changelog.html" style="color:var(--text);border-bottom:1px solid var(--edge-3)">changelog</a> records every change.</p></details>
-        <details><summary>How does Holder Credit lower my cost?</summary><p>Wallets holding about $20 or more of $GLIM get a share of the swap tax every hour as platform credit. It is spent before your USDC, on any model.</p></details>
+        <details open><summary>Why is Glim 10% above list?</summary><p>Glim sends every request under one pooled account with your wallet, IP address and device removed, keeps no copy of what you send, and settles each call to the token. The 10% fee pays for that. We show the list price beside our price so you always see exactly what the fee is.</p></details>
+        <details><summary>Is the fee the same on every model?</summary><p>Yes, 10% on top of the provider's list price, for chat and image models alike. Image prices are an estimate per image; the receipt shows the provider's reported cost plus 10%.</p></details>
+        <details><summary>What does a call hold?</summary><p>For a chat call, the input tokens plus the maximum output the request allows, priced at the model's rate. For an image, a worst-case number of image tokens at the model's rate. The difference comes back the moment the call ends.</p></details>
+        <details><summary>Is there a free tier?</summary><p>There is no free tier and no trial key. Top up any amount of USDC, however small, and pay per call.</p></details>
+        <details><summary>Do prices change?</summary><p>When a provider changes its list price, we re-check it and update both prices. The date beside each list price tells you when it was last checked, and the <a href="changelog.html" style="color:var(--text);border-bottom:1px solid var(--edge-3)">changelog</a> records every change.</p></details>
+        <details><summary>How will Holder Credit lower my cost?</summary><p>Once $GLIM launches, wallets holding about $20 or more of it get a share of the swap tax every hour as platform credit, spent before your USDC on any model. The token is not live yet.</p></details>
       </div>
     </div>
   </section>
 
   <section class="section pr-cta" style="border-bottom:0">
-    <div class="head reveal" style="margin-bottom:0"><h2>Private AI,<br><em class="t-lime">below list price</em></h2><p>Connect a wallet, top up any amount and ask your first question.</p>
+    <div class="head reveal" style="margin-bottom:0"><h2>Private AI,<br><em class="t-lime">priced in the open</em></h2><p>Connect a wallet, top up any amount and ask your first question.</p>
       <div class="ctas" style="display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap"><a class="btn primary" href="chat.html">Open Glim Chat</a><a class="btn" href="docs.html">Read the docs ↗</a></div></div>
   </section>
 </main>
@@ -170,37 +170,36 @@ window.Glim.mount($('#hero-bg'), (c, W, H, t) => {
 }, { cell: 4, glow: .3 });
 
 $('#checked').textContent = D.LIST_CHECKED; $$('[data-checked]').forEach(e => e.textContent = D.LIST_CHECKED);
-$('#hero-count').textContent = D.M.length + ' models';
+$('#hero-count').textContent = D.COUNTS.available + ' models';
 
 // summary stats
-const claude = D.M.filter(m => m.maker === 'Anthropic' && m.off), best = Math.max(...D.M.map(m => m.off));
-const cheapestChat = D.M.filter(m => m.kind === 'chat').sort((a, b) => a.pin - b.pin)[0];
+const cheapestChat = D.M.filter(m => m.kind === 'chat' && m.available).sort((a, b) => a.pin - b.pin)[0];
 $('#pr-stats').innerHTML = [
-  ['var(--violet)', 'Models on one key', D.M.length, `from ${D.MAKERS.length} makers`],
-  ['var(--orange)', 'Below list, at most', best + '%', `${claude.filter(m => m.off >= 55).length} of ${claude.length} Claude models at 55%`],
+  ['var(--violet)', 'Models on one key', D.COUNTS.available, `from ${D.COUNTS.makers} makers; video and music soon`],
+  ['var(--orange)', 'Glim fee', Math.round(D.GLIM_FEE * 100) + '%', 'on top of the list price, on every model'],
   ['var(--teal)', 'Cheapest chat model', `${D.fmt(cheapestChat.pin)}`, `${cheapestChat.name}, per 1M input tokens`],
   ['var(--blue)', 'Minimum top-up', '$0', 'no subscription, no seat'],
 ].map(([k, l, v, s]) => `<div class="card kpi" style="--k:${k}"><small>${l}</small><b>${v}</b><small style="margin-top:6px">${s}</small></div>`).join('');
 
 // filters + table
-const state = { kind: '', maker: '', q: '', sealed: false, sort: 'off', dir: -1 };
+const state = { kind: '', maker: '', q: '', sealed: false, sort: 'pin', dir: 1 };
 const kinds = [['', 'All'], ['chat', 'Chat'], ['image', 'Image'], ['video', 'Video'], ['music', 'Music']];
 $('#pr-kinds').innerHTML = kinds.map(([k, l]) => `<button data-k="${k}" class="${k ? '' : 'on'}">${k ? `<svg style="color:${D.KC[k]}"><use href="#${D.KI[k]}"/></svg>` : ''}${l} <small>${k ? D.M.filter(m => m.kind === k).length : D.M.length}</small></button>`).join('');
 $('#pr-maker').insertAdjacentHTML('beforeend', [...new Set(D.M.map(m => m.maker))].sort().map(m => `<option>${m}</option>`).join(''));
-const sortVal = (m, k) => k === 'name' || k === 'maker' || k === 'kind' ? m[k].toLowerCase() : k === 'lin' ? (m.lin ?? -1) : m[k];
+const sortVal = (m, k) => k === 'name' || k === 'maker' || k === 'kind' ? m[k].toLowerCase() : (m[k] ?? Infinity);
 function draw() {
   const q = state.q.toLowerCase();
-  const list = D.M.filter(m => (!state.kind || m.kind === state.kind) && (!state.maker || m.maker === state.maker) && (!state.sealed || m.sealed) && (!q || (m.name + ' ' + m.maker + ' ' + m.id).toLowerCase().includes(q)))
+  const list = D.M.filter(m => (!state.kind || m.kind === state.kind) && (!state.maker || m.maker === state.maker) && (!state.sealed || m.available) && (!q || (m.name + ' ' + m.maker + ' ' + m.id).toLowerCase().includes(q)))
     .sort((a, b) => { const x = sortVal(a, state.sort), y = sortVal(b, state.sort); return (x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name)) * state.dir; });
   $('#pr-table tbody').innerHTML = list.length ? list.map(m => `<tr>
     <td><div class="pr-name"><svg style="color:${D.KC[m.kind]}"><use href="#${D.KI[m.kind]}"/></svg>${esc(m.name)}</div></td><td class="muted">${m.maker}</td><td>${m.kind}</td>
-    <td class="num">${D.priceStr(m)}</td><td class="num muted">${m.lin == null ? 'not shown' : `<s>${D.listStr(m)}</s>`}</td>
-    <td class="num"><div class="pr-save">${m.off ? `<i><em style="width:${m.off}%"></em></i><span class="t-violet">-${m.off}%</span>` : '<span class="muted">—</span>'}</div></td>
-    <td class="muted" style="white-space:nowrap;font-size:12px">${D.unit(m)}</td><td>${m.sealed ? '<span class="pill" style="color:var(--teal);border-color:color-mix(in srgb, var(--teal) 40%, transparent)">Sealed</span>' : '<span class="pill">Anonymized</span>'}</td>
-    <td style="white-space:nowrap"><a class="btn sm" href="chat.html?model=${encodeURIComponent(m.name)}">Try</a> <a class="btn sm" href="console.html#models/${m.id}" aria-label="${esc(m.name)} details">↗</a></td></tr>`).join('')
+    <td class="num">${D.priceStr(m)}</td><td class="num muted">${D.listStr(m)}</td>
+    <td class="num"><span class="${m.available ? 't-violet' : 'muted'}">${m.available ? '+' + Math.round(D.GLIM_FEE * 100) + '%' : '—'}</span></td>
+    <td class="muted" style="white-space:nowrap;font-size:12px">${D.unit(m)}</td><td>${m.available ? '<span class="pill">Anonymized</span>' : '<span class="pill warn">Coming soon</span>'}</td>
+    <td style="white-space:nowrap">${m.available ? `<a class="btn sm" href="chat.html?model=${encodeURIComponent(m.name)}">Try</a> ` : ''}<a class="btn sm" href="console.html#models/${m.id}" aria-label="${esc(m.name)} details">↗</a></td></tr>`).join('')
     : `<tr><td colspan="9"><div class="empty" style="border:0">No model matches.</div></td></tr>`;
   $$('#pr-table th.sortable').forEach(th => { const on = th.dataset.sort === state.sort; th.classList.toggle('on', on); th.querySelector('.ar').textContent = on ? (state.dir > 0 ? '▲' : '▼') : '↕'; th.setAttribute('aria-sort', on ? (state.dir > 0 ? 'ascending' : 'descending') : 'none'); });
-  $('#pr-foot').textContent = `${list.length} of ${D.M.length} models. Chat prices are per 1M tokens, in / out; images per image; video per second; music per song.`;
+  $('#pr-foot').textContent = `${list.length} of ${D.M.length} models. Chat prices are per 1M tokens, in / out; image prices are about one image. List prices from ${D.PRICE_SOURCE}, checked ${D.LIST_CHECKED}.`;
 }
 $('#pr-kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.kind = b.dataset.k; $$('#pr-kinds button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
 $('#pr-maker').onchange = e => { state.maker = e.target.value; draw(); };
@@ -212,14 +211,14 @@ draw();
 
 // calculator
 const cm = $('#c-model');
-cm.innerHTML = ['chat', 'image', 'video', 'music'].map(k => `<optgroup label="${k[0].toUpperCase() + k.slice(1)}">${D.M.filter(m => m.kind === k && m.lin != null).map(m => `<option value="${m.id}" ${m.name === 'Claude Sonnet 5.5' ? 'selected' : ''}>${esc(m.name)} (-${m.off}%)</option>`).join('')}</optgroup>`).join('');
+cm.innerHTML = ['chat', 'image'].map(k => `<optgroup label="${k[0].toUpperCase() + k.slice(1)}">${D.M.filter(m => m.kind === k && m.available).map(m => `<option value="${m.id}" ${m.name === 'Claude Sonnet 5.5' ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
 function sliders() {
   const m = D.byId(cm.value), chat = m.kind === 'chat';
-  const unit = { image: 'Images', video: 'Seconds of video', music: 'Songs' }[m.kind];
+  const unit = 'Images';
   $('#c-sliders').innerHTML = chat
     ? `<div class="slider"><label>Input tokens a month <b id="v-a">50M</b></label><input type="range" id="r-a" min="1" max="1000" value="50"></div><div class="slider"><label>Output tokens a month <b id="v-b">10M</b></label><input type="range" id="r-b" min="1" max="400" value="10"></div>`
     : `<div class="slider"><label>${unit} a month <b id="v-a">500</b></label><input type="range" id="r-a" min="10" max="20000" step="10" value="500"></div>`;
-  $('#c-unit').textContent = `${D.priceStr(m)} on Glim against ${D.listStr(m)} at list, ${D.unit(m)}.`;
+  $('#c-unit').textContent = `${D.priceStr(m)} on Glim: ${D.listStr(m)} list price plus ${Math.round(D.GLIM_FEE * 100)}%, ${D.unit(m)}.`;
   $('#c-try').href = `chat.html?model=${encodeURIComponent(m.name)}`; $('#c-detail').href = `console.html#models/${m.id}`;
   $$('#c-sliders input').forEach(r => r.oninput = calc); calc();
 }
@@ -227,9 +226,9 @@ function calc() {
   const m = D.byId(cm.value), chat = m.kind === 'chat', a = +$('#r-a').value, b = $('#r-b') ? +$('#r-b').value : 0;
   const on = chat ? a * m.pin + b * m.pout : a * m.pin, li = chat ? a * m.lin + b * m.lout : a * m.lin;
   $('#v-a').textContent = chat ? a + 'M' : a.toLocaleString(); if ($('#v-b')) $('#v-b').textContent = b + 'M';
-  $('#c-on').textContent = D.usd(on); $('#c-sv').textContent = D.usd(li - on); $('#c-yr').textContent = D.usd((li - on) * 12);
+  $('#c-on').textContent = D.usd(on); $('#c-sv').textContent = D.usd(on - li); $('#c-yr').textContent = D.usd((on - li) * 12);
   $('#c-li').textContent = D.usd(li); $('#c-gl').textContent = D.usd(on);
-  $('#c-bl').style.width = '100%'; $('#c-bg').style.width = (li ? on / li * 100 : 100) + '%';
+  $('#c-bg').style.width = '100%'; $('#c-bl').style.width = (on ? li / on * 100 : 100) + '%';
 }
 cm.onchange = sliders; sliders();
 })();

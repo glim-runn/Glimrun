@@ -5,8 +5,8 @@
 <h1 align="center">Glim</h1>
 
 <p align="center">
-  <b>Private AI inference below list price.</b><br>
-  One wallet, one balance and one API key for 60 chat, image, video and music models.<br>
+  <b>Private AI inference, priced in the open.</b><br>
+  One wallet, one balance and one API key for 39 chat and image models, at the list price plus a 10% fee.<br>
   The model sees your question. It never sees you.
 </p>
 
@@ -73,7 +73,7 @@ Glim sits between you and the model makers:
 
 The website is **[glim.run](https://glim.run)**.
 
-Because Glim buys inference in volume, most models cost up to 50% less than their list price and most Claude models 55% less.
+Every model costs its provider's list price plus a flat **10% Glim fee**. List prices come from Anthropic (Claude) and OpenRouter (everything else), checked 29 November 2026, and every receipt shows both numbers. Glim is not cheaper than going to a provider directly; the fee pays for the privacy layer.
 
 > **Status:** the product code is complete and tested. The site runs today in **demo mode** in any browser. **Live mode** needs a hosted server with provider keys. The **$GLIM** token is written and tested but **not deployed**; its contract address is announced at launch. See [Project status](#project-status).
 
@@ -90,7 +90,7 @@ Because Glim buys inference in volume, most models cost up to 50% less than thei
     <td width="50%"><img src="docs/images/studio.jpg" alt="Glim Studio generating an image"><br><sub><b>Studio.</b> Images, clips and songs, priced before you press generate, held while the job runs.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/console-overview.jpg" alt="Glim Console overview"><br><sub><b>Console overview.</b> Balance, Holder Credit, spend vs. list and a 30-day chart.</sub></td>
+    <td><img src="docs/images/console-overview.jpg" alt="Glim Console overview"><br><sub><b>Console overview.</b> Balance, spend, list price and fee, and a 30-day chart.</sub></td>
     <td><img src="docs/images/console-keys.jpg" alt="Glim Console API keys"><br><sub><b>API keys.</b> One key reaches every model. Keys are stored as hashes and shown once.</sub></td>
   </tr>
   <tr>
@@ -98,7 +98,7 @@ Because Glim buys inference in volume, most models cost up to 50% less than thei
     <td><img src="docs/images/console-playground.jpg" alt="Playground"><br><sub><b>Playground.</b> Streamed runs with tokens, cost, hold and settlement shown.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/landing-catalog.jpg" alt="Model catalog on the landing page"><br><sub><b>Catalog.</b> All 60 models with their price beside the list price.</sub></td>
+    <td><img src="docs/images/landing-catalog.jpg" alt="Model catalog on the landing page"><br><sub><b>Catalog.</b> Every model with its price beside the list price and the 10% fee.</sub></td>
     <td><img src="docs/images/landing-how.jpg" alt="How it works section"><br><sub><b>How it works.</b> The request path, step by step.</sub></td>
   </tr>
   <tr>
@@ -130,9 +130,9 @@ Because Glim buys inference in volume, most models cost up to 50% less than thei
 
 | Product | What it does |
 |---|---|
-| **Glim Chat** (`chat.html`) | Streaming chat with 29 chat models, a live cost estimate before you send, Stop with full release, markdown and code rendering, regenerate and edit, a receipt on every reply, per-chat system prompts and history kept in your browser. |
+| **Glim Chat** (`chat.html`) | Streaming chat with 33 chat models, a live cost estimate before you send, Stop with full release, markdown and code rendering, regenerate and edit, a receipt on every reply, per-chat system prompts and history kept in your browser. |
 | **Glim Agent** | Turns a task into a numbered plan, prices every step before you press Run, then runs the steps in order with real cost per step. |
-| **Studio** | Image, video and music generation with the price shown before you generate, a real progress bar, and a gallery you can download from or wipe. |
+| **Studio** | Image generation with the price shown before you generate, a real progress bar, and a gallery you can download from or wipe. Video and music are marked coming soon. |
 | **Connectors** | Your own MCP servers, passed to Claude models through Anthropic's MCP connector. |
 | **Glim Console** (`console.html`) | Overview, API keys, usage with CSV export, billing and deposits, the full model catalog with detail pages, a Playground, Holder Credit and settings. |
 | **The Glimpoint API** | An OpenAI-compatible API at `/v1`, so the SDKs you already use keep working with a Glim key. |
@@ -145,11 +145,11 @@ Because Glim buys inference in volume, most models cost up to 50% less than thei
 | Sign-in | EIP-191 `personal_sign` of a single-use nonce, verified server-side; HMAC-signed httpOnly session cookie. |
 | Keys | `glim_` + 48 hex characters, stored as SHA-256, shown once, revocable. |
 | Billing | Integer micro-USD in SQLite transactions. Hold the worst case, charge what was used, release the rest. Holder Credit is spent before balance. |
-| Models | Claude models through the official Anthropic SDK with server-side refusal fallback; every other model through an OpenAI-compatible upstream; media through a media upstream. |
+| Models | 33 chat and 6 image models. Claude through the official Anthropic SDK (or OpenRouter as a fallback) with server-side refusal fallback; every other model and all images through OpenRouter. Video and music: coming soon. |
 | Privacy | Client IP, user agent, cookies, wallet and Glim key never reach an upstream. Tests assert this. |
 | Retention | Usage rows roll into daily totals after 90 days; content-free error logs are kept 7 days. |
-| Chain | Per-user USDC deposit addresses derived from an xpub, confirmed deposits credited once, hourly Holder Credit sweeps paid pro rata. |
-| Chain | Elysium, the Hyperliquid Layer 2 (chain id 99901, gas in HYPE); stablecoin USDC; token launch on [Montra](https://montramarkets.xyz) |
+| Deposits | Per-user USDC deposit addresses on HyperEVM (chain 999) derived from an xpub, confirmed deposits credited once; a sweep script moves funds to the treasury. |
+| Token chain | Elysium, the Hyperliquid Layer 2 (chain id 99901, gas in HYPE); $GLIM launches on [Montra](https://montramarkets.xyz). Deposits move from HyperEVM to Elysium once its mainnet is live. |
 | Token | Fixed 1,000,000,000 supply, 3% swap tax split 0.25% burn / 0.75% Holder Credit / 2% development, immutable after launch. |
 | Design | Plain HTML, CSS and JavaScript with no build step. A dot-matrix canvas engine draws every illustration as ink on receipt paper. |
 
@@ -199,13 +199,13 @@ flowchart LR
 
     subgraph Providers
         AN[Anthropic API<br/>Claude models]
-        UP[OpenAI-compatible upstream<br/>every other model]
-        MD[Media upstream<br/>image · video · music]
+        UP[OpenRouter<br/>other chat models · images]
+        MD[Media upstream<br/>video · music, coming soon]
     end
 
-    subgraph Chain["Elysium"]
-        USDC[USDC transfers]
-        GLIM[$GLIM token<br/>3% swap tax]
+    subgraph Chain["Chains"]
+        USDC[USDC deposits<br/>HyperEVM]
+        GLIM[$GLIM token on Elysium<br/>not live yet]
     end
 
     S -->|/api/*| A
@@ -337,13 +337,14 @@ The image installs the server, serves the site, writes `api: '/'` into `config.j
 |---|---|
 | `SESSION_SECRET` | Always (signs session cookies) |
 | `ANTHROPIC_API_KEY` | Claude models |
-| `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY`, `UPSTREAM_MODEL_PREFIX` | Every other chat model (for example OpenRouter) |
-| `MEDIA_BASE_URL`, `MEDIA_API_KEY` | Image, video and music |
-| `RPC_URL`, `USDC_ADDRESS`, `DEPOSIT_XPUB`, `DEPOSIT_CONFIRMATIONS`, `CHAIN_START_BLOCK` | USDC deposits |
+| `UPSTREAM_BASE_URL` (`https://openrouter.ai/api/v1`), `UPSTREAM_API_KEY` | Every non-Claude chat model and all image models |
+| `MEDIA_BASE_URL`, `MEDIA_API_KEY` | Video and music, once a media provider is chosen |
+| `DEPOSIT_XPUB` plus `DEPOSIT_CHAIN_ID`, `DEPOSIT_RPC_URL`, `DEPOSIT_USDC_ADDRESS` (HyperEVM values are preset in `render.yaml`) | USDC deposits |
+| `RPC_URL`, `USDC_ADDRESS` | The Elysium token chain, once $GLIM launches |
 | `GLIM_TOKEN_ADDRESS`, `GLIM_PAIR_ADDRESS`, `HOLDER_CREDIT_WALLET`, `GLIM_PRICE_SOURCE`, `HOLDER_MIN_USD` | Holder Credit sweeps |
 | `PORT`, `PUBLIC_ORIGIN`, `DATABASE_PATH`, `STATIC_DIR`, `TRUST_PROXY` | Hosting |
 
-Anything not configured is reported as disabled by `GET /api/config`. The server never fakes a feature: without a media provider it answers `503 provider_not_configured`. The full table is in [server/README.md](server/README.md).
+Anything not configured is reported as disabled by `GET /api/config`. The server never fakes a feature: without a provider it answers `503 provider_not_configured`, and coming-soon models answer `503 coming_soon`. The full table is in [server/README.md](server/README.md).
 
 ---
 
@@ -378,8 +379,7 @@ curl https://glim.run/v1/chat/completions \
 | `GET /v1/balance` | `{ balance, credit, spendable }` |
 | `POST /v1/chat/completions` | Chat, streaming or not; `usage` always returned |
 | `POST /v1/images/generations` | Images |
-| `POST /v1/videos`, `GET /v1/videos/:id` | Video jobs |
-| `POST /v1/music`, `GET /v1/music/:id` | Music jobs |
+| `POST /v1/videos`, `POST /v1/music` | Coming soon: answer `503 coming_soon` until a media provider is connected |
 
 Errors use OpenAI's shape: `401 invalid_api_key`, `402 insufficient_balance`, `404 model_not_found`, `429 rate_limited` with `retry-after`, `502 upstream_error`, `503 provider_not_configured`. The complete reference is in [API.md](API.md) and on the site's Docs page.
 
@@ -398,8 +398,9 @@ flowchart LR
     D -- fails before output --> G[Release in full]
 ```
 
-- The worst case for chat is the input tokens plus 16,000 output tokens at the model's price.
-- Charges spend Holder Credit before balance.
+- The Glim price is the list price plus 10%; the list price is recorded on every usage row.
+- The worst case for chat is the input tokens plus 16,000 output tokens at the Glim price.
+- Once $GLIM launches, charges spend Holder Credit before balance.
 - Every hold, charge, release, deposit and credit is a ledger row you can export from the Console.
 
 ---
@@ -414,7 +415,7 @@ flowchart LR
 | Billing rows (model, tokens, cost, time) | 90 days, then daily totals |
 | Error logs | 7 days, content-free |
 
-Models are labelled **Anonymized** or **Sealed**. An Anonymized model receives the request under a pooled key with your identity removed, but its host can still read the content under its own policy. **Sealed** models are meant to run in attested hardware that neither the host nor Glim can read; that tier needs a confidential-computing provider and is not running yet.
+Every model on Glim today is **Anonymized**: it receives the request under a pooled key with your identity removed, but its host can still read the content under its own policy. A **Sealed** tier, running in attested hardware that neither the host nor Glim can read, is planned and needs a confidential-computing provider.
 
 ---
 
@@ -492,16 +493,18 @@ The look is called **Receipt Paper**: thermal-paper ground, carbon ink, one stam
 | Part | State |
 |---|---|
 | Site, all 14 pages | Done. Runs in demo mode anywhere |
-| Glim Chat, Agent, Studio, Connectors | Done. Real answers with your own key, or through the server |
+| Glim Chat, Agent, Studio (images), Connectors | Done. Real answers through the server, or with your own key in demo mode |
 | Glim Console and the `/v1` API | Done and tested |
 | Server: auth, billing, gateway, privacy, retention | Done and tested |
-| USDC deposits and Holder Credit sweeps | Done and tested against mocked chains; needs RPC, USDC address and xpub |
+| USDC deposits on HyperEVM | Done; tested on a local chain. Needs `DEPOSIT_XPUB` from `server/scripts/new-deposit-wallet.js` |
+| Holder Credit sweeps | Done and tested against mocked chains; starts with the token |
 | $GLIM token | Written and tested; **not deployed**, not audited |
 | Hosting | Not deployed yet; the domain **glim.run** is ready and needs its DNS records |
-| Sealed tier | Needs a confidential-computing provider |
-| Paying in $GLIM in live mode | No server endpoint yet |
+| Video and music | Coming soon: need a media provider |
+| Sealed tier | Planned: needs a confidential-computing provider |
+| Paying in $GLIM | Starts with the token; no server endpoint yet |
 
-Model names and prices in `data.js` are a sample catalog. Check them against your providers' real prices before launch.
+The catalog in `data.js` comes from OpenRouter's model list and Anthropic's prices, checked 29 November 2026. To refresh it, re-fetch `https://openrouter.ai/api/v1/models`, update the list prices and recompute list × 1.10.
 
 ---
 
@@ -509,7 +512,8 @@ Model names and prices in `data.js` are a sample catalog. Check them against you
 
 - [x] One API key for many models
 - [x] Wallet sign-in and USDC deposits
-- [x] Image, video and music jobs
+- [x] Image jobs
+- [ ] Video and music jobs
 - [x] Glim Chat and Glim Console
 - [x] MCP connectors
 - [ ] $GLIM launch on Montra, and paying in $GLIM

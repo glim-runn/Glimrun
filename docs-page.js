@@ -6,23 +6,21 @@ const body = $('#docs-body'), sections = $$('.doc', body), nav = $('#docs-nav');
 
 P.hero($('#docs-canvas'), 'docs');
 
-// ---------- models table + sealed list (before highlight/search index) ----------
-const LIST_SRC = { Anthropic: 'platform.claude.com', Google: 'ai.google.dev', OpenAI: 'openai.com/api/pricing', xAI: 'x.ai/api', DeepSeek: 'api-docs.deepseek.com', Moonshot: 'platform.moonshot.ai', Alibaba: 'alibabacloud.com', Zhipu: 'bigmodel.cn', Kuaishou: 'klingai.com', ByteDance: 'byteplus.com', Suno: 'suno.com', MiniMax: 'minimax.io', 'Black Forest Labs': 'bfl.ai', PixVerse: 'pixverse.ai' };
+// ---------- models table (before highlight/search index) ----------
 function renderModels() {
   const q = $('#model-q').value.toLowerCase().trim(), k = $('#model-kind').value;
   const rows = D.M.filter(m => (!k || m.kind === k) && (!q || [m.name, m.id, m.maker, m.kind].join(' ').toLowerCase().includes(q)));
   $('#model-table tbody').innerHTML = rows.map(m => `<tr>
-    <td><span style="display:inline-flex;gap:8px;align-items:center"><svg style="width:12px;height:12px;color:${D.KC[m.kind]}"><use href="#${D.KI[m.kind]}"/></svg>${esc(m.name)}</span>${m.sealed ? ' <span class="pill live">Sealed</span>' : ''}</td>
+    <td><span style="display:inline-flex;gap:8px;align-items:center"><svg style="width:12px;height:12px;color:${D.KC[m.kind]}"><use href="#${D.KI[m.kind]}"/></svg>${esc(m.name)}</span>${m.available ? '' : ' <span class="pill warn">Coming soon</span>'}</td>
     <td><code>${m.id}</code> <button class="icon-btn" style="width:24px;height:24px" data-copy="${m.id}" aria-label="Copy id"><svg style="width:11px;height:11px"><use href="#i-copy"/></svg></button></td>
     <td>${m.kind}</td><td>${esc(m.maker)}</td>
-    <td class="num">${D.priceStr(m)}</td><td class="num muted">${m.lin == null ? '—' : D.listStr(m)}</td>
-    <td class="num">${m.off ? `<span class="t-violet">-${m.off}%</span>` : '—'}</td></tr>`).join('') || `<tr><td colspan="7" class="muted">No model matches.</td></tr>`;
-  $('#model-count').textContent = `${rows.length} of ${D.M.length} models. List prices checked ${D.LIST_CHECKED}; sources: ${[...new Set(rows.map(m => LIST_SRC[m.maker]).filter(Boolean))].slice(0, 6).join(', ')}${rows.length > 6 ? '…' : ''}.`;
+    <td class="num">${D.priceStr(m)}</td><td class="num muted">${D.listStr(m)}</td>
+    <td class="num">${m.available ? `<span class="t-violet">+${Math.round(D.GLIM_FEE * 100)}%</span>` : '—'}</td></tr>`).join('') || `<tr><td colspan="7" class="muted">No model matches.</td></tr>`;
+  $('#model-count').textContent = `${rows.length} of ${D.M.length} models. List prices from ${D.PRICE_SOURCE}, checked ${D.LIST_CHECKED}.`;
 }
 $('#model-q').addEventListener('input', renderModels); $('#model-kind').addEventListener('change', renderModels);
 $('#model-table').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) window.Glim.site.ui.copy(b.dataset.copy, b); });
 renderModels();
-$('#sealed-list').innerHTML = D.M.filter(m => m.sealed).map(m => `<code>${m.id}</code>`).join(', ');
 
 // ---------- code: highlight + copy ----------
 P.highlight(body); P.copyButtons(body);

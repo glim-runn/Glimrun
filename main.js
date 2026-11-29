@@ -31,60 +31,83 @@ const co = new IntersectionObserver(es => es.forEach(e => {
 $$('[data-count]').forEach(el => co.observe(el));
 
 // ---------- data ----------
-const { M, fmt, unit, priceStr, listStr } = window.GlimData;
+const D = window.GlimData;
+const { M, unit, priceStr, listStr, feeStr, COUNTS, GLIM_FEE, LIST_CHECKED } = D;
+const FEE_PCT = Math.round(GLIM_FEE * 100);
+const money = (v, d = 2) => '$' + v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// counts in the static copy come from the catalog
+const setText = (sel, v) => $$(sel).forEach(el => { el.textContent = v; if (el.dataset.count != null) el.dataset.count = v; });
+setText('[data-c="available"]', COUNTS.available);
+setText('[data-c="chat"]', COUNTS.chat);
+setText('[data-c="image"]', COUNTS.image);
+setText('[data-c="makers"]', COUNTS.makers);
+setText('[data-c="fee"]', FEE_PCT);
+const cheapest = kind => M.filter(m => m.kind === kind && m.available).sort((x, y) => x.pin - y.pin)[0];
+const cChat = cheapest('chat'), cImg = cheapest('image');
+if (cChat) setText('[data-c="from-chat"]', `from ${priceStr(cChat)} per 1M tokens, in / out (${cChat.name})`);
+if (cImg) setText('[data-c="from-image"]', `from about ${priceStr(cImg)} per image (${cImg.name})`);
+setText('[data-c="checked"]', LIST_CHECKED);
 
 // ---------- maker ticker ----------
-const MAKERS = [['Anthropic', 10], ['Google', 12], ['OpenAI', 6], ['xAI', 4], ['DeepSeek', 1], ['Moonshot', 3], ['Alibaba', 3], ['Zhipu', 4], ['Kuaishou', 3], ['ByteDance', 5], ['Suno', 3], ['MiniMax', 4], ['Black Forest Labs', 1], ['PixVerse', 1]];
+const MAKERS = D.MAKERS;
 const tk = $('#ticker');
 tk.innerHTML = [...MAKERS, ...MAKERS].map(([n, c]) => `<div class="maker"><canvas data-maker="${n}"></canvas><div><b>${n}</b><small>${c} model${c > 1 ? 's' : ''}</small></div></div>`).join('');
-$$('[data-maker]', tk).forEach(c => mount(c, MAKER[c.dataset.maker], { cell: 2, glow: .5, static: true, bloom: 2 }));
-$('#maker-dots').innerHTML = ['#fb923c', '#2ee6c8', '#f472b6', '#ccff00', '#2ee6c8', '#a78bfa', '#60a5fa', '#a78bfa', '#2ee6c8', '#2ee6c8', '#fb923c', '#f472b6', '#ededed', '#2ee6c8'].map(c => `<i style="background:${c}"></i>`).join('');
+$$('[data-maker]', tk).forEach(c => mount(c, MAKER[c.dataset.maker] || MAKER._default, { cell: 2, glow: .5, static: true, bloom: 2 }));
+const DOTS = ['#fb923c', '#2ee6c8', '#f472b6', '#ccff00', '#a78bfa', '#60a5fa'];
+$('#maker-dots').innerHTML = MAKERS.map((_, i) => `<i style="background:${DOTS[i % DOTS.length]}"></i>`).join('');
 
 // ---------- catalog ----------
-let filter = 'all', query = '', sel = M[0];
+let filter = 'all', query = '', sel = D.byId('claude-sonnet-5.5') || M.find(m => m.available);
 const counts = { all: M.length, chat: 0, image: 0, video: 0, music: 0 }; M.forEach(m => counts[m.kind]++);
 $('#filters').innerHTML = [['all', 'All'], ['chat', 'Chat'], ['image', 'Image'], ['video', 'Video'], ['music', 'Music']].map(([k, l]) =>
   `<button data-f="${k}" class="${k === 'all' ? 'on' : ''}">${k !== 'all' ? `<svg style="color:${KC[k]}"><use href="#${KI[k]}"/></svg>` : ''}${l} <small>${counts[k]}</small></button>`).join('');
-const card = m => `<button class="mcard${m === sel ? ' on' : ''}" data-id="${m.id}"><div class="t"><svg class="kind" style="color:${KC[m.kind]}"><use href="#${KI[m.kind]}"/></svg>${m.name}${m.off ? `<span class="d">-${m.off}%</span>` : ''}</div><div class="p">${priceStr(m)}</div><div class="l"><s>${listStr(m)}</s><span>${unit(m)}</span></div></button>`;
+const card = m => `<button class="mcard${m === sel ? ' on' : ''}" data-id="${m.id}"><div class="t"><svg class="kind" style="color:${KC[m.kind]}"><use href="#${KI[m.kind]}"/></svg>${m.name}<span class="d">${m.available ? '+' + FEE_PCT + '%' : 'soon'}</span></div><div class="p">${priceStr(m)}</div><div class="l"><span>${m.available ? 'list ' + listStr(m) : 'not available yet'}</span><span>${m.available ? unit(m) : ''}</span></div></button>`;
 function renderRows() {
   const list = M.filter(m => (filter === 'all' || m.kind === filter) && m.name.toLowerCase().includes(query));
   const wrap = $('#rows');
   if (query || list.length < 10) { wrap.classList.add('static'); wrap.innerHTML = `<div class="row">${list.map(card).join('') || '<p style="color:var(--text-3);font-size:14px;padding:20px 0">No model matches.</p>'}</div>`; return; }
   wrap.classList.remove('static');
-  const chats = list.filter(m => m.kind === 'chat'), media = list.filter(m => m.kind !== 'chat');
-  const groups = filter === 'all' ? [['Chat', chats.slice(0, 15)], ['Chat', chats.slice(15)], ['Image, video, music', media]] :
+  const chats = list.filter(m => m.kind === 'chat'), media = list.filter(m => m.kind !== 'chat'), half = Math.ceil(chats.length / 2);
+  const groups = filter === 'all' ? [['Chat', chats.slice(0, half)], ['Chat', chats.slice(half)], ['Image, and video and music coming soon', media]] :
     [[filter, list.slice(0, Math.ceil(list.length / 2))], [filter, list.slice(Math.ceil(list.length / 2))]];
-  wrap.innerHTML = groups.filter(g => g[1].length).map(([h, arr], i) => `<div class="row-h">${h[0].toUpperCase() + h.slice(1)} ${arr.length}</div><div class="row${i % 2 ? ' rev' : ''}" style="animation-duration:${arr.length * 6}s">${arr.map(card).join('')}${arr.map(card).join('')}</div>`).join('');
+  wrap.innerHTML = groups.filter(g => g[1].length).map(([h, arr], i) => `<div class="row-h">${h[0].toUpperCase() + h.slice(1)} · ${arr.length}</div><div class="row${i % 2 ? ' rev' : ''}" style="animation-duration:${arr.length * 6}s">${arr.map(card).join('')}${arr.map(card).join('')}</div>`).join('');
 }
 function renderDetail() {
-  const m = sel, chat = m.kind === 'chat', pct = m.lin ? Math.round(m.pin / m.lin * 100) : 100;
-  $('#detail').innerHTML = `
-  <div><div class="tabs"><span class="chip" style="color:${KC[m.kind]}"><svg style="width:12px;height:12px"><use href="#${KI[m.kind]}"/></svg>${m.kind[0].toUpperCase() + m.kind.slice(1)}</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--violet)"></span>Anonymized</span></div>
+  const m = sel, chat = m.kind === 'chat';
+  const head = `<div><div class="tabs"><span class="chip" style="color:${KC[m.kind]}"><svg style="width:12px;height:12px"><use href="#${KI[m.kind]}"/></svg>${m.kind[0].toUpperCase() + m.kind.slice(1)}</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--violet)"></span>${m.available ? 'Anonymized' : 'Coming soon'}</span></div>
     <h3><svg style="width:24px;height:24px;color:${KC[m.kind]}"><use href="#${KI[m.kind]}"/></svg>${m.name}</h3>
     <div class="idbox"><span>${m.id}</span><button id="copy-id">Copy id</button></div>
     <div class="kv">Maker <b>${m.maker}</b></div>
-    <div class="kv">${chat ? 'Context window' : 'Output'} <b>${chat ? '1,000,000 tokens' : unit(m).replace('per ', 'billed per ')}</b></div>
+    ${chat ? `<div class="kv">Context window <b>${(m.ctx || 0).toLocaleString()} tokens</b></div>` : ''}
     <div class="kv">Runs as <b>${chat ? 'a streaming chat call' : 'a held, then settled job'}</b></div>
     <div class="kv">Billed <b>${unit(m)}</b></div>
-    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><a class="btn primary" href="chat.html?model=${encodeURIComponent(m.name)}" style="height:34px;font-size:13px">Try it in Glim Chat</a><a class="btn" href="console.html#keys" style="height:34px;font-size:13px"><svg><use href="#i-key"/></svg>Get an API key ↗</a></div></div>
-  <div><div style="font-size:12px;display:flex;gap:8px;align-items:center"><span class="sq t-lime" style="width:6px;height:6px"></span>Live price</div>
+    ${m.available ? `<div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><a class="btn primary" href="chat.html?model=${encodeURIComponent(m.name)}" style="height:34px;font-size:13px">Try it in Glim Chat</a><a class="btn" href="console.html#keys" style="height:34px;font-size:13px"><svg><use href="#i-key"/></svg>Get an API key ↗</a></div>` : ''}</div>`;
+  if (!m.available) {
+    $('#detail').innerHTML = head + `<div><div style="font-size:12px;display:flex;gap:8px;align-items:center"><span class="sq" style="width:6px;height:6px;color:var(--warn)"></span>Coming soon</div>
+      <div class="price-big">Not available yet</div><p style="font-size:14px;color:var(--text-2);margin-top:12px">${m.kind === 'music' ? 'Music' : 'Video'} models need a media provider. They go on sale with a price beside the list price as soon as one is connected.</p></div><div></div>`;
+    $('#copy-id').onclick = e => { navigator.clipboard?.writeText(m.id); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy id', 1200); };
+    return;
+  }
+  const listShare = Math.round(100 / (1 + GLIM_FEE));
+  $('#detail').innerHTML = head + `
+  <div><div style="font-size:12px;display:flex;gap:8px;align-items:center"><span class="sq t-lime" style="width:6px;height:6px"></span>You pay</div>
     <div class="price-big">${priceStr(m)}</div>
-    <div style="font-size:13px;color:var(--text-3)"><s>${listStr(m)}</s> ${m.off ? `<span class="chip c-violet" style="height:20px">${m.off}% below list</span>` : ''}</div>
-    <div class="meter"><em style="width:${pct}%"></em></div>
-    <div style="display:flex;justify-content:space-between;font-size:12px"><span class="t-violet">you pay ${pct}%</span><span style="color:var(--text-3)">you save ${100 - pct}%</span></div>
-    <p style="font-size:12px;color:var(--text-3);margin-top:16px">List price checked 26 November 2026 on the maker's own page. ${unit(m)}.</p></div>
+    <div style="font-size:13px;color:var(--text-3)">list ${listStr(m)} <span class="chip c-violet" style="height:20px">${feeStr(m)}</span></div>
+    <div class="meter"><em style="width:${listShare}%"></em></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span class="t-violet">provider ${listShare}%</span><span style="color:var(--text-3)">Glim fee ${100 - listShare}%</span></div>
+    <p style="font-size:12px;color:var(--text-3);margin-top:16px">List price from ${D.PRICE_SOURCE}, checked ${LIST_CHECKED}. ${unit(m)}.</p></div>
   <div><div style="font-size:12px;color:var(--text-2)">A month of it</div>
     ${chat ? `<div class="slider"><label>Input tokens a month <b id="v-in">50M</b></label><input type="range" id="r-in" min="1" max="500" value="50"></div>
     <div class="slider"><label>Output tokens a month <b id="v-out">10M</b></label><input type="range" id="r-out" min="1" max="200" value="10"></div>`
-    : `<div class="slider"><label>${unit(m).replace('per ', '')}s a month <b id="v-in">500</b></label><input type="range" id="r-in" min="10" max="5000" value="500"></div>`}
-    <div class="trio"><div>On Glim<b id="c-on">$0</b></div><div>At list price<b id="c-list" style="color:var(--text-3);text-decoration:line-through">$0</b></div><div>Saved each month<b id="c-save" class="t-violet">$0</b></div></div></div>
+    : `<div class="slider"><label>Images a month <b id="v-in">500</b></label><input type="range" id="r-in" min="10" max="5000" value="500"></div>`}
+    <div class="trio"><div>On Glim<b id="c-on">$0</b></div><div>At list price<b id="c-list" style="color:var(--text-3)">$0</b></div><div>Glim fee<b id="c-save" class="t-violet">$0</b></div></div></div>
   <div class="privline">The model receives <b>your prompt, and nothing else</b><span style="margin-left:auto" class="strip">wallet <i></i></span><span class="strip sm">IP <i></i></span><span class="strip sm">device <i></i></span>no copy kept</div>`;
   const calc = () => {
     const a = +$('#r-in').value, b = $('#r-out') ? +$('#r-out').value : 0;
-    const on = chat ? a * m.pin + b * m.pout : a * m.pin, li = m.lin == null ? on : chat ? a * m.lin + b * m.lout : a * m.lin;
+    const on = chat ? a * m.pin + b * m.pout : a * m.pin, li = chat ? a * m.lin + b * m.lout : a * m.lin;
     $('#v-in').textContent = chat ? a + 'M' : a.toLocaleString(); if ($('#v-out')) $('#v-out').textContent = b + 'M';
-    const f = v => '$' + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    $('#c-on').textContent = f(on); $('#c-list').textContent = f(li); $('#c-save').textContent = f(li - on);
+    $('#c-on').textContent = money(on); $('#c-list').textContent = money(li); $('#c-save').textContent = money(on - li);
   };
   $$('#detail input[type=range]').forEach(r => r.addEventListener('input', calc)); calc();
   $('#copy-id').onclick = e => { navigator.clipboard?.writeText(m.id); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy id', 1200); };
@@ -97,21 +120,24 @@ $('#pause-rows').onclick = e => { const w = $('#rows'), p = w.classList.toggle('
 renderRows(); renderDetail();
 
 // ---------- hero ask bar ----------
+const pick = (kind, prefer) => { const all = M.filter(m => m.kind === kind); const top = prefer.map(id => all.find(m => m.id === id)).filter(Boolean); return [...top, ...all.filter(m => !top.includes(m))].map(m => m.name); };
 const ASK = {
-  chat: { ph: 'Ask anything, privately', models: ['Claude Sonnet 5.5', 'Claude Opus 5.5', 'GPT 6.1 Sol', 'Gemini 4 Hydrogen', 'Grok 4.7', 'DeepSeek V4.1 Flash'] },
-  image: { ph: 'Describe an image to make', models: ['Nano Banana 2', 'Seedream 5.5', 'GPT Image 2.6 Flare', 'FLUX 3 Klein'] },
-  video: { ph: 'Describe a clip to make', models: ['Veo 3.1 Fast', 'Veo 3.1 Quality', 'Kling 3.0', 'Seedance 2.0 Mini'] },
-  music: { ph: 'Describe a song to make', models: ['Suno', 'Suno V6 Mini', 'Suno V6 Wild'] },
+  chat: { ph: 'Ask anything, privately', models: pick('chat', ['claude-sonnet-5.5', 'claude-opus-5.5', 'gpt-6.2-sol', 'gemini-4-hydrogen', 'grok-4.7', 'deepseek-v4.1-flash']) },
+  image: { ph: 'Describe an image to make', models: pick('image', ['nano-banana-2', 'gpt-5-image-mini']) },
+  video: { ph: 'Video is coming soon', models: pick('video', []) },
+  music: { ph: 'Music is coming soon', models: pick('music', []) },
 };
 let mode = 'chat';
 const askSel = $('#ask-select');
 function askPrice() {
   const m = M.find(x => x.name === askSel.value), len = $('#ask-input').value.length;
+  $('#ask-model').textContent = m.name;
+  if (!m.available) { $('#ask-price').textContent = 'Soon'; $('#ask-list').textContent = 'not yet'; return; }
   let p, l;
   if (m.kind === 'chat') { const tin = Math.max(20, len / 4) + 300, tout = 500; p = (tin * m.pin + tout * m.pout) / 1e6; l = (tin * m.lin + tout * m.lout) / 1e6; }
-  else { const n = m.kind === 'video' ? 8 : 1; p = m.pin * n; l = m.lin ? m.lin * n : null; }
-  $('#ask-model').textContent = m.name; $('#ask-price').textContent = '$' + p.toFixed(4);
-  $('#ask-list').textContent = l ? '$' + l.toFixed(3) : '—';
+  else { p = m.pin; l = m.lin; }
+  $('#ask-price').textContent = '$' + p.toFixed(4);
+  $('#ask-list').textContent = '$' + l.toFixed(4);
 }
 function setMode(k) {
   mode = k; $$('.ask-tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === k));
@@ -129,7 +155,7 @@ setMode('chat');
 const sideHTML = (active) => `<div class="app-side"><div class="logo"><svg data-logo></svg>glim chat</div>
   <div class="item" style="border-color:var(--edge)">Search chats</div><div class="item ${active === 'Chat' ? 'on' : ''}">+ New chat</div>
   <div class="grp">Today</div><div class="item on">How do I add a timeout to a fetch…</div><div class="grp">Yesterday</div><div class="item">Plan a three-day trip to Lisbon</div><div class="item">Compare Postgres and SQLite</div><div class="item">Explain attested hardware</div>
-  <div class="bal"><small style="color:var(--text-3);font-size:11px">Balance</small><b>$17.99</b><small style="font-size:11px" class="t-lime">Holder Credit +$2.68</small></div></div>`;
+  <div class="bal"><small style="color:var(--text-3);font-size:11px">Balance</small><b>$17.99</b><small style="font-size:11px" class="t-lime">USDC on HyperEVM</small></div></div>`;
 const VIEWS = {
   Chat: { top: 'Claude Haiku 5.5', body: `<div class="msg-u">How do I add a timeout to a fetch call that retries?</div>
     <div class="msg-a"><div class="who"><span class="sq t-violet" style="width:6px;height:6px"></span>Claude Haiku 5.5 · 0.9s</div>Wrap each attempt in an AbortController so a slow request is cancelled and counted as a failed try.
@@ -140,30 +166,31 @@ const VIEWS = {
   <span class="k">if</span> (res.status >= <span class="n">500</span> && tries < max) <span class="k">return</span> retry(tries + <span class="n">1</span>);
 } <span class="k">finally</span> { clearTimeout(timer); } <span class="c">// always clear</span></div>
     Pass <span class="mono">timeoutMs</span> as a fourth argument with a default of 8,000, and the backoff stays as it was.</div>
-    <div><span class="receipt">charged $0.000053, list $0.000117</span></div>` },
+    <div><span class="receipt">charged $0.000233 · list $0.000212 · +10%</span></div>` },
   'Glim Agent': { top: 'Glim Agent', body: `<div class="msg-u">Find three flights to Lisbon under $400 and summarise them</div>
     <div class="agent-step"><span class="n">1</span>Search flights with your connector<span class="p">$0.0004</span></div>
     <div class="agent-step"><span class="n">2</span>Filter under $400 and sort by time<span class="p">$0.0002</span></div>
     <div class="agent-step"><span class="n">3</span>Write a short summary<span class="p">$0.0011</span></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="color:var(--text-3)">every step priced before Run</span><span class="btn primary" style="height:32px">Run · $0.0017</span></div>` },
-  'Sealed record': { top: 'Sealed · GLM 5.3', body: `<div class="msg-a"><div class="who"><span class="sq t-teal" style="width:6px;height:6px"></span>Attestation record</div>
-    <div class="code">enclave     <span class="s">verified</span>
-measurement <span class="n">9f2c…a71e</span>
-host read   <span class="s">no</span>
-glim read   <span class="s">no</span>
-issued      <span class="c">29 Nov 2026, 14:02 UTC</span></div>This reply was produced inside attested hardware. Neither the host nor Glim could read the prompt or the answer.</div>` },
+  Receipt: { top: 'Receipt · Claude Sonnet 5.5', body: `<div class="msg-a"><div class="who"><span class="sq t-teal" style="width:6px;height:6px"></span>Every call ends with a receipt</div>
+    <div class="code">tokens in    <span class="n">300</span>
+tokens out   <span class="n">140</span>
+list price   <span class="s">$0.002000</span>
+glim fee     <span class="s">+10%</span>
+charged      <span class="s">$0.002200</span>
+released     <span class="c">the rest of the hold</span></div>The list price sits beside what you paid, so the fee is never hidden.</div>` },
   Studio: { top: 'Studio · Nano Banana 2', body: `<div class="msg-u">A lighthouse on a basalt cliff at dusk, long exposure</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['#e0609a', '#a78bfa', '#fb923c'].map(c => `<div style="aspect-ratio:1;background:radial-gradient(circle at 30% 30%,${c},#0a0a0c 70%);border:1px solid var(--edge)"></div>`).join('')}</div>
-    <div><span class="receipt">held $0.0471 · charged $0.0471 per image</span></div>` },
+    <div><span class="receipt">held $0.17 · charged about $0.0851 for one image</span></div>` },
   Connectors: { top: 'Connectors', body: `${['github-mcp · 14 tools', 'linear-mcp · 9 tools', 'local-files · 4 tools', 'calendar · 6 tools'].map((s, i) => `<div class="agent-step"><span class="sq ${['t-violet', 't-teal', 't-orange', 't-pink'][i]}" style="width:8px;height:8px"></span>${s}<span class="p" style="color:var(--text-3)">${i < 3 ? 'connected' : 'paused'}</span></div>`).join('')}<div style="color:var(--text-3)">your own MCP servers, tools listed</div>` },
 };
 const CONSOLE = {
-  Keys: `<div style="display:grid;gap:8px">${['production · glim_7f3a…72fs', 'staging · glim_19bc…0ad1', 'laptop · glim_e4d2…99c0'].map(k => `<div class="agent-step"><svg style="width:14px;height:14px;color:var(--accent)"><use href="#i-key"/></svg><span class="mono">${k}</span><span class="p" style="color:var(--text-3)">60 models</span></div>`).join('')}</div>`,
-  Usage: `<div style="display:flex;align-items:flex-end;gap:4px;height:180px;border-bottom:1px solid var(--edge)">${Array.from({ length: 30 }, (_, i) => `<i style="flex:1;height:${20 + Math.abs(Math.sin(i * .7)) * 70 + (i % 5) * 4}%;background:${i === 29 ? 'var(--accent)' : 'var(--violet)'};opacity:${i === 29 ? 1 : .55}"></i>`).join('')}</div><div style="display:flex;justify-content:space-between;color:var(--text-3)"><span>30 days</span><span>$41.20 on Glim · <s>$90.10 at list</s></span></div>`,
+  Keys: `<div style="display:grid;gap:8px">${['production · glim_7f3a…72fs', 'staging · glim_19bc…0ad1', 'laptop · glim_e4d2…99c0'].map(k => `<div class="agent-step"><svg style="width:14px;height:14px;color:var(--accent)"><use href="#i-key"/></svg><span class="mono">${k}</span><span class="p" style="color:var(--text-3)">${window.GlimData.COUNTS.available} models</span></div>`).join('')}</div>`,
+  Usage: `<div style="display:flex;align-items:flex-end;gap:4px;height:180px;border-bottom:1px solid var(--edge)">${Array.from({ length: 30 }, (_, i) => `<i style="flex:1;height:${20 + Math.abs(Math.sin(i * .7)) * 70 + (i % 5) * 4}%;background:${i === 29 ? 'var(--accent)' : 'var(--violet)'};opacity:${i === 29 ? 1 : .55}"></i>`).join('')}</div><div style="display:flex;justify-content:space-between;color:var(--text-3)"><span>30 days</span><span>$41.20 on Glim · $37.45 at list · $3.75 Glim fee</span></div>`,
   Playground: `<div class="code"><span class="k">from</span> openai <span class="k">import</span> OpenAI
 client = OpenAI(base_url=<span class="s">"https://glim.run/v1"</span>, api_key=<span class="s">"glim_…"</span>)
-r = client.chat.completions.create(model=<span class="s">"claude-sonnet-5.5"</span>, messages=[...])</div><span class="receipt">charged $0.0022, list $0.005</span>`,
-  Credit: `<div class="trio" style="grid-template-columns:repeat(3,1fr)"><div>Balance<b>$17.99</b></div><div>Holder Credit today<b class="t-lime">$2.68</b></div><div>Deposit address<b class="mono" style="font-size:14px">0x8f…4c2</b></div></div>`,
+r = client.chat.completions.create(model=<span class="s">"claude-sonnet-5.5"</span>, messages=[...])</div><span class="receipt">charged $0.0022 · list $0.0020 · +10%</span>`,
+  Credit: `<div class="trio" style="grid-template-columns:repeat(3,1fr)"><div>Balance<b>$17.99</b></div><div>Holder Credit<b class="t-lime">at token launch</b></div><div>Deposit address<b class="mono" style="font-size:14px">0x8f…4c2</b></div></div>`,
 };
 let app = 'chat', view = 'Chat';
 function renderApp() {
@@ -186,7 +213,10 @@ $('#app-seg').onclick = e => { const b = e.target.closest('button'); if (!b) ret
 renderApp();
 
 // ---------- holder credit buys ----------
-const BUYS = [['Claude Sonnet 5.5', 'replies', '2,000 tokens in, 500 out', .00405, 'var(--violet)', 'i-chat'], ['Nano Banana 2', 'images', 'one image each', .0471, 'var(--pink)', 'i-image'], ['Veo 3.1 Fast', 'seconds of video', 'billed by the second', .06, 'var(--teal)', 'i-video'], ['Suno', 'songs', 'one song each', .075, 'var(--orange)', 'i-music']];
+const BUY_TOK = m => (2000 * m.pin + 500 * m.pout) / 1e6;
+const BUYS = [['claude-sonnet-5.5', 'replies', '2,000 tokens in, 500 out', BUY_TOK, 'var(--violet)', 'i-chat'], ['claude-haiku-5.5', 'replies', '2,000 tokens in, 500 out', BUY_TOK, 'var(--violet)', 'i-chat'],
+  ['nano-banana-2', 'images', 'about one image each', m => m.pin, 'var(--pink)', 'i-image'], ['gpt-5-image-mini', 'images', 'about one image each', m => m.pin, 'var(--pink)', 'i-image']]
+  .map(([id, u, s2, f, k, ic]) => { const m = D.byId(id); return m && m.available ? [m.name, u, s2, f(m), k, ic] : null; }).filter(Boolean);
 function renderBuys(v) { $('#buys').innerHTML = BUYS.map(([n, u, s, p, k, ic]) => `<div class="buy" style="--k:${k}"><div class="m"><svg style="width:12px;height:12px;color:${k}"><use href="#${ic}"/></svg>${n}</div><b>${Math.floor(v / p).toLocaleString()}</b><small>${u}</small><small>${s}</small></div>`).join(''); }
 $('#buy-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#buy-seg button').forEach(x => x.classList.toggle('on', x === b)); renderBuys(+b.dataset.v); };
 renderBuys(10);

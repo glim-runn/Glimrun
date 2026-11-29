@@ -176,7 +176,7 @@ function sceneReceipt(t) {
   caption([['Glim takes'], ['it off'], [['at the ', C.ink], ['door.', C.red]]], 150, 400, 4.95, t, { size: 132, out: 8.45 });
 }
 
-const MODELS = ['CLAUDE', 'GPT', 'GEMINI', 'GROK', 'DEEPSEEK', 'KIMI', 'QWEN', 'GLM', 'VEO', 'KLING', 'SUNO', 'FLUX'];
+const MODELS = ['CLAUDE', 'GPT', 'GEMINI', 'GROK', 'DEEPSEEK', 'KIMI', 'QWEN', 'GLM', 'MISTRAL', 'LLAMA', 'MINIMAX', 'IMAGES'];
 function sceneNetwork(t) {
   const a = seg(t, 8.7, 9.5) * (1 - seg(t, 13.6, 14.2));
   if (a <= 0) return;
@@ -221,13 +221,13 @@ function sceneNetwork(t) {
   }
   ctx.save(); ctx.globalAlpha = a; voxels(GLIM, mx, my, 15, .72 + .28 * Math.cos(t * 9)); ctx.restore();
   ctx.save(); ctx.globalAlpha = a;
-  caption([[['60 ', C.red], ['models.', C.ink]], ['One key.']], 150, 260, 9.4, t, { size: 120, out: 13.55 });
+  caption([[['39 ', C.red], ['models.', C.ink]], ['One key.']], 150, 260, 9.4, t, { size: 120, out: 13.55 });
   const sp = seg(t, 10.2, 10.6) * (1 - seg(t, 13.55, 13.9));
-  txt('CHAT  ·  IMAGE  ·  VIDEO  ·  MUSIC', 154, 456, { font: F.mono, weight: 600, size: 26, ls: 6, color: C.ink2, alpha: sp });
+  txt('CHAT  ·  IMAGE  ·  VIDEO & MUSIC SOON', 154, 456, { font: F.mono, weight: 600, size: 26, ls: 6, color: C.ink2, alpha: sp });
   ctx.restore();
 }
 
-const PRICES = [['Claude Opus 5.5', '$4.00', '$1.80'], ['Claude Sonnet 5.5', '$2.00', '$0.90'], ['GPT 6.1 Sol', '$2.00', '$1.00'], ['Gemini 4 Hydrogen', '$1.50', '$0.75'], ['Grok 4.7', '$2.00', '$1.00']];
+const PRICES = [['Claude Opus 5.5', '$4.00', '$4.40'], ['Claude Sonnet 5.5', '$2.00', '$2.20'], ['GPT-6.2 Sol', '$2.00', '$2.20'], ['Gemini 4 Hydrogen', '$1.50', '$1.65'], ['Grok 4.7', '$2.00', '$2.20']];
 function scenePrices(t) {
   const a = seg(t, 13.9, 14.4) * (1 - seg(t, 18.5, 19));
   if (a <= 0) return;
@@ -236,30 +236,32 @@ function scenePrices(t) {
   ctx.save(); ctx.translate(0, (1 - a) * 30);
   slip(sx, sy, sw, sh);
   ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
-  txt('PRICE CHECK', sx + 50, sy + 80, { font: F.mono, weight: 600, size: 30, ls: 5 });
+  txt('PRICED IN THE OPEN', sx + 50, sy + 80, { font: F.mono, weight: 600, size: 30, ls: 5 });
   txt('per 1M input tokens', sx + sw - 50, sy + 80, { font: F.mono, weight: 500, size: 20, ls: 1, color: C.ink3, align: 'right' });
   txt('MODEL', sx + 50, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3 });
   txt('LIST', sx + 540, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: 'right' });
-  txt('GLIM', sx + sw - 50, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: 'right' });
+  txt('FEE', sx + 630, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: 'right' });
+  txt('YOU PAY', sx + sw - 50, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: 'right' });
   perf(sy + 162, 1, sx + 40, sx + sw - 40);
   PRICES.forEach(([m, l, g], i) => {
     const y = sy + 230 + i * 92, p = seg(t, 14.5 + i * .3, 14.8 + i * .3); if (p <= 0) return;
     txt(m, sx + 50, y, { font: F.mono, weight: 600, size: 28, alpha: p });
-    const lw = txt(l, sx + 540, y, { font: F.mono, weight: 500, size: 28, color: C.ink3, align: 'right', alpha: p });
-    const sp = eo(seg(t, 15 + i * .3, 15.3 + i * .3));
-    if (sp > 0) { ctx.fillStyle = C.red; ctx.fillRect(sx + 540 - lw - 6, y - 11, (lw + 12) * sp, 4); }
+    txt(l, sx + 540, y, { font: F.mono, weight: 500, size: 28, color: C.ink2, align: 'right', alpha: p });
+    const sp = seg(t, 15 + i * .3, 15.3 + i * .3);
+    if (sp > 0) txt('+10%', sx + 630, y, { font: F.mono, weight: 600, size: 24, color: C.red, align: 'right', alpha: sp });
     const gp = seg(t, 15.15 + i * .3, 15.45 + i * .3);
     if (gp > 0) txt(g, sx + sw - 50, y, { font: F.mono, weight: 600, size: 34, align: 'right', alpha: gp });
     if (i < PRICES.length - 1) perf(y + 36, .6 * p, sx + 40, sx + sw - 40);
   });
   ctx.restore(); ctx.restore();
   // big counter
-  const cp = eo(seg(t, 14.6, 16.6)), n = Math.round(55 * cp);
-  txt('UP TO', 154, 330, { font: F.mono, weight: 600, size: 30, ls: 6, color: C.ink2, alpha: seg(t, 14.3, 14.7) });
-  const nw = txt(String(n), 140, 610, { size: 330, alpha: seg(t, 14.3, 14.7) });
-  txt('%', 150 + nw, 610, { size: 160, color: C.red, alpha: seg(t, 14.3, 14.7) });
-  caption([['below list price.']], 154, 720, 15.4, t, { size: 86 });
-  txt('Nothing you send is kept.', 156, 800, { font: F.sans, weight: 500, size: 34, color: C.ink2, alpha: seg(t, 16.2, 16.7) });
+  const cp = eo(seg(t, 14.6, 16.6)), n = Math.round(10 * cp);
+  txt('LIST PRICE', 154, 330, { font: F.mono, weight: 600, size: 30, ls: 6, color: C.ink2, alpha: seg(t, 14.3, 14.7) });
+  const pw = txt('+', 140, 610, { size: 260, color: C.red, alpha: seg(t, 14.3, 14.7) });
+  const nw = txt(String(n), 150 + pw, 610, { size: 330, alpha: seg(t, 14.3, 14.7) });
+  txt('%', 160 + pw + nw, 610, { size: 160, color: C.red, alpha: seg(t, 14.3, 14.7) });
+  caption([['on every receipt.']], 154, 720, 15.4, t, { size: 86 });
+  txt('No hidden markup. Nothing you send is kept.', 156, 800, { font: F.sans, weight: 500, size: 34, color: C.ink2, alpha: seg(t, 16.2, 16.7) });
   ctx.restore();
 }
 
@@ -298,14 +300,14 @@ function sceneEnd(t) {
   ctx.save(); ctx.globalAlpha = a * (1 - seg(t, 24.55, 25));
   logo(W / 2 - 30, 330, 12, 22.4, Math.max(t, 23.2));
   txt('Private AI,', W / 2, 560, { size: 120, align: 'center', alpha: eo(seg(t, 22.8, 23.3)) });
-  txt('below list price.', W / 2, 680, { size: 120, align: 'center', color: C.red, alpha: eo(seg(t, 23, 23.5)) });
+  txt('priced in the open.', W / 2, 680, { size: 120, align: 'center', color: C.red, alpha: eo(seg(t, 23, 23.5)) });
   const hp = seg(t, 23.4, 23.8);
   const label = 'LIVE NOW  ·  @glimrun';
   const lw = measure(label, { font: F.mono, weight: 600, size: 34, ls: 6 }) + 70;
   ctx.globalAlpha *= hp;
   ctx.fillStyle = C.ink; ctx.fillRect(W / 2 - lw / 2, 760, lw, 76);
   txt(label, W / 2, 810, { font: F.mono, weight: 600, size: 34, ls: 6, color: C.paper, align: 'center' });
-  txt('60 models  ·  one key  ·  nothing you send is kept', W / 2, 900, { font: F.mono, weight: 500, size: 24, ls: 3, color: C.ink2, align: 'center' });
+  txt('39 models  ·  one key  ·  nothing you send is kept', W / 2, 900, { font: F.mono, weight: 500, size: 24, ls: 3, color: C.ink2, align: 'center' });
   ctx.restore();
 }
 function chrome(t) {
