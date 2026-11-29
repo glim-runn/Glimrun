@@ -98,10 +98,10 @@ Always prefer the exact values your host shows on its custom-domain screen; the 
 | AAAA | `@` | `2606:50c0:8001::153` |
 | AAAA | `@` | `2606:50c0:8002::153` |
 | AAAA | `@` | `2606:50c0:8003::153` |
-| CNAME | `www` | `glimrun.github.io` |
+| CNAME | `www` | `glim-runn.github.io` |
 
 3. When the check passes, tick **Enforce HTTPS**.
-4. Recommended: verify `glim.run` for the `glimrun` organization (**Organization settings → Pages → Add a domain**) so nobody else can claim it on GitHub Pages.
+4. Recommended: verify `glim.run` for the `glim-runn` account (**Settings → Pages → Add a verified domain**) so nobody else can claim it on GitHub Pages.
 
 ### If the site runs on Render (full Glim)
 

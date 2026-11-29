@@ -24,7 +24,7 @@
 <p align="center">
   <a href="https://glim.run"><b>glim.run</b></a> ·
   <a href="https://x.com/glimrun">X: @glimrun</a> ·
-  <a href="https://github.com/glimrun/glim">GitHub</a> ·
+  <a href="https://github.com/glim-runn/Glimrun">GitHub</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="API.md">API contract</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
@@ -284,7 +284,7 @@ The nav shows a **Demo** or **Live** badge so you always know which one you are 
 
 ### 0. In GitHub Codespaces (nothing to install)
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/glimrun/glim)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/glim-runn/Glimrun)
 
 The Codespace installs Node 20, the server and contract dependencies and Foundry on its own, and forwards port 8765 (site) and 8787 (server). Codespaces is for development: it sleeps when idle and its URLs are temporary, so host glim.run on one of the [deployment targets](#deployment).
 

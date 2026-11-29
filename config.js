@@ -8,7 +8,7 @@ window.GLIM_CONFIG = Object.assign({
   api: '',
   links: {
     x: 'https://x.com/glimrun',               // X profile: @glimrun
-    github: 'https://github.com/glimrun/glim',   // source repository
+    github: 'https://github.com/glim-runn/Glimrun',   // source repository
     email: 'dev@glim.example',                // a real inbox people can write to
     montra: 'https://montramarkets.xyz',     // Montra, the token launchpad on Elysium (set the $GLIM page URL once it exists)
     chart: '',                                // a DEX chart URL once the pool is live (empty: the on-page simulated chart)
