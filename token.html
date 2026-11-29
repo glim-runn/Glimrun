@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$GLIM — the token behind the meter · Glim</title>
+<meta name="description" content="$GLIM sets aside a share of its swap tax for holders every hour, paid as Glim platform credit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="kit-info.css">
+<style>
+.tok-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; }
+.contract-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 30px; justify-content: center; }
+.contract-box code { border: 1px solid var(--edge-2); padding: 9px 12px; font: 13px "IBM Plex Mono", monospace; background: rgba(243,244,241,.9); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kpis4 { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--edge); background: var(--card); }
+.kpis4 > div { padding: 22px 24px; }
+.kpis4 > div + div { border-left: 1px solid var(--edge); }
+.kpis4 b { font-weight: 400; font-size: 30px; letter-spacing: -.02em; display: block; margin-top: 6px; }
+.kpis4 small { font-size: 12px; color: var(--text-3); }
+.chart-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--edge); gap: 10px; flex-wrap: wrap; }
+.chart-head .px { font-size: 28px; letter-spacing: -.02em; }
+.chg.up { color: var(--accent); } .chg.dn { color: var(--danger); }
+.swap { border: 1px solid var(--edge-2); background: var(--card); padding: 18px; position: relative; }
+.swap::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: var(--blue); }
+.swap-in { border: 1px solid var(--edge); background: var(--surface); padding: 12px 14px; }
+.swap-in .l { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+.swap-in .r { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.swap-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 28px; letter-spacing: -.02em; }
+.swap-in .cur { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--edge-2); padding: 6px 10px; font-size: 14px; white-space: nowrap; }
+.swap-in .cur i { width: 10px; height: 10px; display: inline-block; }
+.flip { display: grid; place-items: center; margin: -6px auto; position: relative; z-index: 2; width: 34px; height: 34px; border: 1px solid var(--edge-2); background: var(--surface); }
+.flip:hover { border-color: var(--blue); color: var(--blue); }
+.breakdown { margin-top: 14px; font-size: 13px; }
+.breakdown div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--edge); color: var(--text-2); }
+.breakdown b { font-weight: 400; color: var(--text); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+.slip { display: flex; gap: 4px; }
+.slip button { font-size: 12px; padding: 3px 8px; border: 1px solid var(--edge-2); color: var(--text-2); }
+.slip button.on { color: var(--blue); border-color: var(--blue); }
+.demo-flag { font-size: 11px; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); padding: 2px 8px; }
+.taxbar { display: flex; height: 40px; gap: 6px; margin: 20px 0 14px; }
+.taxbar i { position: relative; overflow: hidden; background: repeating-linear-gradient(90deg, var(--line-2) 0 3px, transparent 3px 5px); }
+.taxbar i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--k) 0 3px, transparent 3px 5px); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease) var(--d, 0s); }
+.in .taxbar i::after { transform: scaleX(1); }
+.hc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sweep-big { font: 500 64px "IBM Plex Mono", monospace; color: var(--accent); letter-spacing: -.03em; line-height: 1; margin: 10px 0; }
+.hourbar { display: flex; gap: 3px; margin: 12px 0; }
+.hourbar i { flex: 1; height: 8px; background: var(--line-2); }
+.hourbar i.on { background: var(--accent); }
+.calc-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.calc-out div { border: 1px solid var(--edge); padding: 14px; }
+.calc-out small { font-size: 12px; color: var(--text-3); display: block; }
+.calc-out b { font-weight: 400; font-size: 24px; display: block; margin-top: 4px; color: var(--accent); letter-spacing: -.02em; }
+.donut-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
+.tx-buy { color: var(--accent); } .tx-sell { color: var(--danger); }
+.newrow td { animation: flash 1.6s var(--ease); }
+@keyframes flash { from { background: color-mix(in srgb, var(--accent) 12%, transparent); } to { background: transparent; } }
+@media (max-width: 1000px) { .tok-top, .hc-grid { grid-template-columns: minmax(0, 1fr); } .kpis4 { grid-template-columns: 1fr 1fr; } .kpis4 > div:nth-child(3) { border-left: 0; } .kpis4 > div:nth-child(n+3) { border-top: 1px solid var(--edge); } }
+@media (max-width: 600px) { .kpis4 { grid-template-columns: 1fr; } .kpis4 > div { border-left: 0 !important; } .kpis4 > div + div { border-top: 1px solid var(--edge); } .kpis4 b { font-size: 26px; overflow-wrap: anywhere; } .chart-head .px { font-size: 22px; } }
+@media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr !important; } }
+@media (max-width: 600px) { .donut-wrap { grid-template-columns: 1fr; justify-items: center; } .calc-out { grid-template-columns: 1fr; } .sweep-big { font-size: 48px; } .swap-in input { font-size: 22px; } }
+</style>
+</head>
+<body data-page="token">
+<nav data-site-nav></nav>
+<main>
+<section class="page-hero" id="hero">
+  <div class="eyebrow"><svg class="t-blue"><use href="#i-flame"/></svg>Token<span class="sep"></span><span class="sub">$GLIM</span></div>
+  <h1><em class="t-blue">$GLIM</em> turns trading<br>into inference</h1>
+  <p>The token behind the meter. A fixed supply launching through Pons on Robinhood Chain, with a 3% tax on every swap: a quarter of it is set aside every hour and paid to holders as Glim platform credit.</p>
+  <div class="row-flex" data-soon style="justify-content:center;margin-top:22px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span class="note">$GLIM launches on Pons soon. The contract address is announced at launch.</span></div><div class="row-flex" data-live style="justify-content:center;margin-top:22px"><span class="pill live"><span class="sq" style="width:6px;height:6px"></span>Live</span><span class="note">The token is live, and Holder Credit is paid every hour.</span></div>
+  <div class="contract-box"><span class="note">$GLIM contract</span><code id="contract"></code><button class="btn sm" id="copy-contract"><svg><use href="#i-copy"/></svg>Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Robinhood Chain 4663</span></div>
+  <div class="actions"><a class="btn primary" href="#buy">Buy $GLIM</a><a class="btn" href="#chart">Chart</a><a class="btn" href="#holder-credit">Holder Credit</a><a class="btn" href="#explorer">Explorer</a></div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="kpis4 reveal">
+      <div><small>Price (USDG)</small><b class="mono" id="k-price">—</b><small id="k-chg">—</small></div>
+      <div><small>Market cap</small><b id="k-mcap">—</b><small>fully diluted, fixed supply</small></div>
+      <div><small>Supply</small><b>1,000,000,000</b><small>fixed at launch, no minting</small></div>
+      <div><small>Next sweep</small><b class="mono t-lime" data-sweep>--:--</b><small>Holder Credit at the top of the hour</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="section anchor-off" id="chart">
+  <div class="wrap">
+    <div class="sec-h"><div><div class="eyebrow"><svg class="t-blue"><use href="#i-bolt"/></svg>Chart<span class="sep"></span><span class="sub">GLIM / USDG</span></div><h2>Price and volume</h2></div>
+      <div class="seg-f" id="ranges"><button data-r="1H">1H</button><button data-r="1D" class="on">1D</button><button data-r="1W">1W</button><button data-r="1M">1M</button></div></div>
+    <div class="tok-top">
+      <div class="chart-box reveal">
+        <div class="chart-head"><div><span class="px mono" id="c-price">—</span> <span class="chg" id="c-chg"></span></div><span class="demo-flag">simulated until the pool is live</span></div>
+        <canvas id="price-cv" style="height:380px"></canvas>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="swap reveal anchor-off" id="buy">
+        <div class="row-flex" style="justify-content:space-between;margin-bottom:14px"><b style="font-weight:500">Swap</b><span class="demo-flag">demo swap, no transaction is sent</span></div>
+        <div class="swap-in"><div class="l"><span>You pay</span><span id="bal-from">—</span></div><div class="r"><input id="amt" inputmode="decimal" value="50" aria-label="Amount to pay"><span class="cur" id="cur-from"></span></div></div>
+        <button class="flip" id="flip" aria-label="Switch direction"><svg style="width:14px;height:14px;transform:rotate(90deg)"><use href="#i-arrow"/></svg></button>
+        <div class="swap-in"><div class="l"><span>You receive</span><span id="bal-to">—</span></div><div class="r"><input id="out" readonly aria-label="Amount received"><span class="cur" id="cur-to"></span></div></div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="row-flex" style="justify-content:space-between;margin:12px 0;font-size:13px;color:var(--text-2)"><span>Slippage tolerance</span><div class="slip" id="slip"><button data-s="0.5">0.5%</button><button data-s="1" class="on">1%</button><button data-s="3">3%</button></div></div>
+        <button class="btn primary" id="do-swap" style="width:100%;justify-content:center;height:44px">Connect wallet to swap</button>
+        <p class="err" id="swap-err"></p>
+        <div class="row-flex" style="justify-content:space-between;margin-top:6px"><span class="note">Real trades happen on Pons.</span><a class="btn sm" id="pons-link" target="_blank" rel="noopener">Open on Pons ↗</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-h"><div><div class="eyebrow"><svg class="t-blue"><use href="#i-coin"/></svg>Tax<span class="sep"></span><span class="sub">every swap</span></div><h2>A fixed 3% tax, split three ways</h2><p>Pons adds its own 1% base fee to every swap, and buys in the first seconds after launch pay a falling anti-sniper tax. The 3% split below was fixed at launch and cannot change.</p></div></div>
+    <div class="card reveal">
+      <div class="taxbar"><i style="flex:.25;--k:var(--text);--d:.1s"></i><i style="flex:.75;--k:var(--blue);--d:.3s"></i><i style="flex:2;--k:var(--text-2);--d:.5s"></i></div>
+      <div class="grid-3">
+        <div><b style="font-size:28px;font-weight:400">0.25%</b><div>Burned</div><p class="note">Burned at swap time, so supply only goes down.</p></div>
+        <div><b style="font-size:28px;font-weight:400" class="t-blue">0.75%</b><div>Holder Credit</div><p class="note">Valued in USDG each hour and paid as platform credit.</p></div>
+        <div><b style="font-size:28px;font-weight:400">2%</b><div>Development</div><p class="note">Development and operations: servers, attested hardware, people.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section anchor-off" id="holder-credit">
+  <div class="wrap">
+    <div class="sec-h"><div><div class="eyebrow"><svg class="t-lime"><use href="#i-coin"/></svg>Holder Credit<span class="sep"></span><span class="sub">every hour</span></div><h2>Hold $GLIM, get credit every hour</h2><p>Each swap sets aside 0.75% of its value. At the top of every hour that pool is valued in USDG and shared across every wallet holding about $20 or more, in step with each wallet's average balance over the hour. It arrives as platform credit for any model in Glim Chat or through the API.</p></div></div>
+    <div class="hc-grid">
+      <div class="card reveal">
+        <small class="note">Next sweep in</small>
+        <div class="sweep-big" data-sweep>--:--</div>
+        <div class="hourbar" id="hourbar"></div>
+        <div class="kv">Eligibility <b>about $20 of $GLIM or more</b></div>
+        <div class="kv">Paid as <b>platform credit (USDG value)</b></div>
+        <div class="kv">Split by <b>average balance over the hour</b></div>
+        <div class="kv">Your $GLIM <b id="my-tokens">—</b></div>
+        <div class="kv">Your status <b id="my-elig">—</b></div>
+        <div class="kv">Credit balance <b id="my-credit">—</b></div>
+      </div>
+      <div class="card reveal">
+        <h3>Estimate your Holder Credit</h3>
+        <p>An estimate from today's price. Real payouts follow real volume.</p>
+        <div class="slider"><label>Your $GLIM value <b id="v-h">$500</b></label><input type="range" id="r-h" min="20" max="20000" step="10" value="500"></div>
+        <div class="slider"><label>Daily swap volume <b id="v-v">$400,000</b></label><input type="range" id="r-v" min="10000" max="5000000" step="10000" value="400000"></div>
+        <div class="calc-out"><div><small>Per hour</small><b id="o-h">—</b></div><div><small>Per day</small><b id="o-d">—</b></div><div><small>Per 30 days</small><b id="o-m">—</b></div></div>
+        <p class="note" style="margin-top:12px" id="calc-note"></p>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:10px">
+      <div class="row-flex" style="justify-content:space-between;margin-bottom:12px"><h3>Your credit history</h3><span class="note">From this browser's ledger</span></div>
+      <div id="credit-hist"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section anchor-off" id="explorer">
+  <div class="wrap">
+    <div class="sec-h"><div><div class="eyebrow"><svg class="t-teal"><use href="#i-search"/></svg>Explorer<span class="sep"></span><span class="sub">on-chain activity</span></div><h2>Recent swaps and holders</h2><p>A live view of the pool. Until the pool is indexed, this shows a simulated feed with the same shape as the real one.</p></div>
+      <a class="btn" id="explorer-link" target="_blank" rel="noopener">Open in explorer ↗</a></div>
+    <div class="tbl-wrap reveal"><table class="tbl" id="swaps"><thead><tr><th>Time</th><th>Type</th><th class="num">USDG</th><th class="num">$GLIM</th><th class="num">Price</th><th>Wallet</th><th>Tx</th></tr></thead><tbody></tbody></table></div>
+    <div class="card reveal" style="margin-top:10px">
+      <h3 style="margin-bottom:18px">Holders</h3>
+      <div class="donut-wrap"><svg id="donut" viewBox="0 0 200 200" width="200" height="200"></svg>
+        <div class="tbl-wrap" style="border:0"><table class="tbl" id="holders"><thead><tr><th>#</th><th>Holder</th><th class="num">Share</th><th class="num">$GLIM</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap grid-2">
+    <div class="card reveal"><div class="eyebrow" style="margin-bottom:12px"><svg class="t-blue"><use href="#i-wallet"/></svg>Pay with $GLIM</div><h3>At face value</h3><p>A top-up in $GLIM is credited at face value, with no bonus. A large top-up in $GLIM is checked by hand before it is credited. All of the tokens received are sold, and none of them are burned.</p><a class="more" href="console.html#billing" style="margin:16px 0 0">Top up in Glim Console</a></div>
+    <div class="card reveal"><div class="eyebrow" style="margin-bottom:12px"><svg class="t-lime"><use href="#i-lock"/></svg>Liquidity</div><h3>Locked at launch</h3><p>Launches through Pons with liquidity locked at launch. There is no mint function, no owner allocation that unlocks later, and no way to change the tax split.</p><a class="more" href="whitepaper.html" style="margin:16px 0 0">Read the whitepaper</a></div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap faq-wrap" style="display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:start">
+    <div><div class="eyebrow"><svg class="t-teal"><use href="#i-q"/></svg>Token questions</div><h2>Plain answers</h2></div>
+    <div class="qa">
+      <details open><summary>Do I need $GLIM to use Glim?</summary><p>No. Every model works with USDG alone. $GLIM is for people who want a share of the swap tax back as credit, or who prefer to pay in it.</p></details>
+      <details><summary>How is my share worked out?</summary><p>Each hour, the 0.75% holder share of that hour's swaps is valued in USDG. Wallets holding about $20 or more split it by their average balance over the hour, so buying a minute before the sweep earns almost nothing.</p></details>
+      <details><summary>Is Holder Credit cash?</summary><p>No. It is platform credit, spendable on any model in Glim Chat or through the API. It cannot be withdrawn.</p></details>
+      <details><summary>What is burned?</summary><p>0.25% of every swap is used to buy $GLIM back and burn it. Top-ups paid in $GLIM are sold, not burned.</p></details>
+      <details><summary>Can the tax change?</summary><p>No. The 3% rate and its split were fixed at launch and the contract has no function to change them.</p></details>
+      <details><summary>Is the swap on this page real?</summary><p>No. The widget here is a demo that moves balances in this browser only, so you can see the math. Real swaps happen on Pons with your own wallet.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-site-footer></footer>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="kit-info.js"></script>
+<script>
+// ---- These come from config.js (contracts.glim, contracts.explorer, links.pons) ----
+const CONTRACT = GLIM_CONFIG.contracts.glim;
+const PONS_URL = GLIM_CONFIG.links.pons;
+const EXPLORER_URL = String(GLIM_CONFIG.contracts.explorer || '').replace(/\/+$/, '') + '/token/' + CONTRACT;
+// ------------------------------------------------------------------------------------
+(() => {
+const { store, wallet, billing, ui, util } = Glim.site, D = GlimData, { $, $$ } = util;
+const LIVE = Glim.site.live.enabled;
+const SUPPLY = 1e9, LIQ = 260000, TAX = .03, PONS = .01, STEP = 5 * 60e3;
+Kit.mountHero($('.page-hero'), 'coin');
+$('#contract').textContent = window.GLIM_TOKEN_LIVE ? CONTRACT : 'Announced at launch';
+$('#copy-contract').onclick = e => window.GLIM_TOKEN_LIVE && ui.copy(CONTRACT, e.currentTarget);
+$('#pons-link').href = PONS_URL; $('#explorer-link').href = EXPLORER_URL;
+
+// ---------- deterministic simulated price ----------
+const nz = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f), h = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; return h(i) * (1 - u) + h(i + 1) * u; };
+const priceAt = i => 0.0042 * Math.exp(.22 * Math.sin(i / 2100) + .09 * Math.sin(i / 310 + 1) + .06 * (nz(i / 40) - .5) + .025 * (nz(i / 6 + 50) - .5));
+const volAt = i => 900 + 2600 * nz(i / 9 + 7) * nz(i / 70 + 3);
+const nowIdx = () => Math.floor(Date.now() / STEP);
+const price = () => priceAt(nowIdx());
+const RANGES = { '1H': [12, 1], '1D': [96, 3], '1W': [168, 24], '1M': [180, 48] }; // [points, steps per point]
+let range = '1D', series = [];
+function build() {
+  const [n, k] = RANGES[range], end = nowIdx();
+  series = Array.from({ length: n }, (_, j) => { const i = end - (n - 1 - j) * k; let v = 0; for (let q = 0; q < k; q++) v += volAt(i - q); return { t: i * STEP, p: priceAt(i), v }; });
+}
+const fmtP = p => '$' + p.toFixed(6);
+const fmtT = t => { const d = new Date(t); return range === '1H' || range === '1D' ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + (range === '1W' ? ' ' + d.getHours() + ':00' : ''); };
+let hover = -1;
+function draw() {
+  const cv = $('#price-cv'), { c, w, h } = Kit.setupCanvas(cv);
+  const pad = { l: 10, r: 70, t: 16, b: 26 }, ph = (h - pad.t - pad.b) * .78, vh = (h - pad.t - pad.b) * .18;
+  const ps = series.map(s => s.p), lo = Math.min(...ps) * .995, hi = Math.max(...ps) * 1.005, vmax = Math.max(...series.map(s => s.v));
+  const X = i => pad.l + (w - pad.l - pad.r) * i / (series.length - 1), Y = p => pad.t + ph * (1 - (p - lo) / (hi - lo));
+  c.clearRect(0, 0, w, h);
+  c.font = '11px "IBM Plex Mono", monospace'; c.fillStyle = '#5c5c66'; c.textAlign = 'left';
+  for (let g = 0; g <= 4; g++) { const p = lo + (hi - lo) * g / 4, y = Y(p); c.fillStyle = '#16161a'; for (let x = pad.l; x < w - pad.r; x += 4) c.fillRect(x, y | 0, 2, 1); c.fillStyle = '#6a6a72'; c.fillText(p.toFixed(5), w - pad.r + 8, y + 4); }
+  const up = ps[ps.length - 1] >= ps[0], col = up ? '#ccff00' : '#f87171';
+  const bw = Math.max(1, (w - pad.l - pad.r) / series.length - 2);
+  series.forEach((s, i) => { c.fillStyle = i === hover ? '#a78bfa' : 'rgba(167,139,250,.35)'; const bh = vh * s.v / vmax; c.fillRect(X(i) - bw / 2, h - pad.b - bh, bw, bh); });
+  const g = c.createLinearGradient(0, pad.t, 0, pad.t + ph); g.addColorStop(0, up ? 'rgba(204,255,0,.18)' : 'rgba(248,113,113,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.beginPath(); series.forEach((s, i) => i ? c.lineTo(X(i), Y(s.p)) : c.moveTo(X(i), Y(s.p))); c.lineTo(X(series.length - 1), pad.t + ph); c.lineTo(X(0), pad.t + ph); c.fillStyle = g; c.fill();
+  c.beginPath(); series.forEach((s, i) => i ? c.lineTo(X(i), Y(s.p)) : c.moveTo(X(i), Y(s.p))); c.strokeStyle = col; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = '#6a6a72'; c.textAlign = 'center'; (w < 560 ? [0, .5, 1] : [0, .25, .5, .75, 1]).forEach(f => { const i = Math.round(f * (series.length - 1)); c.fillText(fmtT(series[i].t), Math.min(w - pad.r - 34, Math.max(pad.l + 34, X(i))), h - 8); });
+  const last = series[series.length - 1]; c.fillStyle = col; c.fillRect(X(series.length - 1) - 2, Y(last.p) - 2, 5, 5);
+  if (hover >= 0) {
+    const s = series[hover], x = X(hover), y = Y(s.p);
+    c.strokeStyle = 'rgba(237,237,237,.35)'; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(x, pad.t); c.lineTo(x, h - pad.b); c.moveTo(pad.l, y); c.lineTo(w - pad.r, y); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#ededed'; c.fillRect(x - 3, y - 3, 6, 6);
+    const tip = $('#tip'); tip.style.display = 'block';
+    tip.innerHTML = `${new Date(s.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}<br>price ${fmtP(s.p)}<br>volume $${Math.round(s.v).toLocaleString()}`;
+    const bx = cv.offsetLeft, by = cv.offsetTop; tip.style.left = Math.min(bx + x + 12, bx + w - tip.offsetWidth - 6) + 'px'; tip.style.top = (by + Math.max(8, y - 60)) + 'px';
+  } else $('#tip').style.display = 'none';
+  const chg = (last.p / series[0].p - 1) * 100;
+  $('#c-price').textContent = fmtP(last.p); $('#c-chg').textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '% ' + range; $('#c-chg').className = 'chg ' + (chg >= 0 ? 'up' : 'dn');
+}
+const cv = $('#price-cv');
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), pad = 10, x = e.clientX - r.left; hover = Math.max(0, Math.min(series.length - 1, Math.round((x - pad) / (r.width - pad - 70) * (series.length - 1)))); draw(); });
+cv.addEventListener('pointerleave', () => { hover = -1; draw(); });
+$('#ranges').onclick = e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; $$('#ranges button').forEach(x => x.classList.toggle('on', x === b)); build(); draw(); };
+addEventListener('resize', () => draw());
+
+function kpis() {
+  const p = price(), d = priceAt(nowIdx() - 288), chg = (p / d - 1) * 100;
+  $('#k-price').textContent = fmtP(p);
+  $('#k-chg').innerHTML = `<span class="chg ${chg >= 0 ? 'up' : 'dn'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span> 24h · simulated`;
+  $('#k-mcap').textContent = '$' + Math.round(p * SUPPLY).toLocaleString();
+}
+
+// ---------- swap ----------
+let dir = 'buy', slip = 1;
+const tokens = () => store.get().glimTokens || 0;
+function quote() {
+  const a = parseFloat($('#amt').value.replace(',', '.')) || 0, p = price();
+  const usdIn = dir === 'buy' ? a : a * p;
+  const tax = usdIn * TAX, pons = usdIn * PONS, net = usdIn - tax - pons, impact = net / (LIQ + net);
+  const outUsd = net * (1 - impact), out = dir === 'buy' ? outUsd / p : outUsd;
+  return { a, p, usdIn, tax, pons, impact, out, min: out * (1 - slip / 100) };
+}
+function renderSwap() {
+  if (LIVE) return renderLiveSwap();
+  const s = store.get(), q = quote(), cur = (n, col) => `<i style="background:${col}"></i>${n}`;
+  $('#cur-from').innerHTML = dir === 'buy' ? cur('USDG', 'var(--blue)') : cur('$GLIM', 'var(--accent)');
+  $('#cur-to').innerHTML = dir === 'buy' ? cur('$GLIM', 'var(--accent)') : cur('USDG', 'var(--blue)');
+  $('#bal-from').textContent = 'Balance ' + (dir === 'buy' ? D.usd(s.balance) : Math.floor(tokens()).toLocaleString() + ' GLIM');
+  $('#bal-to').textContent = 'Balance ' + (dir === 'buy' ? Math.floor(tokens()).toLocaleString() + ' GLIM' : D.usd(s.balance));
+  $('#out').value = q.out ? (dir === 'buy' ? Math.floor(q.out).toLocaleString() : q.out.toFixed(2)) : '';
+  const imp = q.impact * 100;
+  $('#breakdown').innerHTML = `<div>Price <b>1 GLIM = ${fmtP(q.p)}</b></div><div>$GLIM tax (3%) <b>$${q.tax.toFixed(2)}</b></div><div>Pons base fee (1%) <b>$${q.pons.toFixed(2)}</b></div>
+    <div>Price impact <b style="color:${imp > 2 ? '#f87171' : imp > .5 ? '#fbbf24' : 'var(--text)'}">${imp.toFixed(2)}%</b></div><div>Minimum received (${slip}% slippage) <b>${dir === 'buy' ? Math.floor(q.min).toLocaleString() + ' GLIM' : '$' + q.min.toFixed(2)}</b></div>`;
+  const btn = $('#do-swap');
+  btn.textContent = !s.wallet ? 'Connect wallet to swap' : !q.a ? 'Enter an amount' : dir === 'buy' ? `Buy $GLIM with ${D.usd(q.a)}` : `Sell ${q.a.toLocaleString()} GLIM`;
+}
+$('#amt').addEventListener('input', () => { $('#swap-err').textContent = ''; renderSwap(); });
+$('#flip').onclick = () => { dir = dir === 'buy' ? 'sell' : 'buy'; $('#amt').value = dir === 'buy' ? '50' : String(Math.floor(Math.min(tokens(), 10000)) || 10000); renderSwap(); };
+$('#slip').onclick = e => { const b = e.target.closest('button'); if (!b) return; slip = +b.dataset.s; $$('#slip button').forEach(x => x.classList.toggle('on', x === b)); renderSwap(); };
+$('#do-swap').onclick = async () => {
+  const err = $('#swap-err'); err.textContent = '';
+  if (!store.get().wallet) { await wallet.connect(); renderSwap(); return; }
+  const q = quote(); if (!q.a || q.a <= 0) { err.textContent = 'Enter an amount above zero.'; return; }
+  const s = store.get();
+  if (dir === 'buy' && q.a > s.balance + 1e-9) { err.innerHTML = `Your USDG balance is ${D.usd(s.balance)}. <a href="console.html#billing" style="text-decoration:underline">Top up</a> first.`; return; }
+  if (dir === 'sell' && q.a > tokens() + 1e-9) { err.textContent = `You hold ${Math.floor(tokens()).toLocaleString()} GLIM.`; return; }
+  store.update(st => {
+    if (dir === 'buy') { st.balance = +(st.balance - q.a).toFixed(6); st.glimTokens = (st.glimTokens || 0) + q.out; }
+    else { st.glimTokens = Math.max(0, (st.glimTokens || 0) - q.a); st.balance = +(st.balance + q.out).toFixed(6); }
+    st.holdings = +(st.glimTokens * q.p).toFixed(2);
+    st.ledger.push({ id: util.uid('tx_'), t: Date.now(), type: 'swap', amount: dir === 'buy' ? q.a : q.out, note: dir === 'buy' ? `Bought ${Math.floor(q.out).toLocaleString()} GLIM (demo)` : `Sold ${q.a.toLocaleString()} GLIM (demo)` });
+  });
+  ui.toast(dir === 'buy' ? `Bought <b>${Math.floor(q.out).toLocaleString()} GLIM</b> (demo swap)` : `Sold for <b>${D.usd(q.out)}</b> (demo swap)`, 'ok');
+  renderSwap(); renderMine();
+};
+
+// Live mode: no simulated swap. Trades happen on Pons; holdings come from the Glim server (/api/me).
+function renderLiveSwap() {
+  const s = store.get(), box = $('#buy');
+  box.innerHTML = `<div class="row-flex" style="justify-content:space-between;margin-bottom:14px"><b style="font-weight:500">Trade $GLIM</b><span class="chip c-lime">live</span></div>
+    <p class="note" style="margin-bottom:16px">Buys and sells happen on the Pons pool from your own wallet. Glim never holds your $GLIM; the server reads your balance from the chain for Holder Credit.</p>
+    <div class="kv" style="border-top:0">Your $GLIM <b class="mono">${s.wallet ? Math.floor(s.glimTokens || 0).toLocaleString() + ' GLIM' : 'connect a wallet'}</b></div>
+    <div class="kv">Value <b>${s.wallet ? D.usd(s.holdings || 0) : '—'}</b></div>
+    <div class="kv">Contract <b class="mono" style="font-size:12px">${util.shortAddr(CONTRACT)}</b></div>
+    <a class="btn primary" href="${util.esc(PONS_URL)}" target="_blank" rel="noopener" style="width:100%;justify-content:center;height:44px;margin-top:16px">Trade on Pons ↗</a>
+    ${s.wallet ? '' : '<button class="btn" id="live-conn" style="width:100%;justify-content:center;margin-top:8px">Connect wallet to see your balance</button>'}`;
+  $('#live-conn')?.addEventListener('click', () => wallet.connect());
+}
+
+// ---------- holder credit ----------
+$('#hourbar').innerHTML = '<i></i>'.repeat(30);
+function tick() {
+  const left = Kit.sweepLeft(); $$('[data-sweep]').forEach(el => el.textContent = Kit.mmss(left));
+  const on = Math.round((1 - left / 3600) * 30); $$('#hourbar i').forEach((i, k) => i.classList.toggle('on', k < on));
+}
+function calc() {
+  const h = +$('#r-h').value, v = +$('#r-v').value, mcap = price() * SUPPLY, eligible = mcap * .62;
+  const perHour = (v * .0075 / 24) * (h / eligible);
+  $('#v-h').textContent = '$' + h.toLocaleString(); $('#v-v').textContent = '$' + v.toLocaleString();
+  const f = x => x < 1 ? '$' + x.toFixed(4) : D.usd(x);
+  $('#o-h').textContent = f(perHour); $('#o-d').textContent = f(perHour * 24); $('#o-m').textContent = f(perHour * 720);
+  $('#calc-note').textContent = `Pool per hour: $${(v * .0075 / 24).toFixed(2)} (0.75% of hourly volume), shared across about $${Math.round(eligible).toLocaleString()} of eligible $GLIM.`;
+}
+$('#r-h').oninput = calc; $('#r-v').oninput = calc;
+function renderMine() {
+  const s = store.get(), t = tokens(), val = LIVE ? (s.holdings || 0) : t * price();
+  if (!LIVE && t > 0 && Math.abs((s.holdings || 0) - val) > .01) store.update(st => { st.holdings = +val.toFixed(2); });
+  $('#my-tokens').textContent = s.wallet ? `${Math.floor(t).toLocaleString()} GLIM (${D.usd(val)})` : 'connect a wallet';
+  $('#my-elig').innerHTML = !s.wallet ? '—' : val >= 20 ? '<span class="t-lime">eligible this hour</span>' : `below $20, add ${D.usd(20 - val)}`;
+  $('#my-credit').textContent = D.usd(s.credit || 0, 4);
+  const rows = s.ledger.filter(l => l.type === 'credit').slice(-20).reverse();
+  $('#credit-hist').innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Sweep</th><th class="num">Credit</th></tr></thead><tbody>${rows.map(l => `<tr><td>${new Date(l.t).toLocaleString()}</td><td>${util.esc(l.note)}</td><td class="num t-lime">+${D.usd(l.amount, 4)}</td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="empty">${s.wallet ? 'No sweeps yet. Hold about $20 of $GLIM and the next top of the hour pays your first share.' : 'Connect a wallet to see your Holder Credit.'}</div>`;
+}
+
+// ---------- explorer ----------
+const R = n => { const s = Math.sin(n * 91.7 + 13.3) * 43758.5453; return s - Math.floor(s); };
+const addr = n => '0x' + [...Array(40)].map((_, i) => Math.floor(R(n * 41 + i) * 16).toString(16)).join('');
+const swapAt = k => { const i = k * 7, buy = R(i) > .42, usd = Math.round(20 + Math.pow(R(i + 1), 3) * 4800), p = priceAt(Math.floor(k * 30e3 / STEP)) * (1 + (R(i + 5) - .5) * .004); return { t: k * 30e3, buy, usd, tokens: usd / p, p, w: addr(i), tx: addr(i + 999) + addr(i + 77).slice(2, 26) }; };
+let lastK = 0;
+function renderSwaps() {
+  const k = Math.floor(Date.now() / 30e3), fresh = lastK && k > lastK;
+  const rows = Array.from({ length: 12 }, (_, j) => swapAt(k - j));
+  $('#swaps tbody').innerHTML = rows.map((r, j) => `<tr class="${fresh && j === 0 ? 'newrow' : ''}"><td>${util.ago(r.t)}</td><td class="${r.buy ? 'tx-buy' : 'tx-sell'}">${r.buy ? 'Buy' : 'Sell'}</td><td class="num">$${r.usd.toLocaleString()}</td><td class="num">${Math.round(r.tokens).toLocaleString()}</td><td class="num">${fmtP(r.p)}</td><td class="mono" style="font-size:12px">${util.shortAddr(r.w)}</td><td><a class="mono" style="font-size:12px;color:var(--text-2)" href="${EXPLORER_URL}" target="_blank" rel="noopener">${r.tx.slice(0, 10)}…</a></td></tr>`).join('');
+  lastK = k;
+}
+function renderHolders() {
+  const parts = [['Liquidity pool (locked)', 31.4, '#60a5fa'], ...Array.from({ length: 8 }, (_, i) => [util.shortAddr(addr(500 + i)), +(6.2 * Math.pow(.72, i) + R(i) * .4).toFixed(2), ['#a78bfa', '#2ee6c8', '#f472b6', '#fb923c', '#ccff00', '#8c8c95', '#6b5bd0', '#1fa792'][i]])];
+  const used = parts.reduce((a, p) => a + p[1], 0); parts.push(['Everyone else (2,481 wallets)', +(100 - used).toFixed(2), '#2a2a30']);
+  let a0 = -Math.PI / 2; const cx = 100, cy = 100, r = 80, ri = 52;
+  $('#donut').innerHTML = parts.map(([, v, col]) => { const a1 = a0 + v / 100 * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, p = (a, rr) => `${cx + Math.cos(a) * rr} ${cy + Math.sin(a) * rr}`; const d = `M${p(a0, r)} A${r} ${r} 0 ${big} 1 ${p(a1, r)} L${p(a1, ri)} A${ri} ${ri} 0 ${big} 0 ${p(a0, ri)}Z`; a0 = a1; return `<path d="${d}" fill="${col}" stroke="#000" stroke-width="1.5"/>`; }).join('') + `<text x="100" y="96" text-anchor="middle" fill="#ededed" font-size="20" font-family="IBM Plex Sans">2,490</text><text x="100" y="116" text-anchor="middle" fill="#85858c" font-size="10" font-family="IBM Plex Sans">holders</text>`;
+  $('#holders tbody').innerHTML = parts.map(([n, v, col], i) => `<tr><td class="muted">${i < parts.length - 1 ? i + 1 : ''}</td><td><span class="sq" style="width:8px;height:8px;color:${col}"></span> <span class="${i && i < parts.length - 1 ? 'mono' : ''}" style="font-size:13px">${n}</span></td><td class="num">${v.toFixed(2)}%</td><td class="num">${Math.round(v / 100 * SUPPLY).toLocaleString()}</td></tr>`).join('');
+}
+
+store.on(() => { renderSwap(); renderMine(); });
+build(); draw(); kpis(); renderSwap(); tick(); calc(); renderMine(); renderSwaps(); renderHolders();
+setInterval(tick, 1000);
+setInterval(() => { build(); draw(); kpis(); renderSwaps(); }, 30e3);
+const jump = () => { const el = location.hash && document.querySelector(location.hash); if (el) scrollTo(0, el.getBoundingClientRect().top + scrollY - 84); };
+if (location.hash) setTimeout(jump, 350);
+addEventListener('hashchange', () => setTimeout(jump, 0));
+})();
+</script>
+</body>
+</html>

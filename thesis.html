@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis — AI should cost less and know less about you · Glim</title>
+<meta name="description" content="Why Glim exists: AI should cost less and know less about the people who use it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="longform.css">
+</head>
+<body data-page="thesis">
+<nav data-site-nav></nav>
+<div class="read-progress" id="progress"></div>
+<main>
+  <header class="page-hero lf-hero">
+    <canvas class="scene bg" id="th-canvas"></canvas>
+    <div class="eyebrow"><svg class="t-violet"><use href="#i-lock"/></svg>Thesis<span class="sep"></span><span class="sub">why we build Glim</span></div>
+    <h1>AI should cost less<br>and <em class="t-violet">know less about you</em></h1>
+    <p>The most useful tool of the decade asks for your name, your card and your history before it answers a single question. It does not have to.</p>
+    <div class="lf-meta"><span>An essay by the Glim team</span><span>8 minute read</span></div>
+  </header>
+
+  <section class="essay">
+    <div class="prose narrow">
+      <p>People now ask AI models the questions they used to keep to themselves: about a symptom, a contract, a debt, a marriage, a piece of code that is not theirs to share. Every one of those questions travels with a label attached. The label says who asked, from where, on which device, paid with which card, and it is kept long after the answer has been read.</p>
+      <p>We think that label is the wrong default. The model needs the question to answer it. It does not need to know who you are, and nobody needs to keep the question once it has been answered.</p>
+
+      <h2>Two costs, one fix</h2>
+      <p>The first cost of AI is money. List prices are set for the many and negotiated down for the few. A large company with a committed-use contract pays less per token than a student, a freelancer or a five-person startup. Volume earns discounts; individuals rarely reach volume.</p>
+      <p>The second cost is knowledge about you. To use most AI products you open an account, which means an email, then a payment method, which means your legal name. Your prompts are logged for safety review and product analytics, and sometimes for training. Each of those is reasonable on its own. Together they produce a detailed, durable record of what you were thinking about.</p>
+      <blockquote class="pull" style="--k:var(--accent)">Pool enough people behind one key and both costs fall at once: the price drops because the volume is real, and the identity drops because the host only ever sees the pool.<cite>The core idea</cite></blockquote>
+      <p>That is the whole trick, and it is an old one. A cooperative buys in bulk for its members. A mixnet hides each sender in a crowd. Glim does both for AI inference.</p>
+
+      <h2 id="privacy">What privacy should mean here</h2>
+      <p>“Private” is used loosely, so we want to be precise about what we promise and what we do not.</p>
+      <h3>Anonymized</h3>
+      <p>On the Anonymized tier, your request reaches the model under one pooled Glim key. Before it leaves our servers we remove your wallet, IP address, user agent and client details, and we rebuild the request from an allow-list of fields, so nothing we did not intend to forward gets through. We keep no copy of your prompt or the reply. The model host can still read the content, under its own policy, but it cannot tell whose content it is.</p>
+      <h3>Sealed</h3>
+      <p>On the Sealed tier, the model runs inside attested hardware with encrypted memory. Neither the host nor Glim can read the content. Before we forward anything, we check the enclave's signed measurement against the published build, and every reply comes back with an attestation record you can verify yourself.</p>
+      <h3>What we keep</h3>
+      <p>Billing rows hold the model, the token count, the cost and the key, never the content. We keep them for 90 days, then only daily totals. Error logs are content-free and kept for 7 days. Your chat history lives in your browser, where you can export it or wipe it.</p>
+
+      <div class="compare">
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What is kept</th><th>A typical AI app</th><th>Glim</th></tr></thead><tbody>
+          <tr><td>Email, name, phone</td><td>Kept for the life of the account</td><td>Never asked for</td></tr>
+          <tr><td>Card and billing address</td><td>Kept by the app and its processor</td><td>None: USDG to your own deposit address</td></tr>
+          <tr><td>Your prompts</td><td>Logged, often for 30 days or more</td><td>Not kept</td></tr>
+          <tr><td>The replies and media</td><td>Stored in your account history on their servers</td><td>Not kept; history stays in your browser</td></tr>
+          <tr><td>IP address and device</td><td>Logged with each request</td><td>Removed before forwarding, not logged</td></tr>
+          <tr><td>What the model host learns</td><td>Often your account and organisation</td><td>Only that Glim sent a request</td></tr>
+          <tr><td>Billing records</td><td>Itemised, kept for years</td><td>90 days without content, then daily totals</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <blockquote class="pull" style="--k:var(--violet)">The safest data is the data that was never collected. You cannot leak, sell or be compelled to hand over a prompt you never stored.<cite>On retention</cite></blockquote>
+
+      <h2>Why a wallet instead of an account</h2>
+      <p>An account exists to answer two questions: who is paying, and who may use this balance. A wallet answers both with one signature, and it does not need your name to do it. Signing in costs nothing and sends no transaction. We keep the wallet as a hash.</p>
+      <p>It also changes how payment works. You send USDG to an address that is yours alone. There is no card on file, no subscription to forget, no minimum, and no processor building a profile of your spending.</p>
+
+      <h2>Why prices should be shown, not hidden</h2>
+      <p>Most products show a monthly plan and leave the real cost of each request unknowable. We show every call's cost beside the maker's list price, and every list price beside the date we checked it. Each call holds its worst case and charges only what it used, so a failed call costs nothing.</p>
+      <p>If the discount is real, showing it costs us nothing. If it is not, you deserve to know.</p>
+
+      <h2>Why a token</h2>
+      <p>$GLIM exists to give the people who use Glim a share of what its market produces. A fixed 3% tax on every swap is split three ways: a quarter of a percent is burned, three quarters of a percent is paid hourly to holders as platform credit, and two percent funds development. Holder Credit can only buy inference. It turns trading into AI for the people who hold the token.</p>
+
+      <h2>What we will not claim</h2>
+      <ul>
+        <li>We cannot make content anonymous. A prompt that names you names you. Use the Sealed tier for content that must stay unreadable.</li>
+        <li>We cannot stop a model host from reading Anonymized content; we can only stop it from knowing whose it is.</li>
+        <li>Not every model is cheaper by the same amount. Some sit close to list, and we say so on each one.</li>
+      </ul>
+
+      <h2>The default we want</h2>
+      <p>We want asking a model a question to feel like asking a librarian: you get the answer, you leave, and nobody writes your name in a book. Glim is our attempt to make that the default for AI, at a price that does not depend on who you are.</p>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <canvas class="scene" id="th-cta"></canvas>
+    <div class="eyebrow"><svg class="t-lime"><use href="#i-arrow"/></svg>Try it</div>
+    <h2>Ask your first question<br><em class="t-lime" style="font-style:normal">without an account</em></h2>
+    <p>Connect a wallet, or use a demo wallet, and pick any of 60 models. The model gets your question and nothing else.</p>
+    <div class="ctas"><a class="btn primary" href="chat.html">Open Glim Chat</a><a class="btn" href="whitepaper.html">Read the whitepaper</a><a class="btn" href="docs.html#privacy">Privacy in the docs</a></div>
+  </section>
+</main>
+<footer data-site-footer></footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="longform.js"></script>
+<script>
+  GlimPage.hero(document.getElementById('th-canvas'), 'thesis');
+  GlimPage.hero(document.getElementById('th-cta'), 'about');
+  GlimPage.progress(document.getElementById('progress'));
+  if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 80);
+</script>
+</body>
+</html>

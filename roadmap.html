@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap · Glim</title>
+<meta name="description" content="What runs today, what we build next, and what comes later.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="kit-info.css">
+<style>
+.rm-layout { display: grid; grid-template-columns: 1fr 380px; gap: 10px; align-items: start; }
+.rm-side { position: sticky; top: 88px; display: grid; gap: 10px; }
+.rm-art { height: 420px; position: relative; border: 1px solid var(--edge); background: var(--surface); overflow: hidden; }
+.phase { border: 1px solid var(--edge); background: var(--card); margin-bottom: 10px; }
+.phase-h { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--edge); flex-wrap: wrap; }
+.phase-h h3 { font-weight: 400; font-size: 22px; letter-spacing: -.02em; display: flex; gap: 12px; align-items: center; }
+.phase-h .prog { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-3); }
+.phase-h .prog i { width: 120px; height: 6px; background: repeating-linear-gradient(90deg, var(--line-2) 0 2px, transparent 2px 4px); position: relative; }
+.phase-h .prog i em { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(90deg, var(--k) 0 2px, transparent 2px 4px); }
+.item { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--edge); align-items: start; }
+.item:last-child { border-bottom: 0; }
+.item .n { font: 12px "IBM Plex Mono", monospace; color: var(--text-3); padding-top: 3px; }
+.item b { font-weight: 400; font-size: 16px; display: flex; gap: 10px; align-items: center; }
+.item p { font-size: 14px; color: var(--text-2); margin-top: 6px; line-height: 1.6; max-width: 70ch; }
+.item .meta { text-align: right; display: grid; gap: 6px; justify-items: end; }
+.item .meta small { font-size: 12px; color: var(--text-3); }
+.pill.next { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 45%, transparent); }
+.pill.later { color: var(--text-3); }
+.item.hide { display: none; }
+@media (max-width: 1000px) { .rm-layout { grid-template-columns: 1fr; } .rm-side { position: static; } .rm-art { height: 320px; } }
+@media (max-width: 600px) { .item { grid-template-columns: 26px 1fr; } .item .meta { grid-column: 2; justify-items: start; text-align: left; } }
+</style>
+</head>
+<body data-page="roadmap">
+<nav data-site-nav></nav>
+<main>
+<section class="page-hero">
+  <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Roadmap<span class="sep"></span><span class="sub">what comes next</span></div>
+  <h1>Live now, <em class="t-orange">with the token</em></h1>
+  <p data-live>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM has launched on Pons, and paying in $GLIM is open. Here is everything we run today, and what we build next.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM launches on Pons next, and paying in $GLIM opens with it. Here is everything we run today, and what we build next.</p>
+  <div class="actions"><a class="btn" href="changelog.html">Read the changelog ↗</a><a class="btn" href="status.html">System status ↗</a></div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="sec-h"><div class="seg-f" id="filter"><button class="on" data-f="all">All</button><button data-f="live">Live</button><button data-f="next">Next</button><button data-f="later">Later</button></div>
+      <div class="note" id="summary"></div></div>
+    <div class="rm-layout">
+      <div id="phases"></div>
+      <aside class="rm-side">
+        <div class="rm-art"><canvas class="scene" id="rocket"></canvas></div>
+        <div class="card"><div class="kpi"><small>Overall progress</small><b id="overall">0%</b></div><div class="bar" style="margin-top:10px"><span style="width:auto">shipped</span><i><em id="overall-bar" style="--w:0%"></em></i></div><p style="margin-top:14px">Dates for Next and Later are targets, not promises. Every shipped item lands in the changelog with the date it went live.</p><a class="more" href="changelog.html" style="margin:14px 0 0">See what shipped</a></div>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-site-footer></footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="kit-info.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = Glim.site.util;
+Kit.mountHero($('.page-hero'), 'pages');
+Glim.mount($('#rocket'), Glim.S.rocket, { cell: 4, glow: .32 });
+const PHASES = [
+  ['Live now', 'var(--accent)', 'Everything below runs today, paid in USDG.', [
+    ['One Glim API key for many models', 'live', 'Aug 2026', 't-lime', 'Chat, image, video and music models behind one key and one balance, on an OpenAI-compatible Glimpoint.'],
+    ['Wallet sign-in and USDG deposits', 'live', 'Aug 2026', 't-blue', 'Sign one message to sign in. Top up from your own deposit address on Robinhood Chain, with no card and no minimum.'],
+    ['Image, video and music jobs', 'live', 'Sep 2026', 't-pink', 'Every media job is priced before you press generate, held while it runs and charged only for what arrives.'],
+    ['Glim Chat', 'live', 'Sep 2026', 't-lime', 'Every model in one private window, history kept in your browser, a receipt beside every reply.'],
+    ['Glim Console', 'live', 'Sep 2026', 't-teal', 'Keys, usage, credit, billing and a Playground, with every price beside its list price.'],
+    ['MCP server for other AI apps', 'live', 'Oct 2026', 't-orange', "Add Glim's models to the AI apps you already use as an MCP server, on the same key."],
+    ['Sealed tier on attested hardware', 'live', 'Oct 2026', 't-violet', 'Four open-weight chat models in attested hardware, so neither the host nor Glim can read the content.'],
+  ]],
+  ['Token launch', 'var(--blue)', 'Everything above came before or with the token launch.', [
+    ['$GLIM launch on Pons, and paying in $GLIM', window.GLIM_TOKEN_LIVE ? 'live' : 'next', window.GLIM_TOKEN_LIVE ? 'Nov 2026' : 'Soon', 't-blue', 'Fixed supply, 3% swap tax split three ways, liquidity locked for good. Top-ups in $GLIM credited at face value.'],
+    ['Holder Credit sweeps every hour', 'live', 'Nov 2026', 't-lime', 'A quarter of the swap tax valued in USDG each hour and paid as platform credit to wallets holding about $20 or more.'],
+  ]],
+  ['Next', 'var(--blue)', 'In progress now. Targets for the coming quarter.', [
+    ['Code mode in Glim Chat', 'next', 'Q1 2027', 't-violet', 'Run, diff and preview code inside a chat, with every tool call priced before it runs.'],
+    ['Team balances', 'next', 'Q1 2027', 't-teal', 'Share one balance across several wallets with per-key spending limits, still without email.'],
+    ['More Sealed models', 'next', 'Q1 2027', 't-violet', 'Larger open-weight models in attested hardware, including a sealed image model.'],
+  ]],
+  ['Later', 'var(--grey)', 'Designed, not yet scheduled.', [
+    ['Glim Code, a terminal agent', 'later', '2027', 't-pink', 'A coding agent in your terminal that bills to your Glim balance and keeps nothing it reads.'],
+    ['Glim Browser, a browser of our own', 'later', '2027', 't-blue', 'A browser with private inference built in: summarise, ask and act on pages without sending who you are.'],
+    ['On-chain receipts', 'later', '2027', 't-orange', 'An optional, content-free receipt for each settled call, committed on-chain in hourly batches.'],
+  ]],
+];
+let n = 0;
+const html = PHASES.map(([name, k, sub, items]) => {
+  const done = items.filter(i => i[1] === 'live').length, pct = Math.round(done / items.length * 100);
+  return `<div class="phase reveal" data-phase><div class="phase-h"><div><h3><span class="sq" style="width:10px;height:10px;color:${k}"></span>${name}</h3><p class="note" style="margin-top:6px">${sub}</p></div>
+    <div class="prog" style="--k:${k}"><span>${done}/${items.length} live</span><i><em style="width:${pct}%"></em></i><span>${pct}%</span></div></div>
+    ${items.map(([t, st, date, col, desc]) => `<div class="item" data-st="${st}"><span class="n">${++n}</span><div><b><span class="sq ${col}" style="width:8px;height:8px"></span>${esc(t)}</b><p>${esc(desc)}</p></div>
+      <div class="meta"><span class="pill ${st === 'live' ? 'live' : st}">${st === 'live' ? '● Live' : st === 'next' ? 'Next' : 'Later'}</span><small>${st === 'live' ? 'shipped ' : 'target '}${date}</small></div></div>`).join('')}</div>`;
+}).join('');
+$('#phases').innerHTML = html;
+const all = PHASES.flatMap(p => p[3]), live = all.filter(i => i[1] === 'live').length, pct = Math.round(live / all.length * 100);
+$('#summary').textContent = `${all.length} items · ${live} live · ${all.filter(i => i[1] === 'next').length} next · ${all.filter(i => i[1] === 'later').length} later`;
+Kit.countUp($('#overall'), pct, { suffix: '%' });
+setTimeout(() => $('#overall-bar').style.width = pct + '%', 400);
+$('#filter').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#filter button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.item').forEach(it => it.classList.toggle('hide', b.dataset.f !== 'all' && it.dataset.st !== b.dataset.f));
+  $$('[data-phase]').forEach(ph => ph.style.display = $$('.item:not(.hide)', ph).length ? '' : 'none');
+};
+Glim.site.reveal();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glim launch video</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #222; }
+  canvas { display: block; width: 960px; height: 540px; }
+  #ui { color: #ddd; font: 13px system-ui; padding: 10px; display: flex; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><button id="play">Play preview</button><input id="scrub" type="range" min="0" max="25" step="0.01" value="0" style="width:600px"><span id="tc">0.00</span></div>
+<script>
+/* Glim launch video: 25 s, 1920x1080, Receipt Paper look. render(t) is deterministic so frames can be exported exactly. */
+const W = 1920, H = 1080, DUR = 25;
+const C = { paper: '#f1f1ec', slip: '#fbfbf7', ink: '#161613', ink2: '#4b4b45', ink3: '#8a8a82', line: '#c4c4bb', red: '#d23f27', violet: '#5a3fc9' };
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const hash2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const lerp = (a, b, t) => a + (b - a) * t;
+function noise1(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash(i), hash(i + 1), u); }
+function fbm1(x) { return noise1(x) * .55 + noise1(x * 2.1 + 9) * .28 + noise1(x * 4.3 + 3) * .17; }
+function noise2(x, y) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(hash2(ix, iy), hash2(ix + 1, iy), ux), lerp(hash2(ix, iy + 1), hash2(ix + 1, iy + 1), ux), uy); }
+
+// ---------- text ----------
+const F = { disp: '"Archivo Narrow", "Arial Narrow", sans-serif', mono: '"IBM Plex Mono", monospace', sans: '"IBM Plex Sans", sans-serif' };
+function txt(s, x, y, o = {}) {
+  ctx.save();
+  ctx.globalAlpha *= o.alpha ?? 1;
+  ctx.font = `${o.weight || 700} ${o.size || 40}px ${o.font || F.disp}`;
+  ctx.letterSpacing = (o.ls || 0) + 'px';
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
+  ctx.fillStyle = o.color || C.ink;
+  ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  ctx.restore();
+  return w;
+}
+function measure(s, o = {}) { ctx.save(); ctx.font = `${o.weight || 700} ${o.size || 40}px ${o.font || F.disp}`; ctx.letterSpacing = (o.ls || 0) + 'px'; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+// caption lines that rise in one after another
+function caption(lines, x, y, t0, t, o = {}) {
+  const size = o.size || 112, gap = o.gap || size * 1.02, out = o.out ?? 99;
+  lines.forEach((ln, i) => {
+    const p = eo(seg(t, t0 + i * .14, t0 + i * .14 + .6)), q = eio(seg(t, out, out + .45));
+    if (p <= 0) return;
+    let x0 = x;
+    const yy = y + i * gap + (1 - p) * 38 - q * 30;
+    (typeof ln === 'string' ? [[ln, C.ink]] : typeof ln[0] === 'string' ? [[ln[0], C.ink]] : ln).forEach(([s, col]) => { x0 += txt(s, x0, yy, { size, color: col, alpha: p * (1 - q) }); });
+  });
+}
+
+// ---------- paper ----------
+const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
+(() => {
+  const p = paper.getContext('2d'); p.fillStyle = C.paper; p.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) { const a = .035 + hash2(x, y) * .03; p.fillStyle = `rgba(22,22,19,${a})`; p.fillRect(x, y, 1.1, 1.1); }
+  const v = p.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * 1.05); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(60,50,30,.10)');
+  p.fillStyle = v; p.fillRect(0, 0, W, H);
+})();
+function perf(y, alpha = 1, x0 = 0, x1 = W) { ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = C.line; for (let x = x0; x < x1; x += 16) ctx.fillRect(x, y, 8, 2); ctx.restore(); }
+
+// ---------- dot-matrix printer (per frame) ----------
+const CELL = 5, LW = Math.ceil(W / CELL), LH = Math.ceil(H / CELL);
+const low = document.createElement('canvas'); low.width = LW; low.height = LH; const lc = low.getContext('2d');
+const dots = document.createElement('canvas'); dots.width = LW * CELL; dots.height = LH * CELL; const dc = dots.getContext('2d');
+const pat = (() => { const p = document.createElement('canvas'); p.width = p.height = CELL; const c = p.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 3, 3); return dc.createPattern(p, 'repeat'); })();
+function printDots(draw, alpha = 1) {
+  lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over'; lc.globalAlpha = 1; lc.clearRect(0, 0, LW, LH);
+  draw(lc, LW, LH);
+  dc.globalCompositeOperation = 'source-over'; dc.clearRect(0, 0, dots.width, dots.height); dc.imageSmoothingEnabled = false;
+  dc.drawImage(low, 0, 0, dots.width, dots.height);
+  dc.globalCompositeOperation = 'destination-in'; dc.fillStyle = pat; dc.fillRect(0, 0, dots.width, dots.height);
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(dots, 0, 0); ctx.restore();
+}
+
+// ---------- voxel firefly ----------
+const mirror = half => half.map(r => r + [...r.slice(0, -1)].reverse().join(''));
+const GLIM = mirror(['....a.........', '.....a........', '......a.......', '.......a..bbbb', 'wwww....abbbbb', 'wwwwww...beeeb', 'wwwwwwww.beeeb',
+  '.wwwwwwwwdbbbb', '..wwwwwwwwdbbb', '...wwwwwwwdbbb', '....wwwwwwwdbb', '.....dwwwwwdbb', '......ddwwwdgg', '........ddwdgg', '...........ggg', '............gg', '.............g']);
+const PAL = { w: '#1d1d1a', d: '#55554e', b: '#9a9a91', e: C.red, g: C.red, a: '#2a2a26' };
+function voxels(rows, cx, cy, s, flap) {
+  const n = rows[0].length, mid = (n - 1) / 2, depth = s * .34, cells = [];
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (ch === '.') return;
+    const wing = ch === 'w' || ch === 'd';
+    cells.push([cx + (x - mid) * (wing ? flap : 1) * s - s / 2, cy + (y - rows.length / 2) * s - (wing ? Math.abs(x - mid) * (1 - flap) * .35 * s : 0), ch]);
+  }));
+  ctx.save();
+  for (const [px, py, ch] of cells) { ctx.globalAlpha = .2; ctx.fillStyle = '#000'; ctx.fillRect(px + depth, py + depth, s - 1, s - 1); }
+  ctx.globalAlpha = 1;
+  for (const [px, py, ch] of cells) {
+    ctx.fillStyle = PAL[ch]; ctx.fillRect(px, py, s - 1, s - 1);
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(px, py, s - 1, Math.max(1, s * .14));
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(px + s - 1 - Math.max(1, s * .16), py, Math.max(1, s * .16), s - 1);
+  }
+  ctx.restore();
+}
+
+// ---------- receipt slip ----------
+function slip(x, y, w, h, o = {}) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(60,50,30,.16)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = C.slip; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
+  const z = 14; for (let i = w; i >= 0; i -= z) ctx.lineTo(x + i - z / 2, y + h + ((i / z) % 2 ? 0 : 0) + (Math.round(i / z) % 2 ? 9 : 0)), ctx.lineTo(x + i - z, y + h);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function stamp(cx, cy, t0, t, label, sub, o = {}) {
+  const p = seg(t, t0, t0 + .32); if (p <= 0) return;
+  const k = 1 + (1 - back(p)) * 1.6, rot = (o.rot ?? -8) * Math.PI / 180, size = o.size || 46;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(k, k); ctx.globalAlpha *= clamp(p * 2.5) * (o.alpha ?? .92);
+  const w = measure(label, { font: F.mono, weight: 600, size, ls: size * .14 }) + size * 1.1, h = size * (sub ? 2.35 : 1.7);
+  ctx.strokeStyle = C.red; ctx.lineWidth = size * .14; ctx.strokeRect(-w / 2, -h / 2, w, h);
+  txt(label, 0, sub ? -size * .08 : size * .34, { font: F.mono, weight: 600, size, ls: size * .14, color: C.red, align: 'center' });
+  if (sub) txt(sub, 0, size * .78, { font: F.mono, weight: 600, size: size * .5, ls: size * .22, color: C.red, align: 'center' });
+  // worn ink: paper-coloured speckles
+  ctx.fillStyle = C.slip;
+  for (let i = 0; i < 140; i++) { const sx = (hash(i * 3.1 + label.length) - .5) * w, sy = (hash(i * 7.7) - .5) * h, r = .6 + hash(i * 1.3) * 2.6; ctx.globalAlpha = .55; ctx.fillRect(sx, sy, r, r); }
+  ctx.restore();
+}
+
+// =================== SCENES ===================
+const RX = 1040, RY0 = 150, RW = 720;
+const base0 = () => RY0 - 40 + (140 + 700) - 760;
+const RLINES = [
+  ['PROMPT', 'draft my pitch deck', 0], ['MODEL', 'claude-sonnet-5.5', 0],
+  ['WALLET', '0x8f3a…4c21', 1], ['IP ADDRESS', '203.0.113.7', 1], ['DEVICE', 'iPhone · Safari 19', 1], ['LOCATION', 'New York, US', 1],
+];
+function sceneReceipt(t) {
+  const out = eio(seg(t, 8.5, 9.3));
+  if (out >= 1) return;
+  ctx.save(); ctx.translate(out * 1100, 0); ctx.rotate(out * .05);
+  // the slip feeds down out of a printer mouth at the top
+  const feed = eo(seg(t, .15, 3.9)), h = 140 + feed * 700;
+  slip(RX, RY0 - 40, RW, h);
+  ctx.fillStyle = C.ink; ctx.fillRect(RX - 30, RY0 - 70, RW + 60, 34); // printer slot
+  ctx.fillStyle = '#2c2c28'; ctx.fillRect(RX - 30, RY0 - 40, RW + 60, 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(RX, RY0 - 34, RW, h + 10); ctx.clip();
+  const base = RY0 - 40 + h - 760; // content scrolls with the paper
+  txt('GLIM  ·  AI REQUEST', RX + 50, base + 120, { font: F.mono, weight: 600, size: 30, ls: 5 });
+  txt('#0001   29.11.2026 14:02', RX + 50, base + 160, { font: F.mono, weight: 500, size: 22, ls: 2, color: C.ink3 });
+  perf(base + 192, 1, RX + 40, RX + RW - 40);
+  RLINES.forEach(([k, v, id], i) => {
+    const y = base + 250 + i * 70, p = seg(t, .55 + i * .5, .95 + i * .5);
+    if (p <= 0) return;
+    const n = Math.floor(p * v.length);
+    txt(k, RX + 50, y, { font: F.mono, weight: 500, size: 26, ls: 3, color: C.ink2 });
+    const red = id && t > 5.2 + (i - 2) * .32;
+    // redaction bar
+    if (id) {
+      const t1 = 5.2 + (i - 2) * .32, rp = eo(seg(t, t1, t1 + .28)), back2 = eio(seg(t, t1 + .45, t1 + .75));
+      const bw = measure(v, { font: F.mono, weight: 600, size: 30 }) + 20;
+      if (back2 <= 0) txt(v.slice(0, n), RX + RW - 50, y, { font: F.mono, weight: 600, size: 30, align: 'right' });
+      else txt('REMOVED', RX + RW - 50, y, { font: F.mono, weight: 600, size: 28, ls: 4, color: C.red, align: 'right', alpha: back2 });
+      if (rp > 0 && back2 < 1) {
+        // the bar sweeps right-to-left over the value, holds, then pulls back to the left edge of the value
+        const x1 = RX + RW - 40, x0 = x1 - bw * rp, xr = x1 - (x1 - x0) * back2;
+        ctx.fillStyle = C.ink; ctx.fillRect(x0, y - 30, xr - x0, 40);
+      }
+    } else txt(v.slice(0, n), RX + RW - 50, y, { font: F.mono, weight: 600, size: 30, align: 'right' });
+    if (i < RLINES.length - 1) perf(y + 30, .7, RX + 40, RX + RW - 40);
+  });
+  ctx.restore();
+  stamp(RX + RW / 2, base0() + 705, 4.75, t, 'IDENTITY REMOVED', 'NO COPY KEPT', { size: 44, rot: -7 });
+  ctx.restore();
+  caption([['Every AI request'], ['carries more than'], [['your ', C.ink], ['question.', C.red]]], 150, 400, .5, t, { size: 112, out: 4.55 });
+  caption([['Glim takes'], ['it off'], [['at the ', C.ink], ['door.', C.red]]], 150, 400, 4.95, t, { size: 132, out: 8.45 });
+}
+
+const MODELS = ['CLAUDE', 'GPT', 'GEMINI', 'GROK', 'DEEPSEEK', 'KIMI', 'QWEN', 'GLM', 'VEO', 'KLING', 'SUNO', 'FLUX'];
+function sceneNetwork(t) {
+  const a = seg(t, 8.7, 9.5) * (1 - seg(t, 13.6, 14.2));
+  if (a <= 0) return;
+  const drift = (t - 8.7) * 6;
+  // night sky printed in violet ink
+  printDots((c, w, h) => {
+    for (let i = 0; i < 220; i++) { const tw = .3 + .7 * Math.abs(Math.sin(t * 1.7 + i)); c.fillStyle = `rgba(22,22,19,${.25 * tw})`; c.fillRect((hash(i) * w) | 0, (hash(i + 40) * h * .55) | 0, 1, 1); }
+    const mx = w * .8, my = h * .27, R = h * .14;
+    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y) / R; if (d > 1) continue;
+      const n = noise2(x * .16 + 3, y * .16) * .7 + noise2(x * .45, y * .45 + 9) * .3, cr = noise2(x * .22 + 40, y * .22 + 7) > .68 ? .45 : 1;
+      c.fillStyle = `rgba(90,63,201,${(.25 + n * .5) * cr * (1 - d * .3)})`; c.fillRect((mx + x) | 0, (my + y) | 0, 1, 1); }
+    [0, 1, 2].forEach(L => {
+      const col = L === 2 ? '22,22,19' : '90,63,201', sh = drift * (1 + L);
+      for (let x = 0; x < w; x++) {
+        const u = x / w, edge = Math.pow(Math.abs(u - .5) * 2, 1.4);
+        const y = h * (.8 - L * .04) - edge * h * (.3 - L * .05) - fbm1((x + sh) * (.025 + L * .012) + L * 40) * h * (.2 - L * .04);
+        c.fillStyle = `rgba(${col},${.55 + L * .15})`; c.fillRect(x, y | 0, 1, 1);
+        for (let k = 3; k < 36; k += 3) { const al = .32 - k / 120; if (al > .02) { c.fillStyle = `rgba(${col},${al})`; c.fillRect(x, (y + k) | 0, 1, 1); } }
+      }
+    });
+  }, a);
+  // model chips along the bottom
+  const cw = 132, gap = 14, total = MODELS.length * cw + (MODELS.length - 1) * gap, x0 = (W - total) / 2, cy = 880;
+  MODELS.forEach((m, i) => {
+    const p = eo(seg(t, 10.2 + i * .07, 10.7 + i * .07));
+    if (p <= 0) return;
+    const x = x0 + i * (cw + gap), y = cy + (1 - p) * 40;
+    const hit = seg(t, 11.3 + i * .13, 11.55 + i * .13) * (1 - seg(t, 11.8 + i * .13, 12.4 + i * .13));
+    ctx.save(); ctx.globalAlpha = a * p;
+    ctx.fillStyle = hit > 0 ? `rgba(210,63,39,${.1 + hit * .2})` : C.slip; ctx.fillRect(x, y, cw, 58);
+    ctx.strokeStyle = hit > 0 ? C.red : 'rgba(22,22,19,.3)'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, cw - 2, 56);
+    txt(m, x + cw / 2, y + 38, { font: F.mono, weight: 600, size: 20, ls: 2, align: 'center', color: hit > 0 ? C.red : C.ink });
+    ctx.restore();
+  });
+  // mascot flies in, then sends packets to every chip
+  const fp = eio(seg(t, 8.9, 10.4)), mx = lerp(-200, W * .6, fp), my = lerp(420, 520, fp) + Math.sin(t * 2.4) * 14;
+  for (let i = 0; i < MODELS.length; i++) {
+    const p = seg(t, 10.9 + i * .13, 11.4 + i * .13); if (p <= 0 || p >= 1) continue;
+    const tx = x0 + i * (cw + gap) + cw / 2, ty = cy, e = eio(p);
+    const px = lerp(mx, tx, e), py = lerp(my + 70, ty, e) - Math.sin(e * Math.PI) * 120;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = C.red; ctx.fillRect(px - 7, py - 7, 14, 14); ctx.fillStyle = 'rgba(210,63,39,.25)'; ctx.fillRect(px - 15, py - 15, 30, 30); ctx.restore();
+  }
+  ctx.save(); ctx.globalAlpha = a; voxels(GLIM, mx, my, 15, .72 + .28 * Math.cos(t * 9)); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a;
+  caption([[['60 ', C.red], ['models.', C.ink]], ['One key.']], 150, 260, 9.4, t, { size: 120, out: 13.55 });
+  const sp = seg(t, 10.2, 10.6) * (1 - seg(t, 13.55, 13.9));
+  txt('CHAT  ·  IMAGE  ·  VIDEO  ·  MUSIC', 154, 456, { font: F.mono, weight: 600, size: 26, ls: 6, color: C.ink2, alpha: sp });
+  ctx.restore();
+}
+
+const PRICES = [['Claude Opus 5.5', '$4.00', '$1.80'], ['Claude Sonnet 5.5', '$2.00', '$0.90'], ['GPT 6.1 Sol', '$2.00', '$1.00'], ['Gemini 4 Hydrogen', '$1.50', '$0.75'], ['Grok 4.7', '$2.00', '$1.00']];
+function scenePrices(t) {
+  const a = seg(t, 13.9, 14.4) * (1 - seg(t, 18.5, 19));
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const sx = 980, sy = 170, sw = 800, feed = eo(seg(t, 14, 16.6)), sh = 120 + feed * 640;
+  ctx.save(); ctx.translate(0, (1 - a) * 30);
+  slip(sx, sy, sw, sh);
+  ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+  txt('PRICE CHECK', sx + 50, sy + 80, { font: F.mono, weight: 600, size: 30, ls: 5 });
+  txt('per 1M input tokens', sx + sw - 50, sy + 80, { font: F.mono, weight: 500, size: 20, ls: 1, color: C.ink3, align: 'right' });
+  txt('MODEL', sx + 50, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3 });
+  txt('LIST', sx + 540, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: 'right' });
+  txt('GLIM', sx + sw - 50, sy + 140, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: 'right' });
+  perf(sy + 162, 1, sx + 40, sx + sw - 40);
+  PRICES.forEach(([m, l, g], i) => {
+    const y = sy + 230 + i * 92, p = seg(t, 14.5 + i * .3, 14.8 + i * .3); if (p <= 0) return;
+    txt(m, sx + 50, y, { font: F.mono, weight: 600, size: 28, alpha: p });
+    const lw = txt(l, sx + 540, y, { font: F.mono, weight: 500, size: 28, color: C.ink3, align: 'right', alpha: p });
+    const sp = eo(seg(t, 15 + i * .3, 15.3 + i * .3));
+    if (sp > 0) { ctx.fillStyle = C.red; ctx.fillRect(sx + 540 - lw - 6, y - 11, (lw + 12) * sp, 4); }
+    const gp = seg(t, 15.15 + i * .3, 15.45 + i * .3);
+    if (gp > 0) txt(g, sx + sw - 50, y, { font: F.mono, weight: 600, size: 34, align: 'right', alpha: gp });
+    if (i < PRICES.length - 1) perf(y + 36, .6 * p, sx + 40, sx + sw - 40);
+  });
+  ctx.restore(); ctx.restore();
+  // big counter
+  const cp = eo(seg(t, 14.6, 16.6)), n = Math.round(55 * cp);
+  txt('UP TO', 154, 330, { font: F.mono, weight: 600, size: 30, ls: 6, color: C.ink2, alpha: seg(t, 14.3, 14.7) });
+  const nw = txt(String(n), 140, 610, { size: 330, alpha: seg(t, 14.3, 14.7) });
+  txt('%', 150 + nw, 610, { size: 160, color: C.red, alpha: seg(t, 14.3, 14.7) });
+  caption([['below list price.']], 154, 720, 15.4, t, { size: 86 });
+  txt('Nothing you send is kept.', 156, 800, { font: F.sans, weight: 500, size: 34, color: C.ink2, alpha: seg(t, 16.2, 16.7) });
+  ctx.restore();
+}
+
+const LOGO = ['.x.....x.', 'x.xxxxx.x', 'xxx.x.xxx', '.xxxxxxx.', '..xxlxx..', '....l....'];
+const LOGO_PX = []; LOGO.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') LOGO_PX.push([x, y, c]); }));
+function logo(cx, cy, s, t0, t, alpha = 1) {
+  LOGO_PX.forEach(([x, y, c], i) => {
+    const d = hash(i * 9.1) * .5, p = eio(seg(t, t0 + d, t0 + d + .7));
+    if (p <= 0) return;
+    const tx = cx + (x - 4) * s * 2, ty = cy + (y - 3) * s * 2;
+    const sx = W * hash(i * 3.7), sy = H * hash(i * 5.3);
+    const px = lerp(sx, tx, p), py = lerp(sy, ty, p) - Math.sin(p * Math.PI) * 120;
+    ctx.save(); ctx.globalAlpha *= alpha * clamp(p * 3);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(px + s * .3, py + s * .3, s * 1.7, s * 1.7);
+    ctx.fillStyle = c === 'l' ? C.red : C.ink; ctx.fillRect(px, py, s * 1.7, s * 1.7);
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(px, py, s * 1.7, s * .25);
+    ctx.restore();
+  });
+}
+function sceneLogo(t) {
+  const a = seg(t, 18.8, 19.2) * (1 - seg(t, 22.4, 22.9));
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  logo(640, 470, 22, 18.9, t);
+  const wp = eo(seg(t, 19.7, 20.3));
+  txt('glim', 900 - (1 - wp) * 40, 560, { size: 300, alpha: wp });
+  const tp = seg(t, 20.4, 20.9);
+  let x = 552; x += txt('Your question. ', x, 720, { size: 78, alpha: tp }); txt('Never your identity.', x, 720, { size: 78, color: C.red, alpha: seg(t, 20.7, 21.2) });
+  perf(790, seg(t, 20.9, 21.3), 552, 1370);
+  stamp(1530, 300, 21.25, t, 'PAID · IDENTITY REMOVED', 'NO COPY KEPT', { size: 30, rot: -10 });
+  ctx.restore();
+}
+function sceneEnd(t) {
+  const a = seg(t, 22.6, 23.1);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a * (1 - seg(t, 24.55, 25));
+  logo(W / 2 - 30, 330, 12, 22.4, Math.max(t, 23.2));
+  txt('Private AI,', W / 2, 560, { size: 120, align: 'center', alpha: eo(seg(t, 22.8, 23.3)) });
+  txt('below list price.', W / 2, 680, { size: 120, align: 'center', color: C.red, alpha: eo(seg(t, 23, 23.5)) });
+  const hp = seg(t, 23.4, 23.8);
+  const label = 'LIVE NOW  ·  @glimrun';
+  const lw = measure(label, { font: F.mono, weight: 600, size: 34, ls: 6 }) + 70;
+  ctx.globalAlpha *= hp;
+  ctx.fillStyle = C.ink; ctx.fillRect(W / 2 - lw / 2, 760, lw, 76);
+  txt(label, W / 2, 810, { font: F.mono, weight: 600, size: 34, ls: 6, color: C.paper, align: 'center' });
+  txt('60 models  ·  one key  ·  nothing you send is kept', W / 2, 900, { font: F.mono, weight: 500, size: 24, ls: 3, color: C.ink2, align: 'center' });
+  ctx.restore();
+}
+function chrome(t) {
+  perf(54); perf(H - 56);
+  txt('GLIM  ·  RECEIPT #0001', 60, 38, { font: F.mono, weight: 600, size: 18, ls: 4, color: C.ink2 });
+  txt('@glimrun', W - 60, 38, { font: F.mono, weight: 600, size: 18, ls: 3, color: C.ink2, align: 'right' });
+  txt('IDENTITY: REMOVED   ·   CONTENT: NOT KEPT', 60, H - 22, { font: F.mono, weight: 500, size: 16, ls: 4, color: C.ink3 });
+  const s = Math.floor(t), f = Math.floor((t - s) * 100);
+  txt(`00:${String(s).padStart(2, '0')}.${String(f).padStart(2, '0')} / 00:25`, W - 60, H - 22, { font: F.mono, weight: 500, size: 16, ls: 3, color: C.ink3, align: 'right' });
+  // transition wipes: a perforated tear line sweeping down
+  [8.75, 13.85, 18.85].forEach(tt => { const p = seg(t, tt, tt + .45); if (p > 0 && p < 1) { const y = eio(p) * (H + 40) - 20; ctx.fillStyle = C.paper; ctx.fillRect(0, y - 26, W, 26); perf(y, 1); } });
+}
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(paper, 0, 0);
+  sceneReceipt(t); sceneNetwork(t); scenePrices(t); sceneLogo(t); sceneEnd(t);
+  chrome(t);
+  const fin = seg(t, 0, .35); if (fin < 1) { ctx.fillStyle = `rgba(241,241,236,${1 - fin})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// ---------- soundtrack (OfflineAudioContext, 48 kHz stereo) ----------
+async function soundtrack() {
+  const rate = 48000, ac = new OfflineAudioContext(2, rate * DUR, rate);
+  const master = ac.createGain(); master.gain.value = .9;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp); comp.connect(ac.destination);
+  const verb = ac.createConvolver(); { const len = rate * 2.2, b = ac.createBuffer(2, len, rate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); } verb.buffer = b; }
+  const wet = ac.createGain(); wet.gain.value = .22; verb.connect(wet); wet.connect(master);
+  const noiseBuf = (() => { const b = ac.createBuffer(1, rate, rate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+  const tone = (f, t, dur, type, vol, o = {}) => {
+    const osc = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    osc.type = type; osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    lp.type = 'lowpass'; lp.frequency.value = o.lp || 6000;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (o.att || .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    osc.connect(lp); lp.connect(g); g.connect(master); if (o.verb) g.connect(verb);
+    osc.start(t); osc.stop(t + dur + .05);
+  };
+  const noise = (t, dur, vol, o = {}) => {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 3000, t); if (o.fto) f.frequency.exponentialRampToValueAtTime(o.fto, t + dur); f.Q.value = o.q || 1;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (o.att || .003)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(master); if (o.verb) g.connect(verb);
+    s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+  };
+  const BPM = 100, beat = 60 / BPM, note = m => 440 * Math.pow(2, (m - 69) / 12);
+  const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
+  // pad + bass through the whole piece, building
+  for (let b = 0; b * beat * 4 < DUR; b++) {
+    const t0 = b * beat * 4, ch = chords[b % 4], lvl = t0 < 4.6 ? .02 : t0 < 8.8 ? .03 : .04;
+    ch.forEach(m => tone(note(m), t0, beat * 4.2, 'sawtooth', lvl, { lp: 1200, att: .4, verb: true }));
+    if (t0 >= 4.6) tone(note(ch[0] - 24), t0, beat * 3.8, 'triangle', .14, { lp: 400 });
+  }
+  // pulse / drums from the network scene on
+  for (let t = 8.8; t < 22.6; t += beat) {
+    const k = Math.round((t - 8.8) / beat);
+    tone(140, t, .22, 'sine', .55, { to: 42 });                        // kick
+    if (k % 2) noise(t, .12, .12, { type: 'highpass', f: 1800 });        // snare-ish
+    noise(t + beat / 2, .04, .05, { type: 'highpass', f: 8000 });        // hat
+  }
+  // arpeggio in the price scene and after
+  for (let t = 13.9, i = 0; t < 22.4; t += beat / 2, i++) { const ch = chords[Math.floor(t / (beat * 4)) % 4]; tone(note(ch[i % 3] + 12), t, beat * .45, 'square', .035, { lp: 2800, verb: true }); }
+  // printer ticks
+  const ticks = (a, b, rate2) => { for (let t = a; t < b; t += 1 / rate2) { if (hash(t * 91) > .2) noise(t, .012, .09, { f: 4200 + hash(t) * 1500, q: 6 }); } };
+  ticks(.15, 3.9, 26); ticks(14.0, 16.7, 24);
+  // stamp hits
+  [4.75, 21.25].forEach(t => { tone(160, t, .45, 'sine', .9, { to: 38 }); noise(t, .18, .45, { type: 'lowpass', f: 900 }); noise(t, .5, .08, { f: 500, verb: true }); });
+  // redaction swipes
+  for (let i = 0; i < 4; i++) noise(5.2 + i * .32, .26, .14, { type: 'bandpass', f: 1800, fto: 5200, q: 2 });
+  // whooshes on the wipes
+  [8.75, 13.85, 18.85].forEach(t => noise(t - .1, .7, .22, { f: 400, fto: 6000, q: .8, att: .25, verb: true }));
+  // chip pings
+  for (let i = 0; i < 12; i++) tone(note(81 + [0, 3, 5, 7, 10, 12][i % 6]), 11.4 + i * .13, .3, 'sine', .1, { verb: true });
+  // logo hit + sparkle, end chord
+  [57, 64, 69, 72].forEach(m => tone(note(m), 18.95, 3.2, 'sawtooth', .06, { lp: 2600, verb: true }));
+  tone(note(45), 18.95, 2.5, 'triangle', .3, { lp: 600 });
+  for (let i = 0; i < 10; i++) tone(note(84 + [0, 4, 7, 12, 16][i % 5]), 19 + i * .07, .4, 'sine', .07, { verb: true });
+  [48, 55, 60, 64, 67].forEach(m => tone(note(m), 22.6, 2.4, 'triangle', .07, { lp: 3000, att: .3, verb: true }));
+  master.gain.setValueAtTime(.9, DUR - 1.2); master.gain.linearRampToValueAtTime(0, DUR);
+  const buf = await ac.startRendering();
+  // WAV
+  const ch = 2, len = buf.length, dv = new DataView(new ArrayBuffer(44 + len * ch * 2)), ws = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  ws(0, 'RIFF'); dv.setUint32(4, 36 + len * ch * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, len * ch * 2, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); let o = 44;
+  for (let i = 0; i < len; i++) for (const d of [L, R]) { const v = Math.max(-1, Math.min(1, d[i])); dv.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+  return new Uint8Array(dv.buffer);
+}
+
+window.ready = (async () => {
+  await Promise.all(['700 100px "Archivo Narrow"', '600 30px "IBM Plex Mono"', '500 30px "IBM Plex Mono"', '500 30px "IBM Plex Sans"'].map(f => document.fonts.load(f)));
+  render(0);
+})();
+window.render = render; window.soundtrack = soundtrack;
+// preview controls
+const scrub = document.getElementById('scrub'), tc = document.getElementById('tc');
+scrub.oninput = () => { render(+scrub.value); tc.textContent = (+scrub.value).toFixed(2); };
+let raf; document.getElementById('play').onclick = () => { cancelAnimationFrame(raf); const t0 = performance.now() - scrub.value * 1000; const step = () => { const t = (performance.now() - t0) / 1000; if (t > DUR) return; scrub.value = t; render(t); tc.textContent = t.toFixed(2); raf = requestAnimationFrame(step); }; step(); };
+</script>
+</body>
+</html>

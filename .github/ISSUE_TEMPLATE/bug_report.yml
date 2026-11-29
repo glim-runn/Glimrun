@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Glim does not work as described
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Site, Glim Chat, Glim Console, Docs, Server / API, Contracts, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Demo, Live]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open chat.html\n2. ..."
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on macOS, iPhone Safari 19, ...
+  - type: markdown
+    attributes:
+      value: "Please do not paste API keys, wallet seeds or private prompts. Security issues go through SECURITY.md, not here."

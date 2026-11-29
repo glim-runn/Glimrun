@@ -1,0 +1,32 @@
+# fly launch --no-deploy   (keep this file), then:
+#   fly volumes create glim_data --size 1
+#   fly secrets set SESSION_SECRET=... ANTHROPIC_API_KEY=... UPSTREAM_BASE_URL=... UPSTREAM_API_KEY=... RPC_URL=... USDG_ADDRESS=... DEPOSIT_XPUB=...
+#   fly deploy
+app = "glim"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8787"
+  STATIC_DIR = "/app"
+  DATABASE_PATH = "/data/glim.db"
+
+[[mounts]]
+  source = "glim_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/config"
+    timeout = "5s"

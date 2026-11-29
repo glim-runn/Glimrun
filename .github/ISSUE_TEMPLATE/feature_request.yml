@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest something Glim should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: Does this need Glim to keep or forward anything it does not today?

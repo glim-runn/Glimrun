@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog · Glim</title>
+<meta name="description" content="How Glim works, written by the people who build it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="kit-info.css">
+<style>
+.posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.post-card { border: 1px solid var(--edge); background: var(--card); display: flex; flex-direction: column; transition: border-color .2s, transform .3s var(--ease); }
+.post-card:hover { border-color: var(--edge-3); transform: translateY(-3px); }
+.post-card .art { position: relative; height: 220px; background: var(--surface); border-bottom: 1px solid var(--edge); }
+.post-card .txt { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.post-card h3 { font-weight: 400; font-size: 21px; letter-spacing: -.02em; line-height: 1.2; }
+.post-card p { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+.post-card .meta { margin-top: auto; display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+.post-card.featured { grid-column: span 3; flex-direction: row; }
+.post-card.featured .art { width: 58%; height: auto; min-height: 340px; border-bottom: 0; border-right: 1px solid var(--edge); }
+.post-card.featured h3 { font-size: 34px; }
+.post-card.hide { display: none; }
+.art-hero { position: relative; height: 340px; border: 1px solid var(--edge); background: var(--surface); margin: 0 0 40px; }
+.post-head { text-align: center; padding: 70px var(--x) 36px; }
+.post-head h1 { font-size: clamp(36px, 4.8vw, 68px); font-weight: 400; letter-spacing: -.04em; line-height: 1.02; max-width: 18ch; margin: 18px auto 0; }
+.post-head .meta { margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-size: 13px; color: var(--text-3); }
+.post-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 56px; }
+.post-foot a { border: 1px solid var(--edge); padding: 18px; background: var(--card); }
+.post-foot a:hover { border-color: var(--edge-3); }
+.post-foot small { display: block; color: var(--text-3); font-size: 12px; margin-bottom: 6px; }
+.share { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+@media (max-width: 1000px) { .posts { grid-template-columns: 1fr 1fr; } .post-card.featured { grid-column: span 2; flex-direction: column; } .post-card.featured .art { width: 100%; min-height: 240px; border-right: 0; border-bottom: 1px solid var(--edge); } }
+@media (max-width: 640px) { .posts { grid-template-columns: 1fr; } .post-card.featured { grid-column: auto; } .post-card.featured h3 { font-size: 26px; } .post-foot { grid-template-columns: 1fr; } .art-hero { height: 220px; } }
+</style>
+</head>
+<body data-page="blog">
+<nav data-site-nav></nav>
+<main>
+<div id="index-view">
+  <section class="page-hero">
+    <div class="eyebrow"><svg class="t-teal"><use href="#i-doc"/></svg>Blog<span class="sep"></span><span class="sub">from the team</span></div>
+    <h1>How Glim works,<br><em class="t-teal">written by the people who build it</em></h1>
+    <p>Long reads on privacy, pricing and the plumbing in between. No launch fluff.</p>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-h" style="align-items:center"><div class="seg-f" id="tags"></div><span class="note" id="count"></span></div>
+      <div class="posts" id="posts"></div>
+    </div>
+  </section>
+</div>
+<article id="post-view" hidden></article>
+</main>
+<footer data-site-footer></footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="kit-info.js"></script>
+<script>
+(() => {
+const { $, $$, esc } = Glim.site.util, { ui } = Glim.site;
+Kit.mountHero($('#index-view .page-hero'), 'blog');
+const POSTS = [
+ { slug: 'how-identity-removal-works', tag: 'Privacy', scene: 'identity', date: '2026-11-24', author: 'Glim engineering', title: 'How identity removal works, one request at a time', dek: 'Your wallet signs you in, your balance pays, and the request that reaches the model carries none of it. Here is the exact path.', body: `
+<p>Every request to Glim crosses three boundaries: your device to our edge, our edge to our gateway, and our gateway to the model's host. Identity removal happens at the second one, and it is the reason the host sees the question but never the person.</p>
+<h2>What arrives at our edge</h2>
+<p>A request from Glim Chat or from your SDK carries the things any web request carries: an IP address, a user agent, sometimes a referrer. It also carries your Glim key, which maps to a balance, which maps to a wallet hash. That is everything we could possibly know about you, and it is all we need to bill the call.</p>
+<h2>What we take off</h2>
+<ul><li><b>The IP address.</b> Our gateway opens a brand-new connection to the host from our own address range. Your IP never travels further than our edge.</li><li><b>The user agent and client headers.</b> We drop every header that is not part of the model's API, and replace the user agent with our own.</li><li><b>The key and the wallet.</b> The call goes out under one pooled key that thousands of other people share at the same moment. The host can count Glim's calls; it cannot tell them apart.</li></ul>
+<blockquote>The host sees Glim asking a question. It does not see who asked.</blockquote>
+<h2>What stays</h2>
+<p>The content itself: the prompt has to reach the model, and the reply has to come back. For an Anonymized model, the host can read that content under its own policy, which is why we label every model and why the Sealed tier exists for content that must not be read at all.</p>
+<p>On our side we keep a billing row: the model, the token count and the cost. Never the prompt, never the reply. After 90 days even those rows roll up into daily totals.</p>
+<h2>Why a pooled key matters more than it sounds</h2>
+<p>Stripping an IP is easy. The harder leak is correlation: if every person had their own upstream key, a host could link every call you ever made, even without knowing your name. One pooled key turns your history into a drop in a very large bucket. That is the whole design in one sentence.</p>` },
+ { slug: 'why-holds-then-settles', tag: 'Billing', scene: 'held', date: '2026-11-17', author: 'Glim billing', title: 'Why every call holds first and settles after', dek: 'A model reply has no price until it ends. So each call holds its worst case and charges only what it used.', body: `
+<p>When you press send, nobody knows how long the reply will be, not you, not us, not the model. A prepaid balance still has to cover it. The answer is the same one hotels and fuel pumps use: hold, then settle.</p>
+<h2>The three steps</h2>
+<ol><li><b>Hold.</b> Before the call leaves, we hold its worst case: your input tokens plus the maximum output the call allows, at the model's Glim price.</li><li><b>Settle.</b> When the reply ends, we count the real tokens and charge exactly that.</li><li><b>Release.</b> Whatever was held and not used goes straight back to your balance, in the same instant.</li></ol>
+<p>A typical chat reply holds about $0.03 on Claude Sonnet 5.5 and charges a fraction of a cent. The receipt beside every reply in Glim Chat shows all three numbers, so you can check the arithmetic yourself.</p>
+<h2>Failures cost nothing</h2>
+<p>If a call fails before any output, whether the host errors, the network drops or you press stop, the whole hold is released. You never pay for a reply you did not get. If a stream is cut off halfway, you pay for the tokens that did arrive and nothing more.</p>
+<h2>Why not just bill afterwards?</h2>
+<p>Because there is no account to send a bill to. Glim has no email, no card and no credit line. A prepaid balance with holds is the only way to be sure a call can be paid for without knowing who made it. It also means your balance is never surprised: the worst case is visible before the call goes out.</p>
+<h2>Holder Credit first</h2>
+<p>If you hold $GLIM and have earned Holder Credit, settles spend that credit before your USDG balance. Holds count both together, so credit is never stranded.</p>` },
+ { slug: 'sealed-models-explained', tag: 'Privacy', scene: 'vault', date: '2026-11-08', author: 'Glim security', title: 'Sealed models, explained without the hand-waving', dek: 'Four open-weight models run in attested hardware, where neither the host nor Glim can read what you send. What that means and what it does not.', body: `
+<p>Identity removal hides who asked. It does not hide what was asked: an Anonymized model's host still reads the content. For content that must stay unread, we run the Sealed tier.</p>
+<h2>What attested hardware is</h2>
+<p>Modern server CPUs and GPUs can run code inside an encrypted region of memory that even the machine's owner cannot inspect. Before the region starts, the hardware measures exactly what code is loaded and signs that measurement with a key only the chip holds. That signed measurement is the attestation.</p>
+<h2>How a sealed call works</h2>
+<ol><li>Your browser asks the sealed server for its attestation and checks the signature and the measurement against the published build.</li><li>Only if it matches does your browser encrypt the prompt to a key that lives inside the region.</li><li>The model runs inside the region, encrypts the reply back to you, and the region forgets both.</li></ol>
+<p>Glim's gateway forwards ciphertext it cannot open. The host's operators see a busy GPU and nothing else.</p>
+<h2>Which models</h2>
+<p>Today: GLM 5.3, Kimi K3, DeepSeek V4.1 Flash and Qwen 3.8 Max. They are open-weight, which is what makes sealing possible: we can load the weights ourselves into a measured build. Closed models run on their makers' own hardware and cannot be sealed by anyone else.</p>
+<h2>What it does not do</h2>
+<ul><li>It does not protect content on your own device. Your history still lives in your browser.</li><li>It does not make a model smarter or safer. It is the same model, just unread.</li><li>It does trust the chip maker's attestation keys. That is the honest root of trust, and we say so.</li></ul>
+<p>Every sealed reply in Glim Chat carries an attestation record you can open and check.</p>` },
+ { slug: 'holder-credit-math', tag: 'Token', scene: 'hourglass', date: '2026-11-21', author: 'Glim token', title: 'The Holder Credit math, step by step', dek: 'Where the hourly pool comes from, how it is split, and why buying a minute before the sweep earns almost nothing.', body: `
+<p>Every $GLIM swap pays a fixed 3% tax. A quarter of it, 0.75% of the swap's value, goes into the Holder Credit pool. At the top of each hour that pool is valued in USDG and paid out as platform credit.</p>
+<h2>The pool</h2>
+<p>If $400,000 of $GLIM changes hands in a day, the hourly pool averages <code>400,000 × 0.0075 ÷ 24 = $125</code>. Busy hours pay more, quiet hours less; the pool is whatever that hour's swaps produced.</p>
+<h2>Who qualifies</h2>
+<p>Any wallet holding about $20 of $GLIM or more. The floor keeps dust wallets from splitting the pool into fractions too small to spend.</p>
+<h2>How it is split</h2>
+<p>Each qualifying wallet's share is its <b>average balance over the hour</b> divided by the sum of every qualifying wallet's average balance. A wallet that held $1,000 all hour earns twice what a $500 wallet earns. A wallet that bought $1,000 a minute before the sweep averaged about $17 over the hour, and earns accordingly.</p>
+<blockquote>Holding through the hour is what earns. Timing the sweep does not.</blockquote>
+<h2>A worked example</h2>
+<table><tr><th>Input</th><th>Value</th></tr><tr><td>Hourly pool</td><td>$125</td></tr><tr><td>All qualifying $GLIM, averaged</td><td>$2,000,000</td></tr><tr><td>Your average over the hour</td><td>$500</td></tr><tr><td>Your share</td><td>500 ÷ 2,000,000 = 0.025%</td></tr><tr><td>Your credit this hour</td><td>$0.031</td></tr></table>
+<p>About $0.75 a day, or enough for roughly 180 Claude Sonnet 5.5 replies a month. The calculator on the token page runs these numbers for you.</p>
+<h2>Why credit, not cash</h2>
+<p>Credit keeps the token tied to what Glim actually does: inference. It cannot be withdrawn, and it is spent before your USDG on every call.</p>` },
+ { slug: 'building-on-the-glimpoint', tag: 'Developers', scene: 'sdk', date: '2026-10-30', author: 'Glim developer relations', title: 'Building on the Glimpoint in ten minutes', dek: 'One base URL, one key, sixty models. Point the SDK you already use at Glim and keep writing code.', body: `
+<p>The Glimpoint is the one address every Glim key calls. It speaks the chat-completions shape most SDKs already use, so switching is a base URL and a key.</p>
+<h2>1. Get a key</h2>
+<p>Sign in to Glim Console with your wallet, top up a few dollars of USDG and create a key under API keys. The key is shown once; Glim stores only its hash.</p>
+<h2>2. Point your SDK at it</h2>
+<pre class="code-block"><span class="tok-k">from</span> openai <span class="tok-k">import</span> OpenAI
+
+client = OpenAI(base_url=<span class="tok-s">"https://api.glim.example/v1"</span>, api_key=<span class="tok-s">"glim_…"</span>)
+r = client.chat.completions.create(
+    model=<span class="tok-s">"claude-sonnet-5.5"</span>,
+    messages=[{<span class="tok-s">"role"</span>: <span class="tok-s">"user"</span>, <span class="tok-s">"content"</span>: <span class="tok-s">"Hello"</span>}],
+)
+<span class="tok-k">print</span>(r.choices[<span class="tok-n">0</span>].message.content)</pre>
+<h2>3. Switch models with a string</h2>
+<p>Every model on the catalog has an id: <code>gpt-6.1-sol</code>, <code>gemini-4-hydrogen</code>, <code>glm-5.3</code>. Change the string and the same code talks to a different maker, on the same balance.</p>
+<h2>4. Read the cost</h2>
+<p>Every response carries a <code>glim</code> object with the hold, the charge and the list price, so you can log savings next to latency.</p>
+<h2>5. Handle the two errors that matter</h2>
+<ul><li><code>402 insufficient_balance</code>: the hold did not fit. Top up or lower <code>max_tokens</code>.</li><li><code>429 rate_limited</code>: back off and retry after the <code>retry-after</code> header.</li></ul>
+<p>The docs cover streaming, images, video and music jobs, and the MCP server.</p>` },
+ { slug: 'studio-pricing', tag: 'Billing', scene: 'lighthouse', date: '2026-10-02', author: 'Glim product', title: 'Studio pricing: you see the cost before the first frame', dek: 'Images, clips and songs are priced up front, held while they render and charged only for what arrives.', body: `
+<p>Media models are expensive and slow, and the worst feeling is paying for a render that failed. Studio fixes that with the same hold-then-settle model as chat, applied to a unit you can see before you press generate.</p>
+<h2>Units, not tokens</h2>
+<table><tr><th>Kind</th><th>Billed per</th><th>Example</th></tr><tr><td>Image</td><td>image</td><td>Nano Banana 2, $0.0471</td></tr><tr><td>Video</td><td>second</td><td>Veo 3.1 Fast, $0.06 a second</td></tr><tr><td>Music</td><td>song</td><td>Suno, $0.075</td></tr></table>
+<p>An eight-second clip on Veo 3.1 Fast shows $0.48 before you start. That is the hold. If the clip arrives, that is the charge.</p>
+<h2>Partial results</h2>
+<p>If a four-image batch returns three images, you pay for three. If a video job fails before any output, the whole hold is released. If a song is cut short by the host, you pay for nothing, because a partial song is not a song.</p>
+<h2>Saved to your browser</h2>
+<p>Finished media goes straight to your browser's storage, not ours. You can download, export or wipe it from Studio at any time. We keep the billing row, the model and the cost, never the prompt or the file.</p>
+<h2>Below list, like everything else</h2>
+<p>Most media models sit between 5% and 50% below the price their maker publishes, and the catalog shows the real gap for each one. Two, Seedance 2.0 and Suno, have no public list price, and we say so rather than inventing one.</p>` },
+];
+const DAY = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const words = p => p.body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const mins = p => Math.max(2, Math.round(words(p) / 230));
+const order = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+const tags = ['All', ...new Set(POSTS.map(p => p.tag))];
+$('#tags').innerHTML = tags.map((t, i) => `<button class="${i ? '' : 'on'}" data-t="${t}">${t}</button>`).join('');
+$('#posts').innerHTML = order.map((p, i) => `<a class="post-card reveal${i === 0 ? ' featured' : ''}" href="#${p.slug}" data-tag="${p.tag}"><div class="art"><canvas class="scene" data-s="${p.scene}"></canvas></div><div class="txt"><span class="chip" style="align-self:flex-start">${p.tag}</span><h3>${esc(p.title)}</h3><p>${esc(p.dek)}</p><div class="meta"><span>${DAY(p.date)}</span><span>${mins(p)} min read</span></div></div></a>`).join('');
+$$('#posts canvas').forEach(c => Glim.mount(c, Glim.S[c.dataset.s], { cell: 4, glow: .32 }));
+$('#count').textContent = POSTS.length + ' posts';
+$('#tags').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#tags button').forEach(x => x.classList.toggle('on', x === b)); let n = 0; $$('.post-card').forEach(c => { const ok = b.dataset.t === 'All' || c.dataset.tag === b.dataset.t; c.classList.toggle('hide', !ok); n += ok; }); $('#count').textContent = n + ' post' + (n === 1 ? '' : 's'); };
+
+const baseTitle = document.title;
+function route() {
+  const slug = location.hash.slice(1), i = order.findIndex(p => p.slug === slug), pv = $('#post-view');
+  if (i < 0) { pv.hidden = true; pv.innerHTML = ''; $('#index-view').hidden = false; document.title = baseTitle; return; }
+  const p = order[i], prev = order[i + 1], next = order[i - 1];
+  $('#index-view').hidden = true; pv.hidden = false;
+  pv.innerHTML = `<header class="post-head"><a class="note" href="#" data-back>← All posts</a><div style="margin-top:20px"><span class="chip">${p.tag}</span></div><h1>${esc(p.title)}</h1><p style="color:var(--text-2);font-size:var(--t-lead);max-width:56ch;margin:18px auto 0;line-height:1.55">${esc(p.dek)}</p>
+    <div class="meta"><span>${esc(p.author)}</span><span>·</span><span>${DAY(p.date)}</span><span>·</span><span>${mins(p)} min read</span></div>
+    <div class="share"><button class="btn sm" data-copy><svg><use href="#i-copy"/></svg>Copy link</button><a class="btn sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(location.href)}"><svg><use href="#i-x"/></svg>Share</a></div></header>
+    <div class="wrap" style="max-width:980px"><div class="art-hero"><canvas class="scene" id="post-art"></canvas></div></div>
+    <div class="wrap"><div class="narrow prose">${p.body}
+    <hr><p class="note">Questions about this post? Write to <a href="mailto:dev@glim.example">dev@glim.example</a>.</p>
+    <nav class="post-foot">${prev ? `<a href="#${prev.slug}"><small>← Older</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#${next.slug}" style="text-align:right"><small>Newer →</small>${esc(next.title)}</a>` : '<span></span>'}</nav></div></div><div style="height:90px"></div>`;
+  Glim.mount($('#post-art'), Glim.S[p.scene], { cell: 4, glow: .32 });
+  Kit.copyBlock(pv);
+  document.title = p.title + ' · Glim blog';
+  scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-back]')) { e.preventDefault(); history.pushState(null, '', location.pathname); route(); }
+  const c = e.target.closest('[data-copy]'); if (c) ui.copy(location.href, c);
+});
+addEventListener('hashchange', route); addEventListener('popstate', route);
+route(); Glim.site.reveal();
+})();
+</script>
+</body>
+</html>

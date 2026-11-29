@@ -1,0 +1,44 @@
+# Render Blueprint: New > Blueprint, point it at this repository.
+# Secrets are marked sync: false, so Render asks for them on the first deploy.
+services:
+  - type: web
+    name: glim
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/config
+    disk:
+      name: glim-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_PATH
+        value: /data/glim.db
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: UPSTREAM_BASE_URL
+        sync: false
+      - key: UPSTREAM_API_KEY
+        sync: false
+      - key: UPSTREAM_MODEL_PREFIX
+        sync: false
+      - key: MEDIA_BASE_URL
+        sync: false
+      - key: MEDIA_API_KEY
+        sync: false
+      - key: RPC_URL
+        sync: false
+      - key: USDG_ADDRESS
+        sync: false
+      - key: DEPOSIT_XPUB
+        sync: false
+      - key: GLIM_TOKEN_ADDRESS
+        sync: false
+      - key: GLIM_PAIR_ADDRESS
+        sync: false
+      - key: HOLDER_CREDIT_WALLET
+        sync: false

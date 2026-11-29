@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glim Docs — quickstart, API reference and guides</title>
+<meta name="description" content="The Glim API: one OpenAI-compatible endpoint for 60 chat, image, video and music models, below list price and without your identity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="docs-page.css">
+</head>
+<body data-page="docs">
+<nav data-site-nav></nav>
+<main>
+  <header class="docs-hero">
+    <canvas class="scene" id="docs-canvas"></canvas>
+    <div class="eyebrow"><svg class="t-teal"><use href="#i-doc"/></svg>Glim Docs<span class="sep"></span><span class="sub">API v1</span></div>
+    <h1>Build on <em>one key</em>, call any model</h1>
+    <p>The Glimpoint is an OpenAI-compatible API at <code class="mono">https://api.glim.example/v1</code>. Point the SDK you already use at it, and 60 chat, image, video and music models answer without ever seeing who you are.</p>
+    <div class="docs-search">
+      <label><svg><use href="#i-search"/></svg><input id="docs-q" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs"><kbd>/</kbd></label>
+      <div class="search-res" id="docs-res" role="listbox"></div>
+    </div>
+  </header>
+
+  <button class="btn sm docs-menu-btn" id="docs-menu"><svg><use href="#i-menu"/></svg>Sections</button>
+  <div class="docs-grid">
+    <aside class="docs-nav" id="docs-nav" aria-label="Docs sections"></aside>
+
+    <article class="docs-body prose" id="docs-body">
+
+<!-- ======================= GETTING STARTED ======================= -->
+<section class="doc" id="introduction" data-group="Getting started" data-title="Introduction">
+  <h2>Introduction</h2>
+  <p class="lede">Glim is private AI inference below list price. One wallet, one balance and one Glim API key reach every chat, image, video and music model on the network.</p>
+  <h3 id="what-glim-does">What Glim does</h3>
+  <p>Every request you send reaches the model under one pooled key. Before it leaves our servers we remove your wallet, IP address, user agent and client details, so the host sees the question and never you. We keep no copy of prompts or outputs.</p>
+  <ul>
+    <li><b>One endpoint.</b> The Glimpoint speaks the OpenAI wire format, so the chat SDKs you use today keep working once you change the base URL.</li>
+    <li><b>Below list price.</b> Most models sit up to 50% below the list price each maker publishes, and most Claude models 55% below. Every response carries what it cost beside what it would have cost at list.</li>
+    <li><b>Held, then settled.</b> Each call holds its worst case and charges only what it used. A call that fails before any output releases its hold in full.</li>
+    <li><b>No account.</b> You sign one message with a wallet. No email, no password, no form.</li>
+  </ul>
+  <h3 id="base-url">Base URL</h3>
+  <pre class="code-block" data-lang="bash">https://api.glim.example/v1</pre>
+  <h3 id="where-next">Where to go next</h3>
+  <p>New here? Start with the <a href="#quickstart">Quickstart</a>. Moving an existing app? Read <a href="#sdks">SDKs</a>. Building with an AI coding tool? Add the <a href="#mcp-server">MCP server</a>.</p>
+</section>
+
+<section class="doc" id="quickstart" data-group="Getting started" data-title="Quickstart">
+  <h2>Quickstart</h2>
+  <p class="lede">From a wallet to your first streamed reply in about two minutes.</p>
+  <ol class="steps-doc">
+    <li><b>Connect a wallet.</b> Open <a href="console.html">Glim Console</a> and sign one message. It costs nothing and sends no transaction. Your wallet is stored only as a hash.</li>
+    <li><b>Top up.</b> Send USDG on Robinhood Chain to the deposit address shown under <a href="console.html#billing">Billing</a>. There is no minimum. Paying in $GLIM is credited at face value.</li>
+    <li><b>Create a key.</b> Under <a href="console.html#keys">API keys</a>, press <i>Create key</i>. The secret starts with <code>glim_</code> and is shown once. Store it as an environment variable.</li>
+    <li><b>Send your first request.</b></li>
+  </ol>
+  <pre class="code-block" data-lang="bash">export GLIM_API_KEY="glim_..."</pre>
+  <div class="lang-tabs" data-try>
+<pre class="code-block" data-lang="bash" data-for="curl">curl https://api.glim.example/v1/chat/completions \
+  -H "Authorization: Bearer $GLIM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "claude-sonnet-5.5",
+    "messages": [{"role": "user", "content": "Explain attested hardware in two sentences."}]
+  }'</pre>
+<pre class="code-block" data-lang="py" data-for="py"># pip install openai
+import os
+from openai import OpenAI
+
+client = OpenAI(base_url="https://api.glim.example/v1", api_key=os.environ["GLIM_API_KEY"])
+
+reply = client.chat.completions.create(
+    model="claude-sonnet-5.5",
+    messages=[{"role": "user", "content": "Explain attested hardware in two sentences."}],
+)
+print(reply.choices[0].message.content)</pre>
+<pre class="code-block" data-lang="js" data-for="ts">// npm install openai
+import OpenAI from "openai";
+
+const client = new OpenAI({ baseURL: "https://api.glim.example/v1", apiKey: process.env.GLIM_API_KEY });
+
+const reply = await client.chat.completions.create({
+  model: "claude-sonnet-5.5",
+  messages: [{ role: "user", content: "Explain attested hardware in two sentences." }],
+});
+console.log(reply.choices[0].message.content);</pre>
+  </div>
+  <p>The response is a standard chat completion. Glim adds a <code>glim</code> object with the price of the call:</p>
+  <pre class="code-block" data-lang="json">"glim": { "held": 0.072018, "charged": 0.000318, "list": 0.000707, "currency": "USD", "privacy": "anonymized" }</pre>
+  <div class="callout" style="--k:var(--accent)"><b>No wallet yet?</b> Glim Chat lets you try every model from the browser with a demo wallet before you write any code. <a href="chat.html">Open Glim Chat</a>.</div>
+</section>
+
+<section class="doc" id="authentication" data-group="Getting started" data-title="Authentication">
+  <h2>Authentication</h2>
+  <p class="lede">Every request carries a Glim API key as a bearer token.</p>
+  <pre class="code-block" data-lang="bash">Authorization: Bearer glim_7f3a9c41e2b8d0...</pre>
+  <h3 id="keys">Keys</h3>
+  <ul>
+    <li>A key reaches every model on the network and draws on your one balance.</li>
+    <li>Secrets are shown once. Glim stores only a SHA-256 hash, so a lost key cannot be recovered; revoke it and create another.</li>
+    <li>Create a separate key per app or environment. Console shows spend and last use per key, so a leak is easy to spot and to revoke.</li>
+    <li>Never ship a key in client-side code. Call Glim from your server, as in the <a href="#tutorial-first-app">tutorial</a>.</li>
+  </ul>
+  <h3 id="wallet-sign-in">Wallet sign-in</h3>
+  <p>Console and Chat sign you in with one <code>personal_sign</code> message. The message has a nonce and an issue time, and sends no transaction. We keep the wallet as a hash; the address itself never leaves Glim's servers and is never forwarded to a model host.</p>
+</section>
+
+<section class="doc" id="models" data-group="Getting started" data-title="Models">
+  <h2>Models</h2>
+  <p class="lede">Every model on the Glimpoint, live from the catalog, with its id, kind, price and list price.</p>
+  <p>Use the <b>id</b> as the <code>model</code> field. Prices are in USD: per 1M tokens (input / output) for chat, per image, per second of video and per song.</p>
+  <div class="model-filter"><input class="inp" id="model-q" placeholder="Filter models, e.g. claude, video, google"><select class="inp" id="model-kind" style="width:auto"><option value="">All kinds</option><option>chat</option><option>image</option><option>video</option><option>music</option></select></div>
+  <div class="tbl-wrap"><table class="tbl" id="model-table"><thead><tr><th>Model</th><th>id</th><th>Kind</th><th>Maker</th><th class="num">Price</th><th class="num">List</th><th class="num">Below list</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted" style="font-size:13px" id="model-count"></p>
+  <p>The same list is served by <a href="#models-endpoint"><code>GET /v1/models</code></a>. Models marked <span class="pill live">Sealed</span> run in attested hardware; see <a href="#sealed">Sealed models</a>.</p>
+</section>
+
+<section class="doc" id="pricing" data-group="Getting started" data-title="Pricing & holds">
+  <h2>Pricing &amp; holds</h2>
+  <p class="lede">Each call holds its worst case, charges only what it used, and releases the rest at once.</p>
+  <h3 id="how-holds-work">How a call is billed</h3>
+  <ol>
+    <li><b>Hold.</b> Before the request leaves, Glim reserves the most the call could cost: the input tokens plus <code>max_tokens</code> of output (default 16,000), or the full length of a media job.</li>
+    <li><b>Run.</b> The model answers. If your balance cannot cover the hold, the call fails with <code>402 insufficient_balance</code> and nothing is sent.</li>
+    <li><b>Settle.</b> When the response ends, Glim charges the tokens or units actually used at the Glim price.</li>
+    <li><b>Release.</b> The rest of the hold returns to your balance. A call that fails before any output releases its hold in full.</li>
+  </ol>
+  <h3 id="worked-example">Worked example</h3>
+  <p>A request to <code>claude-sonnet-5.5</code> ($0.90 / $4.50 per 1M tokens) with 1,200 input tokens and the default 16,000 <code>max_tokens</code>:</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Calculation</th><th class="num">Amount</th></tr></thead><tbody>
+    <tr><td>Hold</td><td>1,200 × $0.90 / 1M + 16,000 × $4.50 / 1M</td><td class="num">$0.073080</td></tr>
+    <tr><td>Used</td><td>1,200 in, 380 out</td><td class="num"></td></tr>
+    <tr><td>Charge</td><td>1,200 × $0.90 / 1M + 380 × $4.50 / 1M</td><td class="num">$0.002790</td></tr>
+    <tr><td>Release</td><td>$0.073080 − $0.002790</td><td class="num">$0.070290</td></tr>
+    <tr><td>At list price</td><td>1,200 × $2.00 / 1M + 380 × $10.00 / 1M</td><td class="num">$0.006200</td></tr>
+  </tbody></table></div>
+  <p>Lower <code>max_tokens</code> when you run many calls at once, so less of your balance is held at any moment.</p>
+  <h3 id="price-headers">Price headers</h3>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Header</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><code>x-glim-held</code></td><td>The worst case held for this call, in USD</td></tr>
+    <tr><td><code>x-glim-charged</code></td><td>What the call cost (sent as a trailer on streams)</td></tr>
+    <tr><td><code>x-glim-list</code></td><td>What it would have cost at the maker's list price</td></tr>
+    <tr><td><code>x-glim-privacy</code></td><td><code>anonymized</code> or <code>sealed</code></td></tr>
+  </tbody></table></div>
+  <p>Every price and its source is on the <a href="pricing.html">pricing page</a>; each maker's list price is checked on its own page and dated.</p>
+</section>
+
+<section class="doc" id="privacy" data-group="Getting started" data-title="Privacy">
+  <h2>Privacy</h2>
+  <p class="lede">Every model is labelled <b>Anonymized</b> or <b>Sealed</b>.</p>
+  <h3 id="anonymized">Anonymized</h3>
+  <p>The request reaches the model host under one pooled Glim key. Before it leaves our servers we remove your wallet, IP address, user agent and client details. We keep no copy of prompts or outputs. The host can still read the content under its own policy, but it cannot tell whose it is.</p>
+  <h3 id="sealed-summary">Sealed</h3>
+  <p>The model runs inside attested hardware whose memory neither the host nor Glim can read. You get an attestation record with each reply. See <a href="#sealed">Sealed models &amp; attestation</a>.</p>
+  <h3 id="what-is-kept">What is kept, and for how long</h3>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Kept</th></tr></thead><tbody>
+    <tr><td>Your prompt</td><td>Not kept</td></tr>
+    <tr><td>The reply, image, clip or song</td><td>Not kept (media is streamed to you, then deleted)</td></tr>
+    <tr><td>Wallet</td><td>Stored as a hash; never forwarded to a host</td></tr>
+    <tr><td>IP address, user agent, device</td><td>Removed before forwarding; not logged</td></tr>
+    <tr><td>Billing rows (model, token count, cost, key)</td><td>90 days, then only daily totals</td></tr>
+    <tr><td>Error logs</td><td>7 days, content-free</td></tr>
+  </tbody></table></div>
+  <p>Chat history in Glim Chat lives in your browser, where you can export or wipe it. The reasoning behind this design is in the <a href="thesis.html#privacy">thesis</a>.</p>
+</section>
+
+<!-- ======================= API REFERENCE ======================= -->
+<section class="doc" id="chat-completions" data-group="API reference" data-title="Chat completions">
+  <h2>Chat completions</h2>
+  <div class="endpoint"><span class="m post">POST</span>/v1/chat/completions</div>
+  <p class="lede">Create a reply from any chat model. The request and response follow the OpenAI chat completions format.</p>
+  <h3 id="chat-params">Request body</h3>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><code>model</code></td><td>string, required</td><td>A chat model id from <a href="#models">Models</a></td></tr>
+    <tr><td><code>messages</code></td><td>array, required</td><td><code>{role, content}</code> with role <code>system</code>, <code>user</code> or <code>assistant</code></td></tr>
+    <tr><td><code>max_tokens</code></td><td>integer</td><td>Output cap and the size of the hold. Default 16,000</td></tr>
+    <tr><td><code>stream</code></td><td>boolean</td><td>Stream server-sent events. Default <code>false</code></td></tr>
+    <tr><td><code>stream_options.include_usage</code></td><td>boolean</td><td>Send a final chunk with token usage and price</td></tr>
+    <tr><td><code>tools</code>, <code>tool_choice</code></td><td>array, string</td><td>Function calling, passed through on models that support it</td></tr>
+    <tr><td><code>response_format</code></td><td>object</td><td><code>{"type": "json_object"}</code> on models that support it</td></tr>
+    <tr><td><code>user</code></td><td>string</td><td>Ignored. Glim never forwards an end-user id</td></tr>
+  </tbody></table></div>
+  <div class="lang-tabs" data-try>
+<pre class="code-block" data-lang="bash" data-for="curl">curl https://api.glim.example/v1/chat/completions \
+  -H "Authorization: Bearer $GLIM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "claude-opus-5.5",
+    "max_tokens": 1024,
+    "messages": [
+      {"role": "system", "content": "You answer in plain English."},
+      {"role": "user", "content": "What is a pooled API key?"}
+    ]
+  }'</pre>
+<pre class="code-block" data-lang="py" data-for="py">reply = client.chat.completions.create(
+    model="claude-opus-5.5",
+    max_tokens=1024,
+    messages=[
+        {"role": "system", "content": "You answer in plain English."},
+        {"role": "user", "content": "What is a pooled API key?"},
+    ],
+)
+print(reply.choices[0].message.content)</pre>
+<pre class="code-block" data-lang="js" data-for="ts">const reply = await client.chat.completions.create({
+  model: "claude-opus-5.5",
+  max_tokens: 1024,
+  messages: [
+    { role: "system", content: "You answer in plain English." },
+    { role: "user", content: "What is a pooled API key?" },
+  ],
+});
+console.log(reply.choices[0].message.content);</pre>
+  </div>
+  <h3 id="chat-response">Response</h3>
+  <pre class="code-block" data-lang="json">{
+  "id": "chatcmpl_01J9X2K8Q4",
+  "object": "chat.completion",
+  "created": 1796032800,
+  "model": "claude-opus-5.5",
+  "choices": [
+    {
+      "index": 0,
+      "message": { "role": "assistant", "content": "A pooled key is one provider key shared by many users..." },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 31, "completion_tokens": 142, "total_tokens": 173 },
+  "glim": { "held": 0.020536, "charged": 0.001334, "list": 0.002964, "currency": "USD", "privacy": "anonymized" }
+}</pre>
+  <h3 id="streaming">Streaming</h3>
+  <p>With <code>"stream": true</code> the reply arrives as server-sent events. Each event is a <code>chat.completion.chunk</code>; the stream ends with <code>data: [DONE]</code>. Ask for <code>stream_options.include_usage</code> to get a last chunk with usage and price.</p>
+  <pre class="code-block" data-lang="bash">data: {"id":"chatcmpl_01J9","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"A pooled"}}]}
+
+data: {"id":"chatcmpl_01J9","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":" key is"}}]}
+
+data: {"id":"chatcmpl_01J9","object":"chat.completion.chunk","choices":[],"usage":{"prompt_tokens":31,"completion_tokens":142},"glim":{"charged":0.001334,"list":0.002964}}
+
+data: [DONE]</pre>
+  <div class="lang-tabs" data-try>
+<pre class="code-block" data-lang="py" data-for="py">stream = client.chat.completions.create(
+    model="claude-sonnet-5.5",
+    messages=[{"role": "user", "content": "Write a haiku about fireflies."}],
+    stream=True,
+)
+for chunk in stream:
+    if chunk.choices and chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="", flush=True)</pre>
+<pre class="code-block" data-lang="js" data-for="ts">const stream = await client.chat.completions.create({
+  model: "claude-sonnet-5.5",
+  messages: [{ role: "user", content: "Write a haiku about fireflies." }],
+  stream: true,
+});
+for await (const chunk of stream) {
+  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
+}</pre>
+<pre class="code-block" data-lang="bash" data-for="curl">curl -N https://api.glim.example/v1/chat/completions \
+  -H "Authorization: Bearer $GLIM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "claude-sonnet-5.5", "stream": true,
+       "messages": [{"role": "user", "content": "Write a haiku about fireflies."}]}'</pre>
+  </div>
+  <p>If the client disconnects mid-stream, Glim charges only the tokens already produced and releases the rest of the hold.</p>
+</section>
+
+<section class="doc" id="images" data-group="API reference" data-title="Images">
+  <h2>Images</h2>
+  <div class="endpoint"><span class="m post">POST</span>/v1/images/generations</div>
+  <p class="lede">Create an image from a prompt. Priced per image, held before it renders.</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><code>model</code></td><td>string, required</td><td>An image model id, e.g. <code>nano-banana-2</code></td></tr>
+    <tr><td><code>prompt</code></td><td>string, required</td><td>What to draw</td></tr>
+    <tr><td><code>n</code></td><td>integer</td><td>1 to 4 images. Each is priced and held</td></tr>
+    <tr><td><code>size</code></td><td>string</td><td><code>1024x1024</code>, <code>1536x1024</code> or <code>1024x1536</code></td></tr>
+    <tr><td><code>response_format</code></td><td>string</td><td><code>b64_json</code> (default) or <code>url</code>; URLs expire after 10 minutes</td></tr>
+  </tbody></table></div>
+  <div class="lang-tabs" data-try>
+<pre class="code-block" data-lang="bash" data-for="curl">curl https://api.glim.example/v1/images/generations \
+  -H "Authorization: Bearer $GLIM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "nano-banana-2", "prompt": "A lighthouse on a basalt cliff at dusk, long exposure", "size": "1024x1024"}'</pre>
+<pre class="code-block" data-lang="py" data-for="py">import base64
+img = client.images.generate(
+    model="nano-banana-2",
+    prompt="A lighthouse on a basalt cliff at dusk, long exposure",
+    size="1024x1024",
+)
+open("lighthouse.png", "wb").write(base64.b64decode(img.data[0].b64_json))</pre>
+<pre class="code-block" data-lang="js" data-for="ts">import { writeFileSync } from "node:fs";
+const img = await client.images.generate({
+  model: "nano-banana-2",
+  prompt: "A lighthouse on a basalt cliff at dusk, long exposure",
+  size: "1024x1024",
+});
+writeFileSync("lighthouse.png", Buffer.from(img.data[0].b64_json, "base64"));</pre>
+  </div>
+  <pre class="code-block" data-lang="json">{ "created": 1796032800, "data": [{ "b64_json": "iVBORw0KGgo..." }], "glim": { "held": 0.0471, "charged": 0.0471, "list": 0.067 } }</pre>
+</section>
+
+<section class="doc" id="video" data-group="API reference" data-title="Video">
+  <h2>Video</h2>
+  <p class="lede">Video renders as an async job: create it, poll it, then download the clip. The full clip length is held when the job starts; you pay only for a clip that arrives.</p>
+  <div class="endpoint"><span class="m post">POST</span>/v1/videos</div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><code>model</code></td><td>string, required</td><td>A video model id, e.g. <code>veo-3.1-fast</code></td></tr>
+    <tr><td><code>prompt</code></td><td>string, required</td><td>What happens in the clip</td></tr>
+    <tr><td><code>seconds</code></td><td>integer</td><td>4, 6 or 8. Default 8</td></tr>
+    <tr><td><code>aspect_ratio</code></td><td>string</td><td><code>16:9</code> (default), <code>9:16</code> or <code>1:1</code></td></tr>
+  </tbody></table></div>
+  <pre class="code-block" data-lang="bash">curl https://api.glim.example/v1/videos \
+  -H "Authorization: Bearer $GLIM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "veo-3.1-fast", "seconds": 8, "aspect_ratio": "16:9",
+       "prompt": "A slow dolly shot along a row of server racks, status lights blinking in the dark"}'</pre>
+  <pre class="code-block" data-lang="json">{ "id": "vid_01J9X3M2", "object": "video.job", "status": "queued", "model": "veo-3.1-fast", "seconds": 8, "glim": { "held": 0.48 } }</pre>
+  <div class="endpoint"><span class="m get">GET</span>/v1/videos/{id}</div>
+  <p>Poll every few seconds. <code>status</code> moves through <code>queued</code>, <code>running</code> (with <code>progress</code> from 0 to 1), then <code>succeeded</code> or <code>failed</code>. A failed job releases its hold in full.</p>
+  <div class="endpoint"><span class="m get">GET</span>/v1/videos/{id}/content</div>
+  <p>Returns the MP4 once the job has succeeded. The file is kept for one hour, then deleted.</p>
+  <div class="lang-tabs" data-try>
+<pre class="code-block" data-lang="py" data-for="py">import time, httpx, os
+H = {"Authorization": f"Bearer {os.environ['GLIM_API_KEY']}"}
+API = "https://api.glim.example/v1"
+
+job = httpx.post(f"{API}/videos", headers=H, json={
+    "model": "veo-3.1-fast", "seconds": 8,
+    "prompt": "A slow dolly shot along a row of server racks",
+}).json()
+
+while job["status"] in ("queued", "running"):
+    time.sleep(4)
+    job = httpx.get(f"{API}/videos/{job['id']}", headers=H).json()
+
+if job["status"] == "succeeded":
+    open("clip.mp4", "wb").write(httpx.get(f"{API}/videos/{job['id']}/content", headers=H).content)</pre>
+<pre class="code-block" data-lang="js" data-for="ts">const API = "https://api.glim.example/v1";
+const H = { Authorization: `Bearer ${process.env.GLIM_API_KEY}`, "Content-Type": "application/json" };
+
+let job = await (await fetch(`${API}/videos`, { method: "POST", headers: H,
+  body: JSON.stringify({ model: "veo-3.1-fast", seconds: 8, prompt: "A slow dolly shot along a row of server racks" }) })).json();
+
+while (job.status === "queued" || job.status === "running") {
+  await new Promise(r => setTimeout(r, 4000));
+  job = await (await fetch(`${API}/videos/${job.id}`, { headers: H })).json();
+}
+if (job.status === "succeeded") {
+  const clip = await fetch(`${API}/videos/${job.id}/content`, { headers: H });
+  (await import("node:fs")).writeFileSync("clip.mp4", Buffer.from(await clip.arrayBuffer()));
+}</pre>
+<pre class="code-block" data-lang="bash" data-for="curl">curl https://api.glim.example/v1/videos/vid_01J9X3M2 -H "Authorization: Bearer $GLIM_API_KEY"
+curl -o clip.mp4 https://api.glim.example/v1/videos/vid_01J9X3M2/content -H "Authorization: Bearer $GLIM_API_KEY"</pre>
+  </div>
+</section>
+
+<section class="doc" id="music" data-group="API reference" data-title="Music">
+  <h2>Music</h2>
+  <div class="endpoint"><span class="m post">POST</span>/v1/music</div>
+  <p class="lede">Songs render as jobs, the same way as video. One song is held when the job starts.</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+    <tr><td><code>model</code></td><td>string, required</td><td><code>suno</code>, <code>suno-v6-mini</code> or <code>suno-v6-wild</code></td></tr>
+    <tr><td><code>prompt</code></td><td>string, required</td><td>Style, mood, tempo and instruments</td></tr>
+    <tr><td><code>lyrics</code></td><td>string</td><td>Optional lyrics; leave out for an instrumental</td></tr>
+  </tbody></table></div>
+  <pre class="code-block" data-lang="bash">curl https://api.glim.example/v1/music \
+  -H "Authorization: Bearer $GLIM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "suno", "prompt": "A calm piano piece with a soft synth pad, slow tempo, late at night"}'</pre>
+  <p>Poll <code>GET /v1/music/{id}</code>, then download the MP3 from <code>GET /v1/music/{id}/content</code>.</p>
+</section>
+
+<section class="doc" id="models-endpoint" data-group="API reference" data-title="Models endpoint">
+  <h2>Models endpoint</h2>
+  <div class="endpoint"><span class="m get">GET</span>/v1/models</div>
+  <p class="lede">List every model with its kind, price and list price. No key is needed.</p>
+  <pre class="code-block" data-lang="json">{
+  "object": "list",
+  "data": [
+    {
+      "id": "claude-opus-5.5",
+      "object": "model",
+      "owned_by": "anthropic",
+      "kind": "chat",
+      "context_window": 1000000,
+      "privacy": "anonymized",
+      "price": { "input": 1.80, "output": 9.00, "unit": "per_1m_tokens" },
+      "list_price": { "input": 4.00, "output": 20.00, "checked": "2026-11-26", "source": "platform.claude.com" }
+    }
+  ]
+}</pre>
+  <div class="endpoint"><span class="m get">GET</span>/v1/models/{id}</div>
+  <p>Returns one model in the same shape.</p>
+</section>
+
+<section class="doc" id="balance" data-group="API reference" data-title="Balance endpoint">
+  <h2>Balance endpoint</h2>
+  <div class="endpoint"><span class="m get">GET</span>/v1/balance</div>
+  <p class="lede">The balance behind the key, what is held right now, and Holder Credit.</p>
+  <pre class="code-block" data-lang="json">{ "balance": 17.99, "held": 0.072018, "holder_credit": 2.68, "spendable": 20.597982, "currency": "USD" }</pre>
+  <p><code>spendable</code> is balance plus Holder Credit minus open holds. Holder Credit is spent first.</p>
+</section>
+
+<section class="doc" id="errors" data-group="API reference" data-title="Errors & limits">
+  <h2>Errors &amp; limits</h2>
+  <p class="lede">Errors use the OpenAI error shape, with a stable <code>code</code> you can branch on.</p>
+  <pre class="code-block" data-lang="json">{ "error": { "type": "billing_error", "code": "insufficient_balance", "message": "This call holds up to $0.073080 and your spendable balance is $0.012000.", "param": null } }</pre>
+  <h3 id="error-codes">Status codes</h3>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Status</th><th>code</th><th>Meaning</th><th>Retry?</th></tr></thead><tbody>
+    <tr><td>400</td><td><code>invalid_request</code></td><td>Malformed body or an unknown field value</td><td>No, fix the request</td></tr>
+    <tr><td>401</td><td><code>invalid_api_key</code></td><td>Missing, wrong or revoked key</td><td>No</td></tr>
+    <tr><td>402</td><td><code>insufficient_balance</code></td><td>Spendable balance cannot cover the hold</td><td>After a top-up, or with a lower <code>max_tokens</code></td></tr>
+    <tr><td>403</td><td><code>model_not_allowed</code></td><td>The key is restricted and this model is not on its list</td><td>No</td></tr>
+    <tr><td>404</td><td><code>model_not_found</code></td><td>No model with this id</td><td>No</td></tr>
+    <tr><td>408</td><td><code>timeout</code></td><td>The host did not answer in time; the hold is released</td><td>Yes, with backoff</td></tr>
+    <tr><td>413</td><td><code>context_too_long</code></td><td>Input exceeds the model's context window</td><td>No, shorten the input</td></tr>
+    <tr><td>429</td><td><code>rate_limited</code></td><td>Too many requests or tokens per minute for this key</td><td>Yes, after <code>retry-after</code></td></tr>
+    <tr><td>500</td><td><code>internal_error</code></td><td>Something failed at Glim; the hold is released</td><td>Yes, with backoff</td></tr>
+    <tr><td>502 / 503</td><td><code>upstream_unavailable</code></td><td>The model host is down or overloaded; see <a href="status.html">Status</a></td><td>Yes, with backoff</td></tr>
+  </tbody></table></div>
+  <h3 id="rate-limits">Rate limits</h3>
+  <p>Limits apply per key. Every response carries the current state:</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Header</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><code>x-ratelimit-limit-requests</code></td><td>Requests allowed per minute (default 600)</td></tr>
+    <tr><td><code>x-ratelimit-remaining-requests</code></td><td>Requests left in this window</td></tr>
+    <tr><td><code>x-ratelimit-limit-tokens</code></td><td>Tokens allowed per minute (default 2,000,000)</td></tr>
+    <tr><td><code>x-ratelimit-remaining-tokens</code></td><td>Tokens left in this window</td></tr>
+    <tr><td><code>x-ratelimit-reset-requests</code></td><td>Time until the request window resets, e.g. <code>12s</code></td></tr>
+    <tr><td><code>retry-after</code></td><td>On 429, seconds to wait before retrying</td></tr>
+  </tbody></table></div>
+  <h3 id="retries">Retry guidance</h3>
+  <ul>
+    <li>Retry 408, 429, 500, 502 and 503 with exponential backoff and jitter, starting at 1 second and capping at 30. Honour <code>retry-after</code> when it is set.</li>
+    <li>Do not retry 400, 401, 403, 404 or 413: the same request will fail again.</li>
+    <li>Retries are safe for billing: a failed call releases its hold, so you are never charged twice for one answer.</li>
+    <li>The OpenAI SDKs retry twice by default; set <code>max_retries</code> to change it.</li>
+  </ul>
+  <pre class="code-block" data-lang="py">client = OpenAI(base_url="https://api.glim.example/v1", api_key=os.environ["GLIM_API_KEY"], max_retries=4, timeout=120)</pre>
+</section>
+
+<!-- ======================= GUIDES ======================= -->
+<section class="doc" id="mcp-server" data-group="Guides" data-title="MCP server">
+  <h2>MCP server</h2>
+  <p class="lede">Add Glim's models to any app that speaks the Model Context Protocol: Claude Code, Claude Desktop, Cursor and others.</p>
+  <p>The Glim MCP server lives at <code>https://mcp.glim.example/mcp</code> (streamable HTTP) and authenticates with your Glim API key. It gives the host app these tools:</p>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>list_models</code></td><td>Lists models, with kind, price and privacy label</td></tr>
+    <tr><td><code>ask_model</code></td><td>Sends a prompt to any chat model and returns the reply and its price</td></tr>
+    <tr><td><code>generate_image</code></td><td>Creates an image and returns it</td></tr>
+    <tr><td><code>generate_video</code>, <code>generate_music</code></td><td>Starts a media job and returns its id</td></tr>
+    <tr><td><code>get_job</code></td><td>Reports a media job's status and, when done, its download link</td></tr>
+    <tr><td><code>get_balance</code></td><td>Returns balance, open holds and Holder Credit</td></tr>
+  </tbody></table></div>
+  <h3 id="mcp-claude-code">Claude Code</h3>
+  <pre class="code-block" data-lang="bash">claude mcp add --transport http glim https://mcp.glim.example/mcp \
+  --header "Authorization: Bearer $GLIM_API_KEY"</pre>
+  <p>Run <code>/mcp</code> inside Claude Code to check that <code>glim</code> is connected, then ask, for example, “use glim to get a second opinion from gpt-6.1-sol on this function”.</p>
+  <h3 id="mcp-json">Other MCP clients</h3>
+  <p>Most clients read a JSON config. Add a <code>glim</code> server:</p>
+  <pre class="code-block" data-lang="json">{
+  "mcpServers": {
+    "glim": {
+      "type": "http",
+      "url": "https://mcp.glim.example/mcp",
+      "headers": { "Authorization": "Bearer glim_..." }
+    }
+  }
+}</pre>
+  <p>For clients that only support stdio, run the bridge package:</p>
+  <pre class="code-block" data-lang="json">{
+  "mcpServers": {
+    "glim": {
+      "command": "npx",
+      "args": ["-y", "@glim/mcp"],
+      "env": { "GLIM_API_KEY": "glim_..." }
+    }
+  }
+}</pre>
+  <div class="callout"><b>Spend control.</b> Create a dedicated key for MCP use so its spend shows separately in Console, and revoke it from there if a tool misbehaves.</div>
+</section>
+
+<section class="doc" id="sdks" data-group="Guides" data-title="SDKs">
+  <h2>SDKs</h2>
+  <p class="lede">Glim has no SDK of its own. Change the base URL and use the key in the SDK you already have.</p>
+  <h3 id="sdk-openai">OpenAI Python and TypeScript</h3>
+  <div class="lang-tabs" data-try>
+<pre class="code-block" data-lang="py" data-for="py">from openai import OpenAI
+client = OpenAI(base_url="https://api.glim.example/v1", api_key=os.environ["GLIM_API_KEY"])</pre>
+<pre class="code-block" data-lang="js" data-for="ts">import OpenAI from "openai";
+const client = new OpenAI({ baseURL: "https://api.glim.example/v1", apiKey: process.env.GLIM_API_KEY });</pre>
+<pre class="code-block" data-lang="bash" data-for="curl"># Many tools read these two variables
+export OPENAI_BASE_URL="https://api.glim.example/v1"
+export OPENAI_API_KEY="$GLIM_API_KEY"</pre>
+  </div>
+  <h3 id="sdk-langchain">LangChain</h3>
+  <pre class="code-block" data-lang="py">from langchain_openai import ChatOpenAI
+llm = ChatOpenAI(model="claude-sonnet-5.5", base_url="https://api.glim.example/v1", api_key=os.environ["GLIM_API_KEY"])
+print(llm.invoke("Name three uses for a pooled key.").content)</pre>
+  <h3 id="sdk-vercel">Vercel AI SDK</h3>
+  <pre class="code-block" data-lang="js">import { createOpenAI } from "@ai-sdk/openai";
+import { streamText } from "ai";
+
+const glim = createOpenAI({ baseURL: "https://api.glim.example/v1", apiKey: process.env.GLIM_API_KEY });
+const result = streamText({ model: glim("gemini-4-hydrogen"), prompt: "Summarise the thesis of private inference." });
+for await (const part of result.textStream) process.stdout.write(part);</pre>
+  <h3 id="sdk-others">Other tools</h3>
+  <p>Anything with an “OpenAI-compatible” or “custom base URL” setting works: LlamaIndex, LiteLLM, Continue, Open WebUI and most editors. Use the model ids from <a href="#models">Models</a>.</p>
+</section>
+
+<section class="doc" id="sealed" data-group="Guides" data-title="Sealed models & attestation">
+  <h2>Sealed models &amp; attestation</h2>
+  <p class="lede">Four open-weight chat models run inside attested hardware, where neither the host nor Glim can read the content.</p>
+  <p>Sealed models today: <span id="sealed-list"></span>. They are available in Glim Chat, Glim Console and the API.</p>
+  <h3 id="how-sealed-works">How it works</h3>
+  <ol>
+    <li>The model runs in a confidential-computing enclave on GPUs that encrypt memory. The host operator cannot read it.</li>
+    <li>The enclave produces a signed measurement of the exact code and weights it loaded.</li>
+    <li>Glim checks that measurement against the published one before sending your request, and encrypts the request to the enclave's key. Glim's own servers only see ciphertext.</li>
+    <li>Each reply carries an attestation record you can verify yourself.</li>
+  </ol>
+  <pre class="code-block" data-lang="json">"glim": {
+  "privacy": "sealed",
+  "attestation": {
+    "enclave": "verified",
+    "measurement": "9f2c4e…a71e",
+    "issued": "2026-11-29T14:02:11Z",
+    "report_url": "https://api.glim.example/v1/attestations/att_01J9X5"
+  }
+}</pre>
+  <p>Fetch <code>report_url</code> to get the raw signed report and verify it against the hardware vendor's root certificate.</p>
+</section>
+
+<section class="doc" id="holder-credit" data-group="Guides" data-title="Holder Credit">
+  <h2>Holder Credit</h2>
+  <p class="lede">Hold $GLIM, and a share of the swap tax is paid to you every hour as platform credit.</p>
+  <p>Every $GLIM swap pays a fixed 3% tax: 0.25% is burned, 0.75% goes to Holder Credit, and 2% funds development. At the top of every hour the Holder Credit pool is valued in USDG and split across wallets holding about $20 or more of $GLIM, in step with each wallet's average balance over the hour.</p>
+  <ul>
+    <li>Credit is added to your balance by itself and spent before your USDG balance.</li>
+    <li>It works for every model, in Glim Chat and through the API.</li>
+    <li><code>GET /v1/balance</code> returns it as <code>holder_credit</code>.</li>
+  </ul>
+  <p>Live numbers and the next sweep are on the <a href="token.html#holder-credit">token page</a>.</p>
+</section>
+
+<section class="doc" id="tutorial-first-app" data-group="Guides" data-title="Tutorial: your first app">
+  <h2>Tutorial: your first app</h2>
+  <p class="lede">Build a small streaming chat web app in about 60 lines. The key stays on your server; the browser streams the reply token by token.</p>
+  <h3 id="tut-setup">1. Set up</h3>
+  <pre class="code-block" data-lang="bash">mkdir glim-chat && cd glim-chat
+npm init -y && npm pkg set type=module
+npm install openai express
+export GLIM_API_KEY="glim_..."</pre>
+  <h3 id="tut-server">2. The server</h3>
+  <p>Create <code>server.js</code>. It serves the page and streams each reply as plain text.</p>
+  <pre class="code-block" data-lang="js">import express from "express";
+import OpenAI from "openai";
+
+const glim = new OpenAI({ baseURL: "https://api.glim.example/v1", apiKey: process.env.GLIM_API_KEY });
+const app = express();
+app.use(express.json());
+app.use(express.static("public"));
+
+app.post("/api/chat", async (req, res) => {
+  const { messages, model = "claude-sonnet-5.5" } = req.body;
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  try {
+    const stream = await glim.chat.completions.create({ model, messages, stream: true, max_tokens: 2048 });
+    for await (const chunk of stream) res.write(chunk.choices[0]?.delta?.content ?? "");
+  } catch (err) {
+    res.write(`\n[error ${err.status ?? ""}: ${err.message}]`);
+  }
+  res.end();
+});
+
+app.listen(3000, () => console.log("Open http://localhost:3000"));</pre>
+  <h3 id="tut-page">3. The page</h3>
+  <p>Create <code>public/index.html</code>.</p>
+  <pre class="code-block" data-lang="js">&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;My Glim chat&lt;/title&gt;
+&lt;style&gt;
+  body { font: 16px system-ui; max-width: 680px; margin: 40px auto; background: #000; color: #eee; }
+  .msg { white-space: pre-wrap; padding: 10px 0; border-bottom: 1px solid #222; }
+  .user { color: #ccff00; }
+  form { display: flex; gap: 8px; margin-top: 16px; }
+  input { flex: 1; padding: 10px; background: #111; color: #eee; border: 1px solid #333; }
+&lt;/style&gt;
+&lt;div id="log"&gt;&lt;/div&gt;
+&lt;form id="f"&gt;&lt;input id="q" placeholder="Ask anything" autofocus&gt;&lt;button&gt;Send&lt;/button&gt;&lt;/form&gt;
+&lt;script&gt;
+  const messages = [];
+  const log = document.getElementById("log");
+  const add = (cls, text) =&gt; { const d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; log.append(d); return d; };
+
+  document.getElementById("f").onsubmit = async (e) =&gt; {
+    e.preventDefault();
+    const q = document.getElementById("q");
+    messages.push({ role: "user", content: q.value });
+    add("user", q.value); q.value = "";
+    const out = add("bot", "");
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages }) });
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) { const { value, done } = await reader.read(); if (done) break; out.textContent += dec.decode(value, { stream: true }); }
+    messages.push({ role: "assistant", content: out.textContent });
+  };
+&lt;/script&gt;</pre>
+  <h3 id="tut-run">4. Run it</h3>
+  <pre class="code-block" data-lang="bash">node server.js</pre>
+  <p>Open <code>http://localhost:3000</code> and ask a question. The reply streams in as it is written. Check <a href="console.html#usage">Usage</a> in Console to see the call, its price and its list price.</p>
+  <h3 id="tut-next">5. Take it further</h3>
+  <ul>
+    <li>Add a model picker: send <code>model</code> from the page, e.g. <code>gpt-6.1-sol</code> or <code>gemini-4-hydrogen</code>.</li>
+    <li>Use a sealed model such as <code>glm-5.3</code> when the content should be unreadable even to the host.</li>
+    <li>Set <code>max_tokens</code> per request to keep holds small when many users chat at once.</li>
+  </ul>
+</section>
+
+<section class="doc" id="changelog-link" data-group="Guides" data-title="Changelog">
+  <h2>Changelog</h2>
+  <p class="lede">Every change you'd notice, newest first, lives on the <a href="changelog.html">changelog</a>. Service health is on <a href="status.html">Status</a>.</p>
+  <p>The API is versioned in the path. Within <code>/v1</code>, we only add fields and endpoints; we never remove or rename one without a new version and 90 days' notice.</p>
+</section>
+
+    </article>
+
+    <aside class="docs-toc" aria-label="On this page">
+      <div class="sec" id="toc-sec"></div>
+      <h5>On this page</h5>
+      <div id="toc"></div>
+      <div class="edit"><a href="console.html#playground" class="t-lime">Open the Playground ↗</a><a href="mailto:dev@glim.example">Report an issue</a></div>
+    </aside>
+  </div>
+</main>
+<footer data-site-footer></footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="longform.js"></script>
+<script src="docs-page.js"></script>
+</body>
+</html>

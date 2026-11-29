@@ -1,0 +1,17 @@
+# docker compose up --build   ->   http://localhost:8787
+# Copy server/.env.example to server/.env and fill it in first.
+services:
+  glim:
+    build: .
+    ports:
+      - "8787:8787"
+    env_file:
+      - server/.env
+    environment:
+      DATABASE_PATH: /data/glim.db
+      STATIC_DIR: /app
+    volumes:
+      - glim-data:/data
+    restart: unless-stopped
+volumes:
+  glim-data:

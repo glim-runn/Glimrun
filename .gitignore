@@ -1,0 +1,20 @@
+# dependencies and build output
+node_modules/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# secrets and local data
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+data/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

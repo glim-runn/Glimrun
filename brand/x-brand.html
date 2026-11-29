@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glim X brand assets</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #f1f1ec; --ink: #161613; --ink-2: #4b4b45; --ink-3: #7c7c74; --red: #d23f27; --violet: #5a3fc9; }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #ddd; padding: 40px; display: grid; gap: 40px; justify-items: start; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+  .art { position: relative; overflow: hidden; background: var(--paper); }
+  .art::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(22,22,19,.07) .7px, transparent 1px); background-size: 3px 3px; z-index: 0; }
+  .art canvas { position: absolute; inset: 0; z-index: 1; }
+  #avatar { width: 400px; height: 400px; }
+  #header { width: 1500px; height: 500px; }
+  .hd-text { position: absolute; z-index: 2; left: 470px; top: 92px; width: 640px; }
+  .word { display: flex; align-items: center; gap: 18px; font: 700 92px/1 "Archivo Narrow", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  .word svg { width: 96px; height: 64px; }
+  .tag { white-space: nowrap; font: 700 52px/1 "Archivo Narrow", sans-serif; letter-spacing: -.02em; color: var(--ink); margin-top: 26px; }
+  .tag em { font-style: normal; color: var(--red); }
+  .sub { font: 500 20px/1.4 "IBM Plex Sans", sans-serif; color: var(--ink-2); margin-top: 16px; }
+  .slip { position: absolute; z-index: 2; left: 470px; top: 368px; width: 560px; font: 500 15px/1 "IBM Plex Mono", monospace; color: var(--ink); text-transform: uppercase; letter-spacing: .06em; }
+  .slip div { display: flex; gap: 8px; padding: 7px 0; border-top: 1px dashed #b9b9b0; }
+  .slip div span:nth-child(2) { flex: 1; overflow: hidden; white-space: nowrap; color: var(--ink-3); }
+  .slip s { color: var(--ink-3); }
+  .stamp { position: absolute; z-index: 3; right: 96px; top: 70px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 20px; border: 3px solid var(--red); color: var(--red);
+    font: 600 19px/1.1 "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-8deg); opacity: .9;
+    -webkit-mask-image: radial-gradient(rgba(0,0,0,.92) 55%, rgba(0,0,0,.6)); }
+  .stamp small { font-size: 12px; letter-spacing: .22em; }
+  .perf { position: absolute; z-index: 2; left: 0; right: 0; height: 1px; background: repeating-linear-gradient(90deg, #b9b9b0 0 8px, transparent 8px 16px); }
+</style>
+</head>
+<body>
+<div class="art" id="avatar"><canvas id="cv-avatar"></canvas></div>
+
+<div class="art" id="header">
+  <canvas id="cv-header"></canvas>
+  <div class="perf" style="top:22px"></div>
+  <div class="hd-text">
+    <div class="word"><svg id="logo"></svg>glim</div>
+    <div class="tag">Your question. <em>Never your identity.</em></div>
+    <div class="sub">60 AI models on one key, below list price. Nothing you send is kept.</div>
+  </div>
+  <div class="slip">
+    <div><span>claude-sonnet-5.5</span><span>................................................</span><span>$0.0023 <s>$0.005</s></span></div>
+    <div><span>wallet · ip · device</span><span>................................................</span><span>removed</span></div>
+  </div>
+  <div class="stamp">Paid · identity removed<small>no copy kept</small></div>
+</div>
+
+<script>
+const INK = '#161613', RED = '#d23f27';
+// --- pixel firefly (same sprite as the site's hero mascot) ---
+const mirror = half => half.map(r => r + [...r.slice(0, -1)].reverse().join(''));
+const GLIM = mirror([
+  '....a.........', '.....a........', '......a.......', '.......a..bbbb', 'wwww....abbbbb', 'wwwwww...beeeb', 'wwwwwwww.beeeb',
+  '.wwwwwwwwdbbbb', '..wwwwwwwwdbbb', '...wwwwwwwdbbb', '....wwwwwwwdbb', '.....dwwwwwdbb', '......ddwwwdgg', '........ddwdgg',
+  '...........ggg', '............gg', '.............g',
+]);
+// ink palette: wings carbon, wing shade mid grey, body grey, eyes + tail stamp red
+const PAL = { w: '#1d1d1a', d: '#55554e', b: '#9a9a91', e: RED, g: RED, a: '#2a2a26' };
+const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * f))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
+function voxels(ctx, rows, cx, cy, s, flap = .86) {
+  const n = rows[0].length, mid = (n - 1) / 2, depth = s * .34, cells = [];
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (ch === '.') return;
+    const wing = ch === 'w' || ch === 'd';
+    const dx = (x - mid) * (wing ? flap : 1), lift = wing ? Math.abs(x - mid) * (1 - flap) * .35 : 0;
+    cells.push([cx + dx * s - s / 2, cy + (y - rows.length / 2) * s - lift * s, ch]);
+  }));
+  for (const [px, py, ch] of cells) { ctx.fillStyle = shade(PAL[ch], ch === 'e' || ch === 'g' ? .55 : 1.9); ctx.globalAlpha = ch === 'e' || ch === 'g' ? 1 : .28; ctx.fillRect(px + depth, py + depth, s - 1, s - 1); }
+  ctx.globalAlpha = 1;
+  for (const [px, py, ch] of cells) {
+    ctx.fillStyle = PAL[ch]; ctx.fillRect(px, py, s - 1, s - 1);
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(px, py, s - 1, Math.max(1, s * .14));
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(px + s - 1 - Math.max(1, s * .16), py, Math.max(1, s * .16), s - 1);
+  }
+}
+// --- dot-matrix printer: draw ink into a low-res buffer, then print it as square dots ---
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function noise1(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; }
+function fbm1(x) { return noise1(x) * .55 + noise1(x * 2.1 + 9) * .28 + noise1(x * 4.3 + 3) * .17; }
+function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function noise2(x, y) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const l = (a, b, t) => a + (b - a) * t; return l(l(hash2(ix, iy), hash2(ix + 1, iy), ux), l(hash2(ix, iy + 1), hash2(ix + 1, iy + 1), ux), uy); }
+function printDots(ctx, W, H, cell, draw) {
+  const lw = Math.ceil(W / cell), lh = Math.ceil(H / cell), low = document.createElement('canvas'); low.width = lw; low.height = lh;
+  draw(low.getContext('2d'), lw, lh);
+  const dots = document.createElement('canvas'); dots.width = lw * cell; dots.height = lh * cell;
+  const d = dots.getContext('2d'); d.imageSmoothingEnabled = false; d.drawImage(low, 0, 0, dots.width, dots.height);
+  const p = document.createElement('canvas'); p.width = p.height = cell; const pc = p.getContext('2d'); pc.fillStyle = '#000'; pc.fillRect(0, 0, Math.round(cell * .62), Math.round(cell * .62));
+  d.globalCompositeOperation = 'destination-in'; d.fillStyle = d.createPattern(p, 'repeat'); d.fillRect(0, 0, dots.width, dots.height);
+  ctx.drawImage(dots, 0, 0);
+}
+function setup(id, w, h, scale) { const c = document.getElementById(id); c.width = w * scale; c.height = h * scale; c.style.width = w + 'px'; c.style.height = h + 'px'; const x = c.getContext('2d'); x.scale(scale, scale); return x; }
+const SCALE = +(new URLSearchParams(location.search).get('scale') || 2);
+
+// ===== avatar 400x400: mascot centred inside the circle crop =====
+(() => {
+  const ctx = setup('cv-avatar', 400, 400, SCALE);
+  printDots(ctx, 400, 400, 4, (c, W, H) => {
+    // faint violet moon disc behind the mascot, printed ink
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const d = Math.hypot(x - W / 2, y - H * .5) / (W * .36); if (d > 1) continue;
+      const n = noise2(x * .12, y * .12) * .6 + noise2(x * .4 + 5, y * .4) * .4;
+      c.fillStyle = `rgba(90,63,201,${(.1 + n * .16) * (1 - d * .35)})`; c.fillRect(x, y, 1, 1);
+    }
+    // tail glow
+    const g = c.createRadialGradient(W / 2, H * .66, 0, W / 2, H * .66, W * .22); g.addColorStop(0, 'rgba(210,63,39,.35)'); g.addColorStop(1, 'rgba(210,63,39,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  });
+  voxels(ctx, GLIM, 200, 206, 9.4, .9);
+})();
+
+// ===== header 1500x500 =====
+(() => {
+  const ctx = setup('cv-header', 1500, 500, SCALE);
+  printDots(ctx, 1500, 500, 4, (c, W, H) => {
+    // stars and drifting dashes
+    for (let i = 0; i < 160; i++) { const x = hash(i) * W, y = hash(i + 50) * H * .55; c.fillStyle = `rgba(22,22,19,${.15 + hash(i + 9) * .35})`; c.fillRect(x | 0, y | 0, 1, 1); }
+    // moon, upper right behind the stamp
+    const mx = W * .8, my = H * .3, R = H * .2;
+    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+      const d = Math.hypot(x, y) / R; if (d > 1) continue;
+      const n = noise2(x * .16 + 3, y * .16) * .7 + noise2(x * .45, y * .45 + 9) * .3, crater = noise2(x * .22 + 40, y * .22 + 7) > .68 ? .45 : 1;
+      c.fillStyle = `rgba(90,63,201,${(.18 + n * .38) * crater * (1 - d * .3)})`; c.fillRect((mx + x) | 0, (my + y) | 0, 1, 1);
+    }
+    // three ridges with contour lines (ink + violet), high at the edges, low in the middle behind the text
+    [0, 1, 2].forEach(L => {
+      const col = L === 2 ? '22,22,19' : '90,63,201';
+      for (let x = 0; x < W; x++) {
+        const u = x / W, edge = Math.pow(Math.abs(u - .5) * 2, 1.5);
+        const y = H * (.86 - L * .04) - edge * H * (.34 - L * .05) - fbm1(x * (.03 + L * .015) + L * 40) * H * (.2 - L * .04);
+        const slope = Math.sin(x * .05 + L);
+        c.fillStyle = `rgba(${col},${.5 + L * .18})`; c.fillRect(x, y | 0, 1, 1);
+        for (let k = 3; k < 40; k += 3) { const a = (.3 - k / 140) * (.6 + .4 * slope); if (a > .02) c.fillStyle = `rgba(${col},${a})`, c.fillRect(x, (y + k) | 0, 1, 1); }
+      }
+    });
+    // keep the text block clean: erase a soft panel behind it
+    c.globalCompositeOperation = 'destination-out';
+    const e = c.createRadialGradient(W * .52, H * .5, 0, W * .52, H * .5, W * .26); e.addColorStop(0, 'rgba(0,0,0,.95)'); e.addColorStop(.7, 'rgba(0,0,0,.8)'); e.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = e; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+  });
+  // small flyers, kept out of the avatar zone (bottom-left)
+  const MINI = mirror(['.a...', 'w.abb', 'wwbeb', '.wwbb', '..wbg', '....g']);
+  [[260, 110, 4.2, -.2], [1180, 400, 4.6, .25], [1380, 210, 3.6, -.15]].forEach(([x, y, s, r]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); voxels(ctx, MINI, 0, 0, s, .8); ctx.restore(); });
+})();
+
+// wordmark logo (same pixel firefly as the site nav)
+const LOGO = ['.x.....x.', 'x.xxxxx.x', 'xxx.x.xxx', '.xxxxxxx.', '..xxlxx..', '....l....'];
+const svg = document.getElementById('logo'); svg.setAttribute('viewBox', '0 0 18 12');
+svg.innerHTML = LOGO.flatMap((r, y) => [...r].map((c, x) => c === '.' ? '' : `<rect x="${x * 2}" y="${y * 2}" width="1.7" height="1.7" fill="${c === 'l' ? RED : INK}"/>`)).join('');
+</script>
+</body>
+</html>

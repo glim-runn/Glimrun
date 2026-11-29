@@ -1,0 +1,50 @@
+// Runtime configuration from the environment. Anything not set is reported as disabled; nothing is faked.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const SERVER_ROOT = path.resolve(here, '..');
+
+const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
+const str = v => (v === undefined || v === '' ? null : String(v));
+
+export function loadConfig(env = process.env) {
+  const cfg = {
+    port: num(env.PORT, 8787),
+    staticDir: path.resolve(SERVER_ROOT, env.STATIC_DIR || '..'),
+    databasePath: env.DATABASE_PATH === ':memory:' ? ':memory:' : path.resolve(SERVER_ROOT, env.DATABASE_PATH || './data/glim.db'),
+    sessionSecret: str(env.SESSION_SECRET),
+    publicOrigin: str(env.PUBLIC_ORIGIN),
+    anthropicKey: str(env.ANTHROPIC_API_KEY),
+    upstream: { base: str(env.UPSTREAM_BASE_URL)?.replace(/\/+$/, '') || null, key: str(env.UPSTREAM_API_KEY), prefix: env.UPSTREAM_MODEL_PREFIX || '' },
+    media: { base: str(env.MEDIA_BASE_URL)?.replace(/\/+$/, '') || null, key: str(env.MEDIA_API_KEY) },
+    chain: {
+      chainId: num(env.CHAIN_ID, 4663),
+      rpcUrl: str(env.RPC_URL),
+      usdg: str(env.USDG_ADDRESS),
+      usdgDecimals: num(env.USDG_DECIMALS, 6),
+      depositXpub: str(env.DEPOSIT_XPUB),
+      confirmations: num(env.DEPOSIT_CONFIRMATIONS, 12),
+      startBlock: str(env.CHAIN_START_BLOCK) ? BigInt(env.CHAIN_START_BLOCK) : null,
+      glimToken: str(env.GLIM_TOKEN_ADDRESS),
+      glimDecimals: num(env.GLIM_DECIMALS, 18),
+      glimPair: str(env.GLIM_PAIR_ADDRESS),
+      holderWallet: str(env.HOLDER_CREDIT_WALLET),
+      priceSource: env.GLIM_PRICE_SOURCE || 'pair',
+      holderMinUsd: num(env.HOLDER_MIN_USD, 20),
+      excludedHolders: (env.EXCLUDED_HOLDERS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+      pollMs: num(env.CHAIN_POLL_MS, 15000),
+    },
+    trustProxy: env.TRUST_PROXY === '1',
+    maxOutputTokens: 16000,
+  };
+  cfg.secureCookies = !!cfg.publicOrigin && cfg.publicOrigin.startsWith('https://');
+  cfg.features = {
+    anthropic: !!cfg.anthropicKey,
+    upstream: !!(cfg.upstream.base && cfg.upstream.key),
+    media: !!(cfg.media.base && cfg.media.key),
+    deposits: !!(cfg.chain.rpcUrl && cfg.chain.usdg && cfg.chain.depositXpub),
+    holderCredit: !!(cfg.chain.rpcUrl && cfg.chain.usdg && cfg.chain.glimToken && cfg.chain.holderWallet && (cfg.chain.glimPair || !Number.isNaN(Number(cfg.chain.priceSource)))),
+  };
+  return cfg;
+}

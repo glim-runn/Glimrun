@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glim — private AI inference below list price</title>
+<meta name="description" content="Glim gets your question, never your identity. 60 models on one key, below list price, with nothing you send kept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="home">
+
+
+<nav data-site-nav></nav>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-bg"><canvas class="scene" id="hero-canvas"></canvas></div>
+  <div class="tile" style="left:9.3%;top:23%;--r:-2deg;animation-delay:-1s"><canvas data-icon="burst"></canvas></div>
+  <div class="tile" style="left:5.3%;top:49%;--r:2deg;animation-delay:-3s"><canvas data-icon="star"></canvas></div>
+  <div class="tile" style="left:7%;top:63%;--r:-3deg;animation-delay:-2s"><canvas data-icon="tri"></canvas></div>
+  <div class="tile" style="right:9.3%;top:24%;--r:3deg;animation-delay:-4s"><canvas data-icon="knot"></canvas></div>
+  <div class="tile" style="right:5.3%;top:49%;--r:-2deg;animation-delay:-.5s"><canvas data-icon="bars"></canvas></div>
+  <div class="tile" style="right:7%;top:63%;--r:2deg;animation-delay:-2.5s"><canvas data-icon="wave"></canvas></div>
+
+  <div class="hero-head">
+    <span class="stamp" aria-hidden="true">Paid · identity removed<small>no copy kept</small></span>
+    <h1><span style="animation-delay:.08s"><em class="t-lime">Glim</em> gets your <em class="t-orange">question</em>,</span><span style="animation-delay:.18s">never your <em class="t-blue">identity</em></span></h1>
+    <p class="lead">Models up to 50% below list price and most Claude models 55% below, with nothing you send kept. $GLIM turns trading into inference for the people who own it.</p>
+  </div>
+
+  <div class="ask">
+    <div class="ask-tabs" role="tablist">
+      <button class="on" data-mode="chat"><svg class="t-violet"><use href="#i-chat"/></svg>Chat</button>
+      <button data-mode="image"><svg class="t-pink"><use href="#i-image"/></svg>Image</button>
+      <button data-mode="video"><svg class="t-teal"><use href="#i-video"/></svg>Video</button>
+      <button data-mode="music"><svg class="t-orange"><use href="#i-music"/></svg>Music</button>
+    </div>
+    <div class="ask-box">
+      <form class="ask-row" onsubmit="return false">
+        <span class="cursor" id="ask-cursor"></span>
+        <input id="ask-input" placeholder="Ask anything, privately" autocomplete="off">
+        <label class="model-pick"><svg class="ico t-orange"><use href="#i-bolt"/></svg><span id="ask-model">Claude Sonnet 5.5</span> <svg style="width:10px;height:10px"><use href="#i-down"/></svg><select id="ask-select" aria-label="Model"></select></label>
+        <div class="ask-price"><b id="ask-price">$0.0023</b><small><s id="ask-list">$0.005</s> at list</small></div>
+        <button class="btn primary" id="ask-send">Send</button>
+        <a class="btn" href="console.html#keys"><svg><use href="#i-key"/></svg>Get your API key <span class="arr">↗</span></a>
+      </form>
+      <div class="ask-foot">The model receives <b>your question, and nothing else</b>
+        <span class="strips"><span class="strip">wallet <i></i></span><span class="strip sm">IP <i></i></span><span class="strip sm">device <i></i></span><span>no copy kept</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROOF ================= -->
+<section class="proof">
+  <div class="makers">
+    <div class="makers-total"><b data-count="60">60</b><div><div class="k">Models on one key</div><div class="s">from 14 makers</div><div class="dots" id="maker-dots"></div></div></div>
+    <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+  </div>
+  <div class="stats reveal">
+    <div class="stat" style="--k:var(--violet)">
+      <div class="lbl"><span class="sq"></span>Below list price</div>
+      <div class="upto">up to</div>
+      <div class="big" style="margin-top:0"><span data-count="55">55</span><small>%</small></div>
+      <div class="bar"><span>list</span><i><em style="--w:100%;background:repeating-linear-gradient(90deg,var(--line-2) 0 10px,transparent 10px 14px)"></em></i></div>
+      <div class="bar"><span>glim</span><i><em style="--w:45%"></em></i></div>
+      <div class="note">Claude Fable 5, $4.50 against $10.00 per 1M input tokens</div>
+    </div>
+    <div class="stat" style="--k:var(--teal)">
+      <div class="lbl"><span class="sq"></span>Prompts kept</div>
+      <div class="big">0</div>
+      <div class="kv">Your prompt <b>not kept</b></div>
+      <div class="kv">The reply or the media <b>not kept</b></div>
+      <div class="kv">Wallet, IP, device <b>kept from host</b></div>
+      <div class="kv">Billing rows <b>90 days, then totals</b></div>
+    </div>
+    <div class="stat" style="--k:var(--blue)">
+      <div class="lbl"><span class="sq"></span>Wallet to sign in</div>
+      <div class="big">1</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip c-blue"><span class="sq" style="width:6px;height:6px"></span>no email</span><span class="chip c-blue"><span class="sq" style="width:6px;height:6px"></span>no password</span><span class="chip c-blue"><span class="sq" style="width:6px;height:6px"></span>no form</span></div>
+      <div class="note">Sign one message with your wallet, with nothing else to fill in.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APPS ================= -->
+<section class="band nl" id="app" style="padding-top:clamp(120px,12vw,200px)">
+  <div class="seam" data-seam="violet" data-side="r"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-violet"><use href="#i-arrow"/></svg>The apps</div>
+    <h2>Glim Chat and Glim Console, one wallet and a receipt for every call</h2>
+    <p>Glim Chat puts every chat, image, video and music model in one private window, and Glim Console holds your keys, usage, credit and a Playground. Every reply arrives with its cost beside the list price.</p>
+    <div style="margin-top:28px"><div class="seg" id="app-seg"><button class="on" data-app="chat"><span class="sq"></span>Glim Chat</button><button data-app="console"><span class="sq" style="color:var(--teal)"></span>Glim Console</button></div></div>
+  </div>
+  <div class="apps-stage reveal">
+    <div class="app-ghost l"></div><div class="app-ghost r"></div>
+    <div class="app-win" id="app-win"></div>
+  </div>
+  <div class="app-pills" id="app-pills"></div>
+  <div style="text-align:center;margin-top:22px"><a class="btn primary" href="chat.html" style="display:inline-flex">Open Glim Chat</a></div>
+  <div class="app-cap">Screens from the apps, with sample data</div>
+</section>
+
+<!-- ================= CATALOG ================= -->
+<section class="band" id="catalog">
+  <div class="seam" data-seam="orange" data-side="both"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Catalog<span class="sep"></span><span class="sub">60 models</span></div>
+    <h2><em class="t-orange">Every model on the network,</em><br>with its price beside the list price</h2>
+    <p>Chat, image, video and music models answer on one key. Most prices sit up to 50% below the list price each maker publishes and most Claude models 55% below, with each real saving shown beside its list price.</p>
+  </div>
+  <div class="cat-top reveal">
+    <div class="cat-lead"><canvas class="scene" data-scene="catLead"></canvas><div class="txt"><b>60<small>models on Glimpoint</small></b><p>Each maker's list price is checked on its own page, and the date sits beside it.</p></div></div>
+    <div class="cat-tile"><canvas class="scene" data-scene="catChat"></canvas><div class="txt"><b><svg class="t-violet"><use href="#i-chat"/></svg>29 chat models</b><small class="t-violet">from $0.045 / $0.225 per 1M tokens, in / out</small></div></div>
+    <div class="cat-tile"><canvas class="scene" data-scene="catImage"></canvas><div class="txt"><b><svg class="t-pink"><use href="#i-image"/></svg>9 image models</b><small class="t-pink">from $0.0086 per image</small></div></div>
+    <div class="cat-tile"><canvas class="scene" data-scene="catVideo"></canvas><div class="txt"><b><svg class="t-teal"><use href="#i-video"/></svg>19 video models</b><small class="t-teal">from $0.035 per second</small></div></div>
+    <div class="cat-tile"><canvas class="scene" data-scene="catMusic"></canvas><div class="txt"><b><svg class="t-orange"><use href="#i-music"/></svg>3 music models</b><small class="t-orange">from $0.075 per song</small></div></div>
+  </div>
+  <div class="cat-bar">
+    <div class="filters" id="filters"></div>
+    <label class="search"><input id="search" placeholder="Search models"><kbd>/</kbd></label>
+    <button class="btn" id="pause-rows"><span class="sq" style="width:6px;height:6px"></span>Pause the rows</button>
+  </div>
+  <div class="rows-wrap" id="rows"></div>
+  <div class="detail" id="detail"></div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:14px"><span>Pick a model to see its price, its source and how to call it.</span><a href="pricing.html" style="color:var(--text-2)">Every price and its source ↗</a></div>
+</section>
+
+<!-- ================= HOLDER CREDIT ================= -->
+<section class="band" id="credit">
+  <div class="seam" data-seam="blue" data-side="l"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-blue"><use href="#i-coin"/></svg>Holder Credit<span class="sep"></span><span class="sub">every hour</span></div>
+    <h2><em class="t-blue">Hold $GLIM,</em> and a share of the swap tax is set aside for you every hour, paid as platform credit</h2>
+    <p>By default, each swap has a quarter of its 3% tax set aside and turned into USDG, and at the top of every hour that pool is shared out across wallets holding about $20 or more, in step with what each one held.</p>
+  </div>
+  <div class="credit-grid reveal">
+    <div class="credit-art"><canvas class="scene" data-scene="credit"></canvas></div>
+    <div>
+      <ol class="steps" id="credit-steps">
+        <li class="on"><span class="n">1</span><div><b>Hold $GLIM</b><p>Your wallet is your account. Hold about $20 or more, with nothing to sign up for.</p></div></li>
+        <li><span class="n">2</span><div><b>Your share, every hour</b><p>Each hour's Holder Credit, held in USDG, is split by each wallet's average balance over the hour.</p></div></li>
+        <li><span class="n">3</span><div><b>Paid as credit</b><p>It is paid hourly as platform credit for any model in Glim Chat or through the API.</p></div></li>
+      </ol>
+      <div class="buys">
+        <div class="buys-h">What Holder Credit buys <div class="seg" id="buy-seg"><button data-v="1">$1</button><button class="on" data-v="10">$10</button><button data-v="50">$50</button></div></div>
+        <div class="buys-g" id="buys"></div>
+      </div>
+      <a class="more" href="token.html#holder-credit" style="margin-left:0">How Holder Credit works</a>
+    </div>
+  </div>
+  <div class="credit-foot">Holder Credit is paid hourly as platform credit, and it is added to your balance by itself.</div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="band" id="features">
+  <div class="seam" data-seam="pink" data-side="r"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-pink"><use href="#i-bolt"/></svg>Features<span class="sep"></span><span class="sub">what you get</span></div>
+    <h2><em class="t-pink">Everything we run</em> works on one key and one balance, without knowing who you are</h2>
+  </div>
+  <div class="bento">
+    <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="key"></canvas><div class="chips"><span class="chip c-lime">60 models on this key</span></div></div>
+      <div class="txt"><h3><span class="ic t-lime"><svg><use href="#i-key"/></svg></span>One key, many models</h3><p>Chat, image, video and music models sit behind one wallet, one balance and one Glim API key.</p></div></article>
+    <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="identity"></canvas><div class="chips"><span class="chip">IP address removed</span><span class="chip">user agent removed</span><span class="chip c-violet">one pooled key</span></div></div>
+      <div class="txt"><h3><span class="ic t-violet"><svg><use href="#i-lock"/></svg></span>Identity removed</h3><p>Requests leave our servers under one pooled key, with the IP address, user agent and wallet taken off first.</p></div></article>
+    <article class="feat span2 reveal"><div class="art"><canvas class="scene" data-scene="vault"></canvas><div class="chips"><span class="chip">attested hardware</span><span class="chip c-violet">4 chat models</span></div></div>
+      <div class="txt"><h3><span class="ic t-teal"><svg><use href="#i-lock"/></svg></span>Sealed models</h3><p>Four open-weight chat models run in attested hardware, in Glim Chat and Glim Console, so neither the host nor Glim can read the content.</p></div></article>
+    <article class="feat span2 reveal"><div class="art"><canvas class="scene" data-scene="laptop"></canvas><div class="chips"><span class="chip">12 chats, 4 images</span><span class="chip">export</span><span class="chip">wipe</span></div></div>
+      <div class="txt"><h3><span class="ic t-pink"><svg><use href="#i-chat"/></svg></span>History in your browser</h3><p>Chats and media stay on your device, where you can export or wipe them.</p></div></article>
+    <article class="feat span2 reveal"><div class="art"><canvas class="scene" data-scene="sdk"></canvas><div class="chips"><span class="chip c-teal mono">base_url=API_URL</span><span class="chip">the SDK you use today</span></div></div>
+      <div class="txt"><h3><span class="ic t-teal"><svg><use href="#i-plug"/></svg></span>Works with the SDK you use</h3><p>Point the base URL at the Glimpoint, the one address every Glim key calls, and the chat SDKs you use today keep working with your key.</p></div></article>
+    <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="held"></canvas><div class="chips"><span class="chip mono">held $0.031</span><span class="chip c-lime mono">charged $0.0022</span><span class="chip mono">released $0.0288</span></div></div>
+      <div class="txt"><h3><span class="ic t-violet"><svg><use href="#i-bolt"/></svg></span>Held, then settled</h3><p>Each call holds its worst case and charges only what it used, and a call that fails before any output releases its hold in full.</p></div></article>
+    <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="usdg"></canvas><div class="chips"><span class="chip c-blue">USDG</span></div></div>
+      <div class="txt"><h3><span class="ic t-blue"><svg><use href="#i-coin"/></svg></span>Pay with USDG</h3><p>Top up on Robinhood Chain from your own deposit address, with no card and no subscription, and no minimum on what you send there. Paying in $GLIM is open.</p></div></article>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section class="band" id="how">
+  <div class="seam" data-seam="violet" data-side="both"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-violet"><use href="#i-lock"/></svg>How it works<span class="sep"></span><span class="sub">one request</span></div>
+    <h2><em class="t-violet">Every request</em> leaves its identity at the door</h2>
+    <p>Your wallet signs you in and your balance pays, and the request reaches the model under a pooled key, so the host sees the question but not your wallet, IP address or device.</p>
+  </div>
+  <div class="how-stage reveal">
+    <canvas class="scene" data-scene="how"></canvas>
+    <div class="how-req"><span><span class="sq" style="width:6px;height:6px;color:var(--violet)"></span>request · claude-sonnet-5.5</span><span>private</span></div>
+    <div class="how-card" style="left:2%;top:22%"><b><span class="sq" style="width:6px;height:6px;color:var(--accent)"></span>Wallet</b><span>0x8f…4c2, stored as a hash</span></div>
+    <div class="how-card" style="right:2%;top:22%"><b><span class="sq" style="width:6px;height:6px;color:var(--teal)"></span>Account</b><span>no email, no form</span></div>
+    <div class="how-node" style="left:5%;bottom:4%"><b>You</b><span>your wallet and IP go no further<br>than Glim</span></div>
+    <div class="how-node" style="left:50%;bottom:-2%;transform:translateX(-50%)"><b>Glim</b><span>your identity comes off here</span></div>
+    <div class="how-node" style="right:5%;bottom:4%"><b>AI model</b><span>sees Glim, not you</span></div>
+  </div>
+  <div class="how-ctl">
+    <div class="flags"><span>Content logging <span class="chip c-blue">off</span></span><span>Identity forwarding <span class="chip c-blue">off</span></span></div>
+    <div class="how-steps" id="how-steps"><button class="on">1 Signed in</button><button>2 Identity removed</button><button>3 Answered</button><button>4 Settled</button><button id="how-pause">■ Pause</button></div>
+  </div>
+  <div class="pair reveal">
+    <div><b id="how-t1">Identity removed</b><p id="how-p1">Your wallet, IP address and client details are removed before a request leaves our servers, and every call goes out under one pooled key.</p></div>
+    <div><b>No content kept</b><p>We keep no copy of prompts or outputs. Billing keeps the model, the token count and the cost for 90 days, then only daily totals, and content-free error logs last 7 days.</p></div>
+  </div>
+  <a class="more" href="thesis.html#privacy">How privacy works</a>
+</section>
+
+<!-- ================= STUDIOS ================= -->
+<section class="band" id="studios">
+  <div class="seam" data-seam="teal" data-side="l"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-teal"><use href="#i-image"/></svg>Image, video and music<span class="sep"></span><span class="sub">media modes</span></div>
+    <h2><em class="t-pink">Images</em><em class="t-grey">,</em> <em class="t-teal">clips</em> <em class="t-grey">and</em> <em class="t-orange">songs</em><em class="t-grey">,</em> priced before you press generate</h2>
+    <p>Before a single frame renders you see what it costs, the amount is held while the job runs, and you pay only for the image, clip or song that actually arrives.</p>
+  </div>
+  <div class="studio reveal">
+    <div class="scard" style="min-height:760px">
+      <span class="tag chip c-teal"><svg style="width:12px;height:12px"><use href="#i-video"/></svg>Video</span>
+      <div class="job" style="position:absolute;top:0;left:0;right:0">
+        <div class="opts"><span class="chip">8 seconds</span><span class="chip">16 by 9</span><span class="chip">Veo 3.1 Fast</span></div>
+        <div class="prog"><em></em></div>
+        <div class="three"><div>Held<b>$0.48</b></div><div>Generating<b id="gen-pct">62%</b></div><div>Then<b>saved to this browser</b></div></div>
+      </div>
+      <canvas class="scene" data-scene="corridor" style="top:190px;height:calc(100% - 190px)"></canvas>
+      <div class="cap"><p>A slow dolly shot along a row of server racks, status lights blinking in the dark</p><div class="m"><span>Veo 3.1 Fast</span><span class="t-teal">$0.48 for an 8-second clip</span></div></div>
+    </div>
+    <div class="col">
+      <div class="scard"><span class="tag chip c-pink"><svg style="width:12px;height:12px"><use href="#i-image"/></svg>Image</span><canvas class="scene" data-scene="lighthouse"></canvas>
+        <div class="cap"><p>A lighthouse on a basalt cliff at dusk, long exposure, soft fog over the water</p><div class="m"><span>Nano Banana 2</span><span class="t-pink">$0.0471 for one image</span></div></div></div>
+      <div class="scard" style="min-height:330px"><span class="tag chip" style="color:var(--orange);border-color:color-mix(in srgb, var(--orange) 45%, transparent)"><svg style="width:12px;height:12px"><use href="#i-music"/></svg>Music</span><canvas class="scene" data-scene="turntable"></canvas>
+        <div class="cap"><p>A calm piano piece with a soft synth pad, slow tempo, late at night</p><div class="m"><span>Suno</span><span class="t-orange">$0.075 for one song</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOKEN ================= -->
+<section class="band" id="token">
+  <div class="seam" data-seam="blue" data-side="r"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-blue"><use href="#i-flame"/></svg>Token<span class="sep"></span><span class="sub">$GLIM</span></div>
+    <h2><em class="t-blue">$GLIM</em> sets aside a share of its swap tax for holders every hour</h2>
+    <p>$GLIM is the token behind the meter, a fixed supply launched through Pons on Robinhood Chain, with a 3% tax on every swap split three ways.</p>
+  </div>
+  <div class="reveal">
+    <div data-live style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip c-lime"><span class="sq" style="width:6px;height:6px"></span>Live</span><span style="color:var(--text-2)">The token is live, and Holder Credit is paid every hour.</span></div><div data-soon style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span style="color:var(--text-2)">$GLIM launches on Pons soon. The contract address is announced at launch, and Holder Credit starts with the first swaps.</span></div>
+    <div class="contract"><span>$GLIM contract</span><code id="contract">0x0000000000000000000000000000000000000000</code><button class="btn" id="copy">Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Robinhood Chain 4663</span><a class="btn" href="token.html#chart">Chart ↗</a><a class="btn" href="token.html#buy">Buy on Pons ↗</a><a class="btn" href="token.html#explorer">Explorer ↗</a></div>
+    <div class="tok-grid">
+      <div class="tax">
+        <h4>Every swap pays a fixed 3% tax, split three ways by default</h4>
+        <p class="sub">Pons adds its own 1% base fee to every swap, and buys in the first seconds after launch pay a falling anti-sniper tax.</p>
+        <div class="pct">3%<small>fixed for good at launch</small></div>
+        <div class="segbar"><i style="flex:.25;--k:var(--text-2);--d:.1s"></i><i style="flex:.75;--k:var(--blue);--d:.3s"></i><i style="flex:2;--k:var(--text);--d:.5s"></i></div>
+        <div class="splits">
+          <div style="--k:var(--text)"><b>0.25%</b><span>Burned</span><small>burned at swap time</small></div>
+          <div style="--k:var(--blue)"><b>0.75%</b><span>Holder Credit</span><small>valued in USDG each hour and paid as platform credit</small></div>
+          <div style="--k:var(--text)"><b>2%</b><span>Development</span><small>development and operations</small></div>
+        </div>
+      </div>
+      <div class="tok-side">
+        <div><small>Supply</small><b>1,000,000,000</b><small>fixed at launch, with no minting</small></div>
+        <div><small>Next sweep</small><b class="lime" data-sweep>--:--</b><div class="hourdots" id="hourdots"></div><small>Holder Credit is set aside at the top of every hour</small></div>
+        <div><small>Chain</small><b>Robinhood</b><small>launching through Pons, liquidity locked at launch</small></div>
+      </div>
+    </div>
+    <div class="tok-cards">
+      <div class="tcard"><div class="art"><canvas class="scene" data-scene="hourglass"></canvas><div class="lab"><i class="t-blue">⧗</i>Holder Credit</div><div class="rt"><span class="chip c-lime">next sweep <span data-sweep>--:--</span></span></div></div>
+        <div class="txt"><p>Each hour the holder share is valued in USDG and set aside for wallets holding about $20 or more, by their average balance over the hour.</p><a class="more" href="token.html#holder-credit">How Holder Credit works</a></div></div>
+      <div class="tcard"><div class="art"><canvas class="scene" data-scene="fan"></canvas><div class="lab"><i class="t-blue">$</i>Pay with $GLIM</div><div class="rt">At face value</div></div>
+        <div class="txt"><p>A top-up in it is credited at face value, with no bonus. A large top-up in $GLIM is checked by hand before it is credited. All of the tokens received are sold, and none of them are burned.</p><a class="more" href="token.html">Token details</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section class="band" id="roadmap">
+  <div class="seam" data-seam="orange" data-side="both"></div>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Roadmap<span class="sep"></span><span class="sub">what comes next</span></div>
+    <h2 data-live>Live now, with the token</h2><h2 data-soon>Live now, the token next</h2>
+    <p data-live>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM has launched on Pons, and paying in $GLIM is open.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM launches on Pons next, and paying in $GLIM opens with it.</p>
+  </div>
+  <div class="road reveal">
+    <ol>
+      <li><span class="n">1</span><span class="sq t-lime"></span>One Glim API key for many models<span class="st">Live</span></li>
+      <li><span class="n">2</span><span class="sq t-blue"></span>Wallet sign-in and USDG deposits<span class="st">Live</span></li>
+      <li><span class="n">3</span><span style="display:flex;gap:2px"><i class="sq t-pink" style="width:4px"></i><i class="sq t-teal" style="width:4px"></i><i class="sq t-orange" style="width:4px"></i></span>Image, video and music jobs<span class="st">Live</span></li>
+      <li><span class="n">4</span><span class="sq t-lime"></span>Glim Chat<span class="st">Live</span></li>
+      <li><span class="n">5</span><span class="sq t-teal"></span>Glim Console<span class="st">Live</span></li>
+      <li><span class="n">6</span><span class="sq t-orange"></span>MCP server for other AI apps<span class="st">Live</span></li>
+      <li><span class="n">7</span><span class="sq t-violet"></span>Sealed tier on attested hardware<span class="st">Live</span></li>
+      <li class="div">Token launch</li>
+      <li><span class="n">8</span><span class="sq t-blue"></span>$GLIM launch on Pons, and paying in $GLIM<span class="st" data-live>Live</span><span class="st later" data-soon>Next</span></li>
+      <li><span class="n">9</span><span class="sq t-violet"></span>Code mode in Glim Chat<span class="st later">Later</span></li>
+      <li><span class="n">10</span><span class="sq t-pink"></span>Glim Code, a terminal agent<span class="st later">Later</span></li>
+      <li><span class="n">11</span><span class="sq t-blue"></span>Glim Browser, a browser of our own<span class="st later">Later</span></li>
+    </ol>
+    <div class="art"><canvas class="scene" data-scene="rocket"></canvas></div>
+  </div>
+  <a class="more" href="roadmap.html">See the whole roadmap</a>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="band" id="faq">
+  <div class="seam" data-seam="teal" data-side="l"></div>
+  <div class="faq">
+    <div class="reveal">
+      <div class="eyebrow"><svg class="t-teal"><use href="#i-q"/></svg>Questions<span class="sep"></span><span class="sub">plain answers</span></div>
+      <h2>What people<br>ask first</h2>
+      <div class="faq-art"><canvas class="scene" data-scene="snake"></canvas></div>
+    </div>
+    <div class="qa reveal">
+      <details open><summary>What does private mean here?</summary><p>Every model is labelled Anonymized or Sealed. An Anonymized model gets your request under a pooled key, with your wallet, IP address and client details removed, and we keep no copy of prompts or outputs, though its host can still read the content under its own policy. Sealed models run in attested hardware whose content neither the host nor Glim can read, and you can use them today in Glim Chat and Glim Console.</p></details>
+      <details><summary>How are the prices set?</summary><p>Each maker publishes a list price on its own page. We check it, date it, and show our price beside it. Most models sit up to 50% below that list price and most Claude models 55% below; a few sit closer to list, and every card shows the real gap.</p></details>
+      <details><summary>Do I need an account?</summary><p>No email, no password and no form. You sign one message with your wallet and that wallet is your account. We store it only as a hash.</p></details>
+      <details><summary>How do I pay?</summary><p>Send USDG on Robinhood Chain to your own deposit address, with no card, no subscription and no minimum. You can also top up in $GLIM at face value. Every call holds its worst case and charges only what it used.</p></details>
+      <details><summary>Where is my history kept?</summary><p>In your browser. Chats, images, clips and songs stay on your device, where you can export or wipe them at any time. We keep no copy of prompts or outputs.</p></details>
+      <details><summary>Is anything filtered?</summary><p>Each model keeps its maker's own usage policy. Glim adds no extra content filter of its own, and nothing you send is logged to check it later.</p></details>
+      <details><summary>Will my tools work with it?</summary><p>Yes. Point the base URL of the SDK you already use at the Glimpoint and use your Glim key. There is also an MCP server so other AI apps can call Glim's models.</p></details>
+      <details><summary>What does $GLIM do?</summary><p>A quarter of every swap's 3% tax is set aside each hour as Holder Credit for wallets holding about $20 or more, paid as platform credit you can spend on any model. You can also pay for usage in $GLIM.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOIN ================= -->
+<section class="band join" id="join">
+  <div class="seam" data-seam="lime" data-side="both"></div>
+  <div class="ringbg"><canvas class="scene" data-scene="ring"></canvas></div>
+  <span class="chip c-violet mono" style="position:absolute;left:4%;top:44%;z-index:2">Gemini</span>
+  <span class="chip c-violet mono" style="position:absolute;left:4%;top:76%;z-index:2">Claude</span>
+  <span class="chip c-violet mono" style="position:absolute;right:6%;top:30%;z-index:2">Kimi</span>
+  <span class="chip c-violet mono" style="position:absolute;left:46%;top:12%;z-index:2">DeepSeek</span>
+  <span class="chip c-violet mono" style="position:absolute;left:12%;top:20%;z-index:2">Grok</span>
+  <div class="head reveal">
+    <div class="eyebrow"><svg class="t-lime"><use href="#i-arrow"/></svg>Get started<span class="sep"></span><span class="sub">three steps</span></div>
+    <h2>Private AI,<br><em class="t-lime">below list price</em></h2>
+    <p>Open Glim Chat, connect a wallet and ask your first question, or read the docs and point your SDK at the Glimpoint.</p>
+    <div class="ctas"><a class="btn primary" href="chat.html">Open Glim Chat</a><a class="btn" href="docs.html">Read the docs ↗</a></div>
+  </div>
+  <div class="join-steps reveal">
+    <span class="traveler"></span>
+    <div><div class="ic" style="--d:0s"><svg><use href="#i-wallet"/></svg></div><div class="n">1</div><b>Connect a wallet</b><p>Sign one message on Robinhood Chain, with no email and no form.</p></div>
+    <div><div class="ic" style="--d:2.4s"><svg><use href="#i-coin"/></svg></div><div class="n">2</div><b>Top up</b><p>Send USDG to your own deposit address, or $GLIM.</p></div>
+    <div><div class="ic" style="--d:4.8s"><svg><use href="#i-chat"/></svg></div><div class="n">3</div><b>Use any model, privately</b><p>In Glim Chat, or from your SDK with a key from Glim Console.</p></div>
+  </div>
+</section>
+</main>
+
+<footer data-site-footer></footer>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
