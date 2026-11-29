@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Glim">
 <meta property="og:title" content="Glim Stats · Glim in numbers, live">
-<meta property="og:description" content="Glim in numbers: models, makers, savings against list price, requests and Holder Credit sweeps.">
+<meta property="og:description" content="Glim in numbers: the live catalog, the 10% Glim fee on every model, server counts and your own usage.">
 <meta property="og:url" content="https://glim.run/stats.html">
 <meta property="og:image" content="https://glim.run/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@glimrun">
 <meta name="twitter:image" content="https://glim.run/og.png">
-<meta name="description" content="Glim in numbers: models, makers, savings against list price, requests and Holder Credit sweeps.">
+<meta name="description" content="Glim in numbers: the live catalog, the 10% Glim fee on every model, server counts and your own usage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -53,33 +53,26 @@ svg text { font-family: "IBM Plex Mono", monospace; }
 <nav data-site-nav></nav>
 <main>
 <section class="page-hero">
-  <div class="eyebrow"><svg class="t-violet"><use href="#i-bolt"/></svg>Glim Stats<span class="sep"></span><span class="sub">live</span></div>
-  <h1>Glim in <em class="t-violet">numbers</em>, live</h1>
-  <p>Catalog numbers come straight from the live price list. Network numbers are a modelled series until public metrics go live. Your own numbers come from this browser.</p>
+  <div class="eyebrow"><svg class="t-violet"><use href="#i-bolt"/></svg>Glim Stats<span class="sep"></span><span class="sub">real numbers only</span></div>
+  <h1>Glim in <em class="t-violet">numbers</em></h1>
+  <p>Catalog numbers come straight from the live price list. Network numbers come from the Glim server once it is running. Your own numbers come from this browser. Nothing on this page is modelled or estimated.</p>
 </section>
 <section class="section">
   <div class="wrap">
     <div class="kpi5 reveal">
-      <div style="--k:var(--violet)"><small>Models on one key</small><b id="k-models">0</b></div>
+      <div style="--k:var(--violet)"><small>Models you can use</small><b id="k-models">0</b></div>
       <div style="--k:var(--teal)"><small>Makers</small><b id="k-makers">0</b></div>
-      <div style="--k:var(--accent)"><small>Average below list</small><b id="k-off">0%</b></div>
-      <div style="--k:var(--blue)"><small>Holder Credit sweeps paid</small><b id="k-sweeps">0</b></div>
-      <div style="--k:var(--orange)"><small>Requests, last 24 h <span class="pill warn" style="font-size:10px">modelled</span></small><b id="k-req">0</b></div>
+      <div style="--k:var(--accent)"><small>Glim fee on every model</small><b id="k-fee">0%</b></div>
+      <div style="--k:var(--orange)"><small>Coming soon</small><b id="k-soon">0</b></div>
+      <div style="--k:var(--blue)"><small>Requests, last 24 h <span class="pill" id="k-req-src" style="font-size:10px">server</span></small><b id="k-req">–</b></div>
     </div>
-
     <div class="grid-2" style="margin-top:10px">
-      <div class="panel2 reveal"><h3>Savings by maker</h3><p class="sub">Average % below each maker's own list price, across models with a list price.</p><div id="makers" style="margin-top:18px"></div></div>
-      <div class="panel2 reveal"><h3>Price against list price</h3><p class="sub">Chat models, input price per 1M tokens, log scale. Points below the line are cheaper on Glim.</p><svg id="scatter" viewBox="0 0 520 380" style="width:100%;margin-top:12px"></svg><div class="tip" id="sc-tip"></div></div>
+      <div class="panel2 reveal"><h3>Models by maker</h3><p class="sub">Models in the catalog you can call today, by maker.</p><div id="makers" style="margin-top:18px"></div></div>
+      <div class="panel2 reveal"><h3>Glim price against the provider's price</h3><p class="sub">Chat models, input price per 1M tokens, log scale. Every point sits on the dashed line plus the 10% Glim fee.</p><svg id="scatter" viewBox="0 0 520 380" style="width:100%;margin-top:12px"></svg><div class="tip" id="sc-tip"></div></div>
     </div>
-
-    <div class="panel2 reveal" style="margin-top:10px">
-      <div class="row-flex" style="justify-content:space-between"><div><h3>Daily requests across the network</h3><p class="sub">90 days · modelled series until public metrics go live</p></div><div class="legend"><span><i style="background:var(--violet)"></i>chat</span><span><i style="background:var(--teal)"></i>media</span></div></div>
-      <div class="chart-box" style="margin-top:14px;border:0;background:none"><canvas id="daily" style="height:260px"></canvas><div class="tip" id="d-tip"></div></div>
-    </div>
-
     <div class="grid-2" style="margin-top:10px">
       <div class="panel2 reveal"><div class="row-flex" style="justify-content:space-between"><div><h3>Your usage</h3><p class="sub">From this browser, last 14 days</p></div><a class="btn sm" href="console.html#usage">Console ↗</a></div><div id="mine" style="margin-top:14px"></div></div>
-      <div class="panel2 reveal"><div class="row-flex" style="justify-content:space-between"><div><h3>Requests as they settle</h3><p class="sub">Content-free billing rows: model, cost and list price only · modelled</p></div><span class="pill live">● live</span></div><div class="ticker-list" id="ticker" style="margin-top:12px"></div></div>
+      <div class="panel2 reveal"><div class="row-flex" style="justify-content:space-between"><div><h3>From the Glim server</h3><p class="sub">Counts from the server's database. No content, ever.</p></div><span class="pill" id="srv-pill">waiting</span></div><div id="server" style="margin-top:14px"></div></div>
     </div>
   </div>
 </section>
@@ -95,67 +88,39 @@ svg text { font-family: "IBM Plex Mono", monospace; }
 (() => {
 const { store, util } = Glim.site, { $, esc } = util, D = GlimData;
 Kit.mountHero($('.page-hero'), 'bars');
-const withList = D.M.filter(m => m.lin);
-const avgOff = withList.reduce((a, m) => a + m.off, 0) / withList.length;
-const LAUNCH = Date.UTC(2026, 10, 21, 0, 0, 0), sweeps = () => Math.max(0, Math.floor((Date.now() - LAUNCH) / 3600e3));
+const FEE = typeof D.GLIM_FEE === 'number' ? D.GLIM_FEE : 0.1;
+const isSoon = m => !!(m.soon || m.comingSoon || m.status === 'soon');
+const live = D.M.filter(m => !isSoon(m)), soon = D.M.filter(isSoon);
+const makers = [...new Set(live.map(m => m.maker))];
 const DAY = 86400e3, today = Math.floor(Date.now() / DAY);
-const R = n => { const s = Math.sin(n * 91.7 + 13.3) * 43758.5453; return s - Math.floor(s); };
-const daily = d => { const age = today - d, base = 52000 * Math.exp(-age / 55); const wk = new Date(d * DAY).getUTCDay(); const f = (wk === 0 || wk === 6 ? .78 : 1) * (.9 + R(d) * .2); return { chat: Math.round(base * f), media: Math.round(base * .18 * f * (.8 + R(d + 3) * .4)) }; };
-const req24 = () => { const t = daily(today); return Math.round((t.chat + t.media) * (.6 + (Date.now() % DAY) / DAY * .4)); };
-Kit.countUp($('#k-models'), D.M.length); Kit.countUp($('#k-makers'), D.MAKERS.length);
-Kit.countUp($('#k-off'), avgOff, { dec: 0, suffix: '%' }); Kit.countUp($('#k-sweeps'), sweeps()); Kit.countUp($('#k-req'), req24());
-// Live mode: real counts from the Glim server replace the modelled KPIs.
-let liveStats = null;
-async function loadLiveStats() {
-  if (!Glim.site.live.enabled) return;
-  try {
-    liveStats = await Glim.site.live.request('/api/stats');
-    $('#k-sweeps').textContent = Number(liveStats.sweepsPaid || 0).toLocaleString();
-    $('#k-req').textContent = Number(liveStats.requests24h || 0).toLocaleString();
-    const pill = $('#k-req').parentElement.querySelector('.pill'); if (pill) { pill.textContent = 'server'; pill.className = 'pill live'; }
-  } catch (e) { liveStats = null; }
-}
-setTimeout(loadLiveStats, 1600); setInterval(loadLiveStats, 60e3); // after the count-up animation
-setInterval(() => { if (liveStats) return; $('#k-sweeps').textContent = sweeps().toLocaleString(); $('#k-req').textContent = req24().toLocaleString(); }, 5000);
-
-// makers
-const mk = D.MAKERS.map(([n]) => { const ms = withList.filter(m => m.maker === n); return [n, ms.length ? ms.reduce((a, m) => a + m.off, 0) / ms.length : null]; }).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
-$('#makers').innerHTML = mk.map(([n, v]) => `<div class="hbar"><span>${esc(n)}</span><i><em data-w="${v / 60 * 100}"></em></i><span class="v">${Math.round(v)}%</span></div>`).join('');
+Kit.countUp($('#k-models'), live.length); Kit.countUp($('#k-makers'), makers.length);
+Kit.countUp($('#k-fee'), FEE * 100, { dec: 0, suffix: '%' }); Kit.countUp($('#k-soon'), soon.length);
+// makers: model counts, not invented savings
+const mk = makers.map(n => [n, live.filter(m => m.maker === n).length]).sort((a, b) => b[1] - a[1]);
+const top = Math.max(1, ...mk.map(x => x[1]));
+$('#makers').innerHTML = mk.map(([n, v]) => `<div class="hbar"><span>${esc(n)}</span><i><em data-w="${v / top * 100}"></em></i><span class="v">${v}</span></div>`).join('') || '<div class="empty">The catalog is empty.</div>';
 new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); document.querySelectorAll('#makers em').forEach(e => e.style.width = e.dataset.w + '%'); } }).observe($('#makers'));
-
-// scatter
+// scatter: Glim price vs provider price
 (() => {
-  const pts = D.M.filter(m => m.kind === 'chat' && m.lin), W = 520, H = 380, p = { l: 50, r: 16, t: 14, b: 40 };
-  const lo = Math.log10(.03), hi = Math.log10(15), X = v => p.l + (Math.log10(v) - lo) / (hi - lo) * (W - p.l - p.r), Y = v => H - p.b - (Math.log10(v) - lo) / (hi - lo) * (H - p.t - p.b);
-  const ticks = [.05, .1, .5, 1, 5, 10];
-  let s = ticks.map(t => `<line x1="${X(t)}" y1="${p.t}" x2="${X(t)}" y2="${H - p.b}" stroke="#18181c"/><line x1="${p.l}" y1="${Y(t)}" x2="${W - p.r}" y2="${Y(t)}" stroke="#18181c"/><text x="${X(t)}" y="${H - p.b + 16}" fill="#6a6a72" font-size="10" text-anchor="middle">$${t}</text><text x="${p.l - 6}" y="${Y(t) + 3}" fill="#6a6a72" font-size="10" text-anchor="end">$${t}</text>`).join('');
-  s += `<line x1="${X(.03)}" y1="${Y(.03)}" x2="${X(15)}" y2="${Y(15)}" stroke="#85858c" stroke-dasharray="4 4"/><text x="${X(9)}" y="${Y(11)}" fill="#85858c" font-size="10" text-anchor="end">at list</text>`;
-  s += `<text x="${(W + p.l) / 2}" y="${H - 6}" fill="#85858c" font-size="10" text-anchor="middle">list price, input</text><text transform="translate(12 ${(H - p.b) / 2}) rotate(-90)" fill="#85858c" font-size="10" text-anchor="middle">Glim price, input</text>`;
-  const col = m => m.maker === 'Anthropic' ? '#a78bfa' : m.maker === 'Google' ? '#60a5fa' : m.maker === 'OpenAI' ? '#2ee6c8' : '#fb923c';
+  const pts = live.filter(m => m.kind === 'chat' && m.lin > 0 && m.pin > 0), W = 520, H = 380, p = { l: 50, r: 16, t: 14, b: 40 };
+  const sv = $('#scatter');
+  if (!pts.length) { sv.outerHTML = '<div class="empty" style="margin-top:12px">No chat models with a provider price yet.</div>'; return; }
+  const vals = pts.flatMap(m => [m.lin, m.pin]);
+  const lo = Math.log10(Math.min(...vals) / 1.6), hi = Math.log10(Math.max(...vals) * 1.6);
+  const X = v => p.l + (Math.log10(v) - lo) / (hi - lo) * (W - p.l - p.r), Y = v => H - p.b - (Math.log10(v) - lo) / (hi - lo) * (H - p.t - p.b);
+  const ticks = [0.01, 0.05, 0.1, 0.5, 1, 5, 10, 50, 100].filter(t => Math.log10(t) >= lo && Math.log10(t) <= hi);
+  let s = ticks.map(t => `<line x1="${X(t)}" y1="${p.t}" x2="${X(t)}" y2="${H - p.b}" stroke="var(--line)"/><line x1="${p.l}" y1="${Y(t)}" x2="${W - p.r}" y2="${Y(t)}" stroke="var(--line)"/><text x="${X(t)}" y="${H - p.b + 16}" fill="var(--text-3)" font-size="10" text-anchor="middle">$${t}</text><text x="${p.l - 6}" y="${Y(t) + 3}" fill="var(--text-3)" font-size="10" text-anchor="end">$${t}</text>`).join('');
+  const a0 = Math.pow(10, lo), a1 = Math.pow(10, hi);
+  s += `<line x1="${X(a0)}" y1="${Y(a0)}" x2="${X(a1)}" y2="${Y(a1)}" stroke="var(--text-3)" stroke-dasharray="4 4"/><text x="${X(a1) - 4}" y="${Y(a1) + 14}" fill="var(--text-3)" font-size="10" text-anchor="end">provider price</text>`;
+  s += `<text x="${(W + p.l) / 2}" y="${H - 6}" fill="var(--text-3)" font-size="10" text-anchor="middle">provider price, input</text><text transform="translate(12 ${(H - p.b) / 2}) rotate(-90)" fill="var(--text-3)" font-size="10" text-anchor="middle">Glim price, input</text>`;
+  const col = m => m.maker === 'Anthropic' ? 'var(--violet)' : m.maker === 'Google' ? 'var(--blue)' : m.maker === 'OpenAI' ? 'var(--teal)' : 'var(--orange)';
   s += pts.map((m, i) => `<rect class="dot-pt" data-i="${i}" x="${X(m.lin) - 4}" y="${Y(m.pin) - 4}" width="8" height="8" fill="${col(m)}" opacity=".9"/>`).join('');
-  const sv = $('#scatter'); sv.innerHTML = s;
+  sv.innerHTML = s;
   const tip = $('#sc-tip');
-  sv.addEventListener('pointermove', e => { const r = e.target.closest('.dot-pt'); if (!r) { tip.style.display = 'none'; return; } const m = pts[+r.dataset.i]; tip.innerHTML = `${esc(m.name)}<br>${D.fmt(m.pin)} vs ${D.fmt(m.lin)} list · -${m.off}%`; tip.style.display = 'block'; const pr = sv.parentElement.getBoundingClientRect(); tip.style.left = Math.min(pr.width - tip.offsetWidth - 8, e.clientX - pr.left + 12) + 'px'; tip.style.top = (e.clientY - pr.top - 40) + 'px'; });
+  sv.addEventListener('pointermove', e => { const r = e.target.closest('.dot-pt'); if (!r) { tip.style.display = 'none'; return; } const m = pts[+r.dataset.i]; tip.innerHTML = `${esc(m.name)}<br>Glim ${D.fmt(m.pin)} · provider ${D.fmt(m.lin)}`; tip.style.display = 'block'; const pr = sv.parentElement.getBoundingClientRect(); tip.style.left = Math.min(pr.width - tip.offsetWidth - 8, e.clientX - pr.left + 12) + 'px'; tip.style.top = (e.clientY - pr.top + 12) + 'px'; });
   sv.addEventListener('pointerleave', () => tip.style.display = 'none');
 })();
-
-// daily
-let dh = -1; const days = Array.from({ length: 90 }, (_, i) => ({ d: today - 89 + i, ...daily(today - 89 + i) }));
-function drawDaily() {
-  const cv = $('#daily'), { c, w, h } = Kit.setupCanvas(cv), p = { l: 46, r: 8, t: 10, b: 22 }, max = Math.max(...days.map(x => x.chat + x.media)) * 1.1;
-  const bw = (w - p.l - p.r) / days.length, Y = v => h - p.b - v / max * (h - p.t - p.b);
-  c.clearRect(0, 0, w, h); c.font = '10px "IBM Plex Mono", monospace';
-  for (let g = 0; g <= 4; g++) { const v = max * g / 4, y = Y(v); c.fillStyle = '#16161a'; c.fillRect(p.l, y | 0, w - p.l - p.r, 1); c.fillStyle = '#6a6a72'; c.textAlign = 'right'; c.fillText(Math.round(v / 1000) + 'k', p.l - 6, y + 3); }
-  days.forEach((x, i) => { const X0 = p.l + i * bw; c.fillStyle = i === dh ? '#c9bcff' : 'rgba(167,139,250,.75)'; c.fillRect(X0, Y(x.chat), Math.max(1, bw - 1.5), h - p.b - Y(x.chat)); c.fillStyle = i === dh ? '#8ff5e4' : 'rgba(46,230,200,.75)'; c.fillRect(X0, Y(x.chat + x.media), Math.max(1, bw - 1.5), Y(x.chat) - Y(x.chat + x.media)); });
-  c.fillStyle = '#6a6a72'; c.textAlign = 'center'; [0, 30, 60, 89].forEach(i => c.fillText(new Date(days[i].d * DAY).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), p.l + i * bw + bw / 2, h - 6));
-  const tip = $('#d-tip');
-  if (dh >= 0) { const x = days[dh]; tip.style.display = 'block'; tip.innerHTML = `${new Date(x.d * DAY).toDateString()}<br>chat ${x.chat.toLocaleString()} · media ${x.media.toLocaleString()}`; tip.style.left = Math.min(w - tip.offsetWidth - 4, p.l + dh * bw + 10) + 'px'; tip.style.top = '0px'; } else tip.style.display = 'none';
-}
-$('#daily').addEventListener('pointermove', e => { const r = e.currentTarget.getBoundingClientRect(); dh = Math.max(0, Math.min(89, Math.floor((e.clientX - r.left - 46) / ((r.width - 54) / 90)))); drawDaily(); });
-$('#daily').addEventListener('pointerleave', () => { dh = -1; drawDaily(); });
-addEventListener('resize', drawDaily); drawDaily();
-
-// mine
+// your usage, from this browser
 function renderMine() {
   const u = store.get().usage || [];
   if (!u.length) { $('#mine').innerHTML = `<div class="empty">No calls from this browser yet. <a href="chat.html" style="text-decoration:underline">Ask something in Glim Chat</a> and it shows up here.</div>`; return; }
@@ -163,23 +128,28 @@ function renderMine() {
   const cost = by.map(a => a.reduce((s, x) => s + (x.cost || 0), 0)), list = by.map(a => a.reduce((s, x) => s + (x.list || 0), 0)), max = Math.max(...list, ...cost, 1e-9);
   const tc = u.reduce((s, x) => s + (x.cost || 0), 0), tl = u.reduce((s, x) => s + (x.list || 0), 0);
   const W = 520, H = 150, bw = W / 14;
-  $('#mine').innerHTML = `<div class="grid-3" style="gap:10px;margin-bottom:14px"><div class="kpi"><small>Calls</small><b>${u.length.toLocaleString()}</b></div><div class="kpi"><small>Spent</small><b>${D.usd(tc, 4)}</b></div><div class="kpi"><small>Saved vs list</small><b class="t-lime">${D.usd(Math.max(0, tl - tc), 4)}</b></div></div>
-    <svg viewBox="0 0 ${W} ${H + 18}" style="width:100%">${ds.map((d, i) => `<rect x="${i * bw + 3}" y="${H - list[i] / max * H}" width="${bw / 2 - 3}" height="${list[i] / max * H}" fill="#3a3a40"><title>list ${D.usd(list[i], 4)}</title></rect><rect x="${i * bw + bw / 2}" y="${H - cost[i] / max * H}" width="${bw / 2 - 3}" height="${cost[i] / max * H}" fill="#a78bfa"><title>${new Date(d * DAY).toDateString()}: ${D.usd(cost[i], 4)}</title></rect>`).join('')}
-    <text x="0" y="${H + 14}" fill="#6a6a72" font-size="10">${new Date(ds[0] * DAY).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</text><text x="${W}" y="${H + 14}" fill="#6a6a72" font-size="10" text-anchor="end">today</text></svg>
-    <div class="legend" style="margin-top:6px"><span><i style="background:var(--violet)"></i>paid on Glim</span><span><i style="background:var(--line-2)"></i>at list price</span></div>`;
+  $('#mine').innerHTML = `<div class="grid-3" style="gap:10px;margin-bottom:14px"><div class="kpi"><small>Calls</small><b>${u.length.toLocaleString()}</b></div><div class="kpi"><small>Spent</small><b>${D.usd(tc, 4)}</b></div><div class="kpi"><small>Of which Glim fee</small><b>${D.usd(Math.max(0, tc - tl), 4)}</b></div></div>
+    <svg viewBox="0 0 ${W} ${H + 18}" style="width:100%">${ds.map((d, i) => `<rect x="${i * bw + 3}" y="${H - list[i] / max * H}" width="${bw / 2 - 3}" height="${list[i] / max * H}" fill="var(--line-2)"><title>provider price ${D.usd(list[i], 4)}</title></rect><rect x="${i * bw + bw / 2}" y="${H - cost[i] / max * H}" width="${bw / 2 - 3}" height="${cost[i] / max * H}" fill="var(--violet)"><title>paid on Glim ${D.usd(cost[i], 4)}</title></rect>`).join('')}
+    <text x="0" y="${H + 14}" fill="var(--text-3)" font-size="10">${new Date(ds[0] * DAY).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</text><text x="${W}" y="${H + 14}" fill="var(--text-3)" font-size="10" text-anchor="end">today</text></svg>
+    <div class="legend" style="margin-top:6px"><span><i style="background:var(--violet)"></i>paid on Glim</span><span><i style="background:var(--line-2)"></i>provider price</span></div>`;
 }
 renderMine(); store.on(renderMine);
-
-// ticker
-const chat = D.M.filter(m => m.kind === 'chat'), media = D.M.filter(m => m.kind !== 'chat');
-let n = Math.floor(Date.now() / 1500);
-function row(k) {
-  const isChat = R(k) > .2, m = isChat ? chat[Math.floor(R(k + 1) * chat.length)] : media[Math.floor(R(k + 2) * media.length)];
-  const e = isChat ? GlimData.M && Glim.site.engine.estimate(m, Math.round(200 + R(k + 3) * 3000), Math.round(50 + R(k + 4) * 900)) : Glim.site.engine.estimate(m, m.kind === 'video' ? 8 : 1, 0);
-  return `<div><span class="muted">${new Date(k * 1500).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span>${esc(m.name)}</span><span class="t-lime">${D.usd(e.cost, 5)}</span><span><s>${D.usd(e.list, 5)}</s></span></div>`;
+// server counts: only real numbers from /api/stats
+async function loadServer() {
+  const box = $('#server'), pill = $('#srv-pill');
+  if (!Glim.site.live || !Glim.site.live.enabled) {
+    pill.textContent = 'not running'; box.innerHTML = '<div class="empty">Network numbers appear here once the Glim server is running. Until then this page shows only the catalog and your own usage.</div>';
+    $('#k-req').textContent = '–'; $('#k-req-src').textContent = 'needs server'; return;
+  }
+  try {
+    const st = await Glim.site.live.request('/api/stats');
+    pill.textContent = 'live'; pill.className = 'pill live';
+    const rows = [['Requests, last 24 h', st.requests24h], ['Wallets holding $GLIM', st.holders], ['Holder Credit sweeps paid', st.sweepsPaid]].filter(r => r[1] != null);
+    box.innerHTML = rows.length ? rows.map(([k, v]) => `<div class="kv">${k} <b>${Number(v).toLocaleString()}</b></div>`).join('') : '<div class="empty">The server has no counts yet.</div>';
+    $('#k-req').textContent = Number(st.requests24h || 0).toLocaleString(); $('#k-req-src').textContent = 'server'; $('#k-req-src').className = 'pill live';
+  } catch (e) { pill.textContent = 'unreachable'; box.innerHTML = '<div class="empty">The Glim server did not answer. Try again in a minute.</div>'; }
 }
-$('#ticker').innerHTML = Array.from({ length: 10 }, (_, i) => row(n - i)).join('');
-setInterval(() => { n++; $('#ticker').insertAdjacentHTML('afterbegin', row(n)); const kids = $('#ticker').children; while (kids.length > 10) kids[kids.length - 1].remove(); }, 1500);
+loadServer(); setInterval(loadServer, 60e3);
 })();
 </script>
 </body>

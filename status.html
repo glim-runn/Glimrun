@@ -67,11 +67,11 @@
 <section class="page-hero">
   <div class="eyebrow"><svg class="t-lime"><use href="#i-bolt"/></svg>Status<span class="sep"></span><span class="sub">every part of Glim</span></div>
   <h1>Whether every part<br>of Glim <em class="t-lime">answers</em></h1>
-  <p>Ninety days of uptime for every component and every upstream maker, live checks run from your own browser, and every incident with its timeline.</p>
+  <p>Live checks run from your own browser, and the Glim server's own checks of every component it runs. Glim launched on 29 November 2026; uptime history starts from there and is never simulated.</p>
 </section>
 <section class="section">
   <div class="wrap" style="max-width:1100px">
-    <div class="banner" id="banner"><span class="dot"></span><div><b id="banner-t">All systems answering</b><div class="note" id="banner-s"></div></div><div class="r">Refreshes every 60 s<br><span id="updated"></span></div></div>
+    <div class="banner" id="banner"><span class="dot"></span><div><b id="banner-t">Checking…</b><div class="note" id="banner-s"></div></div><div class="r">Refreshes every 60 s<br><span id="updated"></span></div></div>
 
     <div class="sec-h" style="margin-top:56px"><div><h2 style="font-size:32px">Live checks from your browser</h2><p>These run right now, from this device. Nothing here is simulated.</p></div><button class="btn" id="run-live"><svg><use href="#i-bolt"/></svg>Run again</button></div>
     <div class="live-g">
@@ -84,12 +84,6 @@
       <div class="sec-h" style="margin-top:56px"><div><h2 style="font-size:32px">From the Glim server</h2><p>Checked by the server itself, right now. <span id="srv-when"></span></p></div></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Component</th><th>Status</th><th class="num">Latency</th></tr></thead><tbody id="srv-rows"></tbody></table></div>
     </div>
-
-    <h2 style="font-size:32px;margin:64px 0 6px">Components</h2><p class="note">90 days, one bar per day. Hover a bar for that day.<span id="sim-note"> The history is simulated until the server keeps its own.</span></p>
-    <div id="comps"></div>
-
-    <div class="sec-h" style="margin-top:64px"><div><h2 style="font-size:32px">Incidents</h2><p>Every incident in the last 90 days, newest first.</p></div></div>
-    <div id="incidents"></div>
 
     <div class="card" style="margin-top:40px">
       <h3>Get told when something breaks</h3>
@@ -111,49 +105,10 @@
 (() => {
 const { store, util } = Glim.site, { $, $$, esc } = util, D = GlimData;
 Kit.mountHero($('.page-hero'), 'pulse');
-const DAY = 86400e3, today = Math.floor(Date.now() / DAY);
-const GROUPS = [
-  ['Glim', ['API', 'Glimpoint gateway', 'Glim Chat', 'Glim Console', 'Studio (image, video, music)', 'Sealed tier', 'Billing (holds and settles)', 'Holder Credit sweeps']],
-  ['Upstream makers', D.MAKERS.map(m => m[0])],
-];
-// Deterministic day status: '' ok, 'deg' degraded, 'out' outage (plus known incidents)
-const INC = [
-  { day: today - 3, comp: 'Google', sev: 'deg', title: 'Slow first token on Gemini models', dur: '42 min', tl: [['Resolved', '15:12 UTC', 'Latency back to normal after the upstream region recovered.'], ['Monitoring', '14:51 UTC', 'Routed new calls to a second region.'], ['Investigating', '14:30 UTC', 'Gemini calls are taking 4 to 6 seconds to the first token.']] },
-  { day: today - 11, comp: 'Billing (holds and settles)', sev: 'deg', title: 'Releases delayed for cancelled streams', dur: '1 h 10 min', tl: [['Resolved', '09:40 UTC', 'A fix shipped; all delayed releases were applied. No one was overcharged.'], ['Identified', '08:55 UTC', 'Holds for streams cancelled by the client were released after 10 minutes instead of at once.']] },
-  { day: today - 27, comp: 'Studio (image, video, music)', sev: 'out', title: 'Video jobs failing on Kling', dur: '25 min', tl: [['Resolved', '21:05 UTC', 'Upstream fixed. Every failed job released its hold in full.'], ['Investigating', '20:40 UTC', 'Kling video jobs return an error before any output.']] },
-  { day: today - 52, comp: 'Glimpoint gateway', sev: 'deg', title: 'Elevated 502 errors in one region', dur: '18 min', tl: [['Resolved', '03:22 UTC', 'A bad edge node was taken out of rotation.'], ['Investigating', '03:04 UTC', 'About 2% of requests in eu-west return 502.']] },
-];
-const R = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-const dayState = (comp, d) => { const inc = INC.find(i => i.comp === comp && i.day === d); if (inc) return inc.sev; const r = R(d, util.hash(comp) % 1000); return r > .992 ? 'deg' : ''; };
-function renderComps() {
-  $('#comps').innerHTML = GROUPS.map(([g, comps]) => `<div class="comp-g"><h4>${g}</h4>${comps.map(c => {
-    const days = Array.from({ length: 90 }, (_, i) => today - 89 + i), st = days.map(d => dayState(c, d));
-    const up = st.reduce((a, s) => a + (s === 'out' ? 97.9 : s === 'deg' ? 99.4 : 100), 0) / 90;
-    const nowSt = st[89];
-    return `<div class="comp"><div class="comp-top"><span>${esc(c)}<span class="u">${up.toFixed(2)}% uptime</span></span><span class="pill ${nowSt === 'out' ? 'down' : nowSt === 'deg' ? 'warn' : 'live'}">${nowSt === 'out' ? 'Outage' : nowSt === 'deg' ? 'Degraded' : 'Operational'}</span></div>
-      <div class="bars">${days.map((d, i) => `<i class="${st[i]}" data-c="${esc(c)}" data-d="${d}" data-s="${st[i]}"></i>`).join('')}</div><div class="bars-legend"><span>90 days ago</span><span>today</span></div></div>`;
-  }).join('')}</div>`).join('');
-}
-const tip = $('#tip');
-document.addEventListener('pointerover', e => {
-  const b = e.target.closest('.bars i'); if (!b) { tip.style.display = 'none'; return; }
-  const d = +b.dataset.d, inc = INC.find(i => i.comp === b.dataset.c && i.day === d);
-  tip.innerHTML = `${new Date(d * DAY).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}<br>${b.dataset.s === 'out' ? '<span style="color:var(--danger)">Outage</span>' : b.dataset.s === 'deg' ? '<span style="color:var(--warn)">Degraded</span>' : '<span style="color:#3ddc84">No incidents</span>'}${inc ? '<br>' + esc(inc.title) + ' · ' + inc.dur : ''}`;
-  const r = b.getBoundingClientRect(); tip.style.display = 'block';
-  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left - tip.offsetWidth / 2)) + 'px'; tip.style.top = (r.top - tip.offsetHeight - 8) + 'px';
-});
-function renderInc() {
-  $('#incidents').innerHTML = INC.map(i => `<div class="inc"><h4><span class="pill ${i.sev === 'out' ? 'down' : 'warn'}">${i.sev === 'out' ? 'Outage' : 'Degraded'}</span>${esc(i.title)}<span class="note">${new Date(i.day * DAY).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${i.comp} · ${i.dur}</span></h4>
-    <div class="tl">${i.tl.map(([s, t, txt]) => `<div><time>${t}</time><b>${s}</b>${esc(txt)}</div>`).join('')}</div></div>`).join('');
-  const active = INC.filter(i => i.day === today);
-  $('#banner').classList.toggle('warn', active.length > 0);
-  $('#banner-t').textContent = active.length ? 'Some systems degraded' : 'All systems answering';
-  $('#banner-s').textContent = active.length ? active.map(i => i.title).join(' · ') : `${GROUPS.reduce((a, g) => a + g[1].length, 0)} components, no open incidents`;
-}
 // ---- live checks ----
 const hist = { cdn: [], site: [] };
 async function timeFetch(url) { const t = performance.now(); const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' }); await r.arrayBuffer(); if (!r.ok) throw new Error(r.status); return Math.round(performance.now() - t); }
-function spark(id, arr) { const max = Math.max(...arr, 1); $(id).innerHTML = `<polyline fill="none" stroke="#ccff00" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${arr.map((v, i) => `${arr.length > 1 ? i / (arr.length - 1) * 100 : 50},${34 - v / max * 30}`).join(' ')}"/>`; }
+function spark(id, arr) { const max = Math.max(...arr, 1); $(id).innerHTML = `<polyline fill="none" style="stroke:var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${arr.map((v, i) => `${arr.length > 1 ? i / (arr.length - 1) * 100 : 50},${34 - v / max * 30}`).join(' ')}"/>`; }
 async function runLive() {
   for (const [k, url, el] of [['cdn', 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.7.0/package.json', '#l-cdn'], ['site', location.pathname, '#l-site']]) {
     try { const ms = await timeFetch(url); hist[k].push(ms); hist[k] = hist[k].slice(-20); $(el).textContent = ms + ' ms'; $(el + '-s').textContent = `round trip · ${ms < 400 ? 'good' : ms < 1200 ? 'slow' : 'very slow'}`; spark('#sp-' + k, hist[k]); }
@@ -184,8 +139,13 @@ const SUBK = 'glim.status.sub', saved = localStorage.getItem(SUBK);
 if (saved) { $('#sub-email').value = saved; $('#sub-s').textContent = 'Saved in this browser.'; }
 $('#sub').onsubmit = e => { e.preventDefault(); localStorage.setItem(SUBK, $('#sub-email').value.trim()); $('#sub-s').textContent = 'Saved in this browser only. Nothing was sent.'; Glim.site.ui.toast('Saved locally', 'ok'); };
 // Live mode: the server reports its own components (/api/status), and they set the banner.
+function demoBanner() {
+  $('#banner').classList.remove('warn', 'bad');
+  $('#banner-t').textContent = 'Live status appears once the Glim server runs';
+  $('#banner-s').textContent = 'Until then, the checks below run from your own browser.';
+}
 async function serverStatus() {
-  if (!Glim.site.live.enabled) return;
+  if (!Glim.site.live.enabled) { demoBanner(); return; }
   const box = $('#server-status'); box.hidden = false;
   try {
     const r = await Glim.site.live.request('/api/status');
@@ -202,8 +162,8 @@ async function serverStatus() {
     $('#banner-t').textContent = "Can't reach the Glim server"; $('#banner-s').textContent = e.message; $('#banner').classList.add('bad');
   }
 }
-renderComps(); renderInc(); initProv(); runLive(); serverStatus();
-setInterval(() => { runLive(); renderInc(); serverStatus(); }, 60e3);
+initProv(); runLive(); serverStatus();
+setInterval(() => { runLive(); serverStatus(); }, 60e3);
 store.on(initProv);
 })();
 </script>

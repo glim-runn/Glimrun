@@ -53,7 +53,7 @@
 <section class="page-hero">
   <div class="eyebrow"><svg class="t-violet"><use href="#i-doc"/></svg>Changelog<span class="sep"></span><span class="sub">newest first</span></div>
   <h1>Every change <em class="t-violet">you'd notice</em></h1>
-  <p>New models, price changes, features and fixes, with the date each one went live. Small internal changes stay out of here.</p>
+  <p>New models, price changes, features and fixes, with the date each one went live. Glim launched on 29 November 2026; every entry from here on is a real change.</p>
   <div class="actions"><button class="btn" id="dl-json"><svg><use href="#i-download"/></svg>Download feed (JSON)</button><a class="btn" href="roadmap.html">Roadmap ↗</a></div>
 </section>
 <section class="section">
@@ -77,19 +77,15 @@
 const { $, $$, esc } = Glim.site.util, { ui } = Glim.site;
 Kit.mountHero($('.page-hero'), 'pages');
 const E = [
-  ['2026-11-26', 'Claude Opus 5.5 and Claude Sonnet 5.5', ['New', 'Pricing'], 'var(--accent)', ['Claude Opus 5.5 is live at $1.80 / $9.00 per 1M tokens, 55% below its list price of $4.00 / $20.00.', 'Claude Sonnet 5.5 is live at $0.90 / $4.50, 55% below list.', 'Both run with the refusal fallback on, so a declined request is retried on a fallback model inside the same call.']],
-  ['2026-11-12', 'Claude Haiku 5.5 at $0.045 per million input tokens', ['New', 'Pricing'], 'var(--pink)', ['Claude Haiku 5.5 joins the catalog at $0.045 / $0.225, 55% below list.', 'It is the new cheapest chat model on Glim.']],
-  ['2026-11-05', 'Receipts show the hold, the charge and the release', ['Improved'], 'var(--violet)', ['Every reply in Glim Chat now shows what was held, what was charged and what was released.', 'Glim Console billing rows link each charge to its hold.']],
-  ['2026-10-29', 'Gemini 4 family and GPT 6.2', ['New', 'Pricing'], 'var(--accent)', ['Gemini 4 Hydrogen, Argon and Neon are live at 50% below list.', 'GPT 6.2 Sol and GPT 6.2 Astra are live at 50% below list.']],
-  ['2026-10-22', 'Sealed tier on attested hardware', ['New'], 'var(--violet)', ['GLM 5.3, Kimi K3, DeepSeek V4.1 Flash and Qwen 3.8 Max run in attested hardware.', 'Each sealed reply carries an attestation record you can check in Glim Chat.', 'Neither the host nor Glim can read the content of a sealed call.']],
-  ['2026-10-15', 'MCP server', ['New'], 'var(--accent)', ["Add Glim's models to the AI apps you use as an MCP server, on your existing key.", 'Connectors in Glim Chat let Claude models call your own MCP servers.']],
-  ['2026-10-09', 'Fewer failed holds on long replies', ['Fixed'], 'var(--orange)', ['A stream cut off by the client now releases the unused part of its hold immediately instead of after 10 minutes.', 'Fixed a rounding error that showed $0.000001 charges as $0.00.']],
-  ['2026-10-01', 'Kimi and GLM price cut', ['Pricing'], 'var(--pink)', ['Kimi K3.1 Pro and GLM 5.3 moved from 20% to 29% below list.', 'Existing holds settle at the new price.']],
-  ['2026-09-24', 'Studio: video and music jobs', ['New'], 'var(--teal)', ['Veo 3.1, Kling 3.0, Seedance 2.0, MiniMax H3 and Suno are live in Glim Chat Studio and on the API.', 'Every job is priced before you press generate and charged only for what arrives.']],
-  ['2026-09-17', 'Glim Console Playground', ['New'], 'var(--teal)', ['Try any chat model with your own system prompt and see the cost of each run beside its list price.', 'Copy a working request as curl, Python or TypeScript.']],
-  ['2026-09-10', 'Glim Chat', ['New'], 'var(--accent)', ['Every chat, image, video and music model in one private window.', 'History stays in your browser, where you can export or wipe it.']],
-  ['2026-08-28', 'Faster first token on the Glimpoint', ['Improved'], 'var(--blue)', ['Median time to first token fell from 610 ms to 340 ms after moving identity removal into the edge proxy.']],
-  ['2026-08-19', 'Glim API opens', ['New'], 'var(--accent)', ['One Glim API key for 31 models from 9 makers, on an OpenAI-compatible Glimpoint.', 'Wallet sign-in and USDC deposits on HyperEVM.']],
+  ['2026-11-29', 'Glim is live', ['New', 'Pricing'], 'var(--accent)', [
+    'Sign in with one wallet signature: no email, no password, no form.',
+    'Glim Chat and Glim Console are open, with Glim Agent and MCP connectors in Glim Chat.',
+    'The OpenAI-compatible API is at https://glim.run/v1, on one Glim key.',
+    'Claude models answer through Anthropic; other chat and image models answer through OpenRouter.',
+    'Every model is priced at its provider\'s list price plus a 10% Glim fee, and every receipt shows both.',
+    'Top up with USDC on HyperEVM from your own deposit address. Deposits move to Elysium once its mainnet is live.',
+    'Not yet live: video and music, the Sealed tier, $GLIM (launching on Montra, on Elysium), Holder Credit and paying in $GLIM. See the roadmap.',
+  ]],
 ];
 const slug = (d, t) => d + '-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const fmtDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });

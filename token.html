@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Glim">
 <meta property="og:title" content="$GLIM — the token behind the meter · Glim">
-<meta property="og:description" content="$GLIM sets aside a share of its swap tax for holders every hour, paid as Glim platform credit.">
+<meta property="og:description" content="$GLIM launches on Montra, on Elysium: a fixed supply with a 3% swap tax, a quarter of it paid to holders every hour as Glim platform credit.">
 <meta property="og:url" content="https://glim.run/token.html">
 <meta property="og:image" content="https://glim.run/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@glimrun">
 <meta name="twitter:image" content="https://glim.run/og.png">
-<meta name="description" content="$GLIM sets aside a share of its swap tax for holders every hour, paid as Glim platform credit.">
+<meta name="description" content="$GLIM launches on Montra, on Elysium: a fixed supply with a 3% swap tax, a quarter of it paid to holders every hour as Glim platform credit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -87,16 +87,22 @@
   <p>The token behind the meter. A fixed supply launching on Montra, on Elysium, with a 3% tax on every swap: a quarter of it is set aside every hour and paid to holders as Glim platform credit.</p>
   <div class="row-flex" data-soon style="justify-content:center;margin-top:22px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span class="note">$GLIM launches on Montra, on Elysium, soon. The contract address is announced at launch.</span></div><div class="row-flex" data-live style="justify-content:center;margin-top:22px"><span class="pill live"><span class="sq" style="width:6px;height:6px"></span>Live</span><span class="note">The token is live, and Holder Credit is paid every hour.</span></div>
   <div class="contract-box"><span class="note">$GLIM contract</span><code id="contract"></code><button class="btn sm" id="copy-contract"><svg><use href="#i-copy"/></svg>Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium 99901</span></div>
-  <div class="actions"><a class="btn primary" href="#buy">Buy $GLIM</a><a class="btn" href="#chart">Chart</a><a class="btn" href="#holder-credit">Holder Credit</a><a class="btn" href="#explorer">Explorer</a></div>
+  <div class="actions" data-live><a class="btn primary" href="#buy">Buy $GLIM</a><a class="btn" href="#chart">Chart</a><a class="btn" href="#holder-credit">Holder Credit</a><a class="btn" href="#explorer">Explorer</a></div><div class="actions" data-soon><a class="btn primary" href="#holder-credit">How Holder Credit will work</a><a class="btn" href="#tax">The 3% tax</a><a class="btn" id="montra-hero" target="_blank" rel="noopener" href="https://montramarkets.xyz">Montra ↗</a></div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <div class="kpis4 reveal">
+    <div class="kpis4 reveal" data-live>
       <div><small>Price (USDC)</small><b class="mono" id="k-price">—</b><small id="k-chg">—</small></div>
       <div><small>Market cap</small><b id="k-mcap">—</b><small>fully diluted, fixed supply</small></div>
       <div><small>Supply</small><b>1,000,000,000</b><small>fixed at launch, no minting</small></div>
       <div><small>Next sweep</small><b class="mono t-lime" data-sweep>--:--</b><small>Holder Credit at the top of the hour</small></div>
+    </div>
+    <div class="kpis4 reveal" data-soon>
+      <div><small>Price</small><b>Not trading yet</b><small>set by the market at launch</small></div>
+      <div><small>Launch</small><b>Montra</b><small>on Elysium, date announced on @glimrun</small></div>
+      <div><small>Supply</small><b>1,000,000,000</b><small>fixed at launch, no minting</small></div>
+      <div><small>Swap tax</small><b>3%</b><small>fixed in the contract</small></div>
     </div>
   </div>
 </section>
@@ -104,8 +110,9 @@
 <section class="section anchor-off" id="chart">
   <div class="wrap">
     <div class="sec-h"><div><div class="eyebrow"><svg class="t-blue"><use href="#i-bolt"/></svg>Chart<span class="sep"></span><span class="sub">GLIM / USDC</span></div><h2>Price and volume</h2></div>
-      <div class="seg-f" id="ranges"><button data-r="1H">1H</button><button data-r="1D" class="on">1D</button><button data-r="1W">1W</button><button data-r="1M">1M</button></div></div>
-    <div class="tok-top">
+      <div class="seg-f" id="ranges" data-live><button data-r="1H">1H</button><button data-r="1D" class="on">1D</button><button data-r="1W">1W</button><button data-r="1M">1M</button></div></div>
+    <div class="card reveal soon-card" data-soon id="buy-soon"><h3>No chart and no swap yet</h3><p>$GLIM is not trading. There is no pool, no price and no chart until the token launches on Montra, on Elysium. The contract address will be announced on <a href="https://x.com/glimrun" target="_blank" rel="noopener">@glimrun</a> and on this page. Any token that claims to be $GLIM before then is not ours.</p><a class="btn" style="margin-top:14px" target="_blank" rel="noopener" href="https://montramarkets.xyz" id="montra-soon">Montra ↗</a></div>
+    <div class="tok-top" data-live>
       <div class="chart-box reveal">
         <div class="chart-head"><div><span class="px mono" id="c-price">—</span> <span class="chg" id="c-chg"></span></div><span class="demo-flag">simulated until the pool is live</span></div>
         <canvas id="price-cv" style="height:380px"></canvas>
@@ -126,7 +133,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section anchor-off" id="tax">
   <div class="wrap">
     <div class="sec-h"><div><div class="eyebrow"><svg class="t-blue"><use href="#i-coin"/></svg>Tax<span class="sep"></span><span class="sub">every swap</span></div><h2>A fixed 3% tax, split three ways</h2><p>Montra charges its own trading fee on every swap, and buys in the first seconds after launch pay a falling anti-sniper tax. The 3% split below was fixed at launch and cannot change.</p></div></div>
     <div class="card reveal">
@@ -134,7 +141,7 @@
       <div class="grid-3">
         <div><b style="font-size:28px;font-weight:400">0.25%</b><div>Burned</div><p class="note">Burned at swap time, so supply only goes down.</p></div>
         <div><b style="font-size:28px;font-weight:400" class="t-blue">0.75%</b><div>Holder Credit</div><p class="note">Valued in USDC each hour and paid as platform credit.</p></div>
-        <div><b style="font-size:28px;font-weight:400">2%</b><div>Development</div><p class="note">Development and operations: servers, attested hardware, people.</p></div>
+        <div><b style="font-size:28px;font-weight:400">2%</b><div>Development</div><p class="note">Development and operations: servers, model providers and the team.</p></div>
       </div>
     </div>
   </div>
@@ -145,9 +152,10 @@
     <div class="sec-h"><div><div class="eyebrow"><svg class="t-lime"><use href="#i-coin"/></svg>Holder Credit<span class="sep"></span><span class="sub">every hour</span></div><h2>Hold $GLIM, get credit every hour</h2><p>Each swap sets aside 0.75% of its value. At the top of every hour that pool is valued in USDC and shared across every wallet holding about $20 or more, in step with each wallet's average balance over the hour. It arrives as platform credit for any model in Glim Chat or through the API.</p></div></div>
     <div class="hc-grid">
       <div class="card reveal">
-        <small class="note">Next sweep in</small>
+        <div data-live><small class="note">Next sweep in</small>
         <div class="sweep-big" data-sweep>--:--</div>
-        <div class="hourbar" id="hourbar"></div>
+        <div class="hourbar" id="hourbar"></div></div>
+        <div data-soon><small class="note">Holder Credit</small><div class="sweep-big" style="font-size:40px">Starts at launch</div><p class="note" style="margin:8px 0 10px">The first sweep runs at the top of the first hour after $GLIM starts trading.</p></div>
         <div class="kv">Eligibility <b>about $20 of $GLIM or more</b></div>
         <div class="kv">Paid as <b>platform credit (USDC value)</b></div>
         <div class="kv">Split by <b>average balance over the hour</b></div>
@@ -157,14 +165,16 @@
       </div>
       <div class="card reveal">
         <h3>Estimate your Holder Credit</h3>
-        <p>An estimate from today's price. Real payouts follow real volume.</p>
+        <p data-live>An estimate from today's price. Real payouts follow real volume.</p>
+        <p data-soon><b>Illustrative only.</b> $GLIM is not trading yet, so every input here is yours to choose. This is arithmetic, not a forecast.</p>
         <div class="slider"><label>Your $GLIM value <b id="v-h">$500</b></label><input type="range" id="r-h" min="20" max="20000" step="10" value="500"></div>
         <div class="slider"><label>Daily swap volume <b id="v-v">$400,000</b></label><input type="range" id="r-v" min="10000" max="5000000" step="10000" value="400000"></div>
+        <div class="slider" data-soon><label>All eligible $GLIM, by value <b id="v-e">$2,000,000</b></label><input type="range" id="r-e" min="100000" max="50000000" step="100000" value="2000000"></div>
         <div class="calc-out"><div><small>Per hour</small><b id="o-h">—</b></div><div><small>Per day</small><b id="o-d">—</b></div><div><small>Per 30 days</small><b id="o-m">—</b></div></div>
         <p class="note" style="margin-top:12px" id="calc-note"></p>
       </div>
     </div>
-    <div class="card reveal" style="margin-top:10px">
+    <div class="card reveal" style="margin-top:10px" data-live>
       <div class="row-flex" style="justify-content:space-between;margin-bottom:12px"><h3>Your credit history</h3><span class="note">From this browser's ledger</span></div>
       <div id="credit-hist"></div>
     </div>
@@ -173,10 +183,11 @@
 
 <section class="section anchor-off" id="explorer">
   <div class="wrap">
-    <div class="sec-h"><div><div class="eyebrow"><svg class="t-teal"><use href="#i-search"/></svg>Explorer<span class="sep"></span><span class="sub">on-chain activity</span></div><h2>Recent swaps and holders</h2><p>A live view of the pool. Until the pool is indexed, this shows a simulated feed with the same shape as the real one.</p></div>
-      <a class="btn" id="explorer-link" target="_blank" rel="noopener">Open in explorer ↗</a></div>
-    <div class="tbl-wrap reveal"><table class="tbl" id="swaps"><thead><tr><th>Time</th><th>Type</th><th class="num">USDC</th><th class="num">$GLIM</th><th class="num">Price</th><th>Wallet</th><th>Tx</th></tr></thead><tbody></tbody></table></div>
-    <div class="card reveal" style="margin-top:10px">
+    <div class="sec-h"><div><div class="eyebrow"><svg class="t-teal"><use href="#i-search"/></svg>Explorer<span class="sep"></span><span class="sub">on-chain activity</span></div><h2>Recent swaps and holders</h2><p>A view of the pool once $GLIM is trading.</p></div>
+      <a class="btn" id="explorer-link" target="_blank" rel="noopener" data-live>Open in explorer ↗</a></div>
+    <div class="card reveal soon-card" data-soon><h3>No on-chain activity yet</h3><p>Swaps and holders appear here once $GLIM is trading and the pool is indexed. Nothing is shown before then, not even a sample.</p></div>
+    <div class="tbl-wrap reveal" data-live><table class="tbl" id="swaps"><thead><tr><th>Time</th><th>Type</th><th class="num">USDC</th><th class="num">$GLIM</th><th class="num">Price</th><th>Wallet</th><th>Tx</th></tr></thead><tbody></tbody></table></div>
+    <div class="card reveal" style="margin-top:10px" data-live>
       <h3 style="margin-bottom:18px">Holders</h3>
       <div class="donut-wrap"><svg id="donut" viewBox="0 0 200 200" width="200" height="200"></svg>
         <div class="tbl-wrap" style="border:0"><table class="tbl" id="holders"><thead><tr><th>#</th><th>Holder</th><th class="num">Share</th><th class="num">$GLIM</th></tr></thead><tbody></tbody></table></div></div>
@@ -186,7 +197,7 @@
 
 <section class="section">
   <div class="wrap grid-2">
-    <div class="card reveal"><div class="eyebrow" style="margin-bottom:12px"><svg class="t-blue"><use href="#i-wallet"/></svg>Pay with $GLIM</div><h3>At face value</h3><p>A top-up in $GLIM is credited at face value, with no bonus. A large top-up in $GLIM is checked by hand before it is credited. All of the tokens received are sold, and none of them are burned.</p><a class="more" href="console.html#billing" style="margin:16px 0 0">Top up in Glim Console</a></div>
+    <div class="card reveal"><div class="eyebrow" style="margin-bottom:12px"><svg class="t-blue"><use href="#i-wallet"/></svg>Pay with $GLIM</div><h3>At face value</h3><p><b data-soon>Opens with the token.</b> A top-up in $GLIM is credited at face value, with no bonus. A large top-up in $GLIM is checked by hand before it is credited. All of the tokens received are sold, and none of them are burned.</p><a class="more" href="console.html#billing" style="margin:16px 0 0">Top up in Glim Console</a></div>
     <div class="card reveal"><div class="eyebrow" style="margin-bottom:12px"><svg class="t-lime"><use href="#i-lock"/></svg>Liquidity</div><h3>Locked at launch</h3><p>Launches on Montra with liquidity locked at launch. There is no mint function, no owner allocation that unlocks later, and no way to change the tax split.</p><a class="more" href="whitepaper.html" style="margin:16px 0 0">Read the whitepaper</a></div>
   </div>
 </section>
@@ -198,9 +209,9 @@
       <details open><summary>Do I need $GLIM to use Glim?</summary><p>No. Every model works with USDC alone. $GLIM is for people who want a share of the swap tax back as credit, or who prefer to pay in it.</p></details>
       <details><summary>How is my share worked out?</summary><p>Each hour, the 0.75% holder share of that hour's swaps is valued in USDC. Wallets holding about $20 or more split it by their average balance over the hour, so buying a minute before the sweep earns almost nothing.</p></details>
       <details><summary>Is Holder Credit cash?</summary><p>No. It is platform credit, spendable on any model in Glim Chat or through the API. It cannot be withdrawn.</p></details>
-      <details><summary>What is burned?</summary><p>0.25% of every swap is used to buy $GLIM back and burn it. Top-ups paid in $GLIM are sold, not burned.</p></details>
-      <details><summary>Can the tax change?</summary><p>No. The 3% rate and its split were fixed at launch and the contract has no function to change them.</p></details>
-      <details><summary>Is the swap on this page real?</summary><p>No. The widget here is a demo that moves balances in this browser only, so you can see the math. Real swaps happen on Montra with your own wallet.</p></details>
+      <details><summary>What is burned?</summary><p>0.25% of every swap is burned at swap time, straight from the tax. Top-ups paid in $GLIM are sold, not burned.</p></details>
+      <details><summary>Can the tax change?</summary><p>No. The 3% rate and its split are constants in the contract, and the contract has no function to change them.</p></details>
+      <details><summary>Can I buy $GLIM now?</summary><p>Not yet. $GLIM launches on Montra, on Elysium. The contract address will be announced on @glimrun and on this page; any token claiming to be $GLIM before then is not ours. The contract has not been audited yet.</p></details>
     </div>
   </div>
 </section>
@@ -221,12 +232,15 @@ const EXPLORER_URL = GLIM_CONFIG.contracts.explorer ? String(GLIM_CONFIG.contrac
 // ------------------------------------------------------------------------------------
 (() => {
 const { store, wallet, billing, ui, util } = Glim.site, D = GlimData, { $, $$ } = util;
-const LIVE = Glim.site.live.enabled;
+const LIVE = Glim.site.live.enabled, TL = !!window.GLIM_TOKEN_LIVE;
 const SUPPLY = 1e9, LIQ = 260000, TAX = .03, MONTRA_FEE = .01, STEP = 5 * 60e3;
 Kit.mountHero($('.page-hero'), 'coin');
 $('#contract').textContent = window.GLIM_TOKEN_LIVE ? CONTRACT : 'Announced at launch';
 $('#copy-contract').onclick = e => window.GLIM_TOKEN_LIVE && ui.copy(CONTRACT, e.currentTarget);
 $('#montra-link').href = MONTRA_URL; $('#explorer-link').href = EXPLORER_URL;
+['#montra-hero', '#montra-soon'].forEach(q => { const a = $(q); if (a) a.href = MONTRA_URL; });
+// While $GLIM is not trading, the simulated chart, swap and explorer stay hidden (data-live), and the coming-soon card takes the #buy anchor.
+if (!TL) { $('#buy').id = 'buy-demo'; $('#buy-soon').id = 'buy'; }
 
 // ---------- deterministic simulated price ----------
 const nz = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f), h = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; return h(i) * (1 - u) + h(i + 1) * u; };
@@ -347,14 +361,15 @@ function tick() {
   const on = Math.round((1 - left / 3600) * 30); $$('#hourbar i').forEach((i, k) => i.classList.toggle('on', k < on));
 }
 function calc() {
-  const h = +$('#r-h').value, v = +$('#r-v').value, mcap = price() * SUPPLY, eligible = mcap * .62;
+  const h = +$('#r-h').value, v = +$('#r-v').value, eligible = TL ? price() * SUPPLY * .62 : +$('#r-e').value;
+  if (!TL) $('#v-e').textContent = '$' + eligible.toLocaleString();
   const perHour = (v * .0075 / 24) * (h / eligible);
   $('#v-h').textContent = '$' + h.toLocaleString(); $('#v-v').textContent = '$' + v.toLocaleString();
   const f = x => x < 1 ? '$' + x.toFixed(4) : D.usd(x);
   $('#o-h').textContent = f(perHour); $('#o-d').textContent = f(perHour * 24); $('#o-m').textContent = f(perHour * 720);
   $('#calc-note').textContent = `Pool per hour: $${(v * .0075 / 24).toFixed(2)} (0.75% of hourly volume), shared across about $${Math.round(eligible).toLocaleString()} of eligible $GLIM.`;
 }
-$('#r-h').oninput = calc; $('#r-v').oninput = calc;
+$('#r-h').oninput = calc; $('#r-v').oninput = calc; $('#r-e').oninput = calc;
 function renderMine() {
   const s = store.get(), t = tokens(), val = LIVE ? (s.holdings || 0) : t * price();
   if (!LIVE && t > 0 && Math.abs((s.holdings || 0) - val) > .01) store.update(st => { st.holdings = +val.toFixed(2); });
@@ -385,10 +400,13 @@ function renderHolders() {
   $('#holders tbody').innerHTML = parts.map(([n, v, col], i) => `<tr><td class="muted">${i < parts.length - 1 ? i + 1 : ''}</td><td><span class="sq" style="width:8px;height:8px;color:${col}"></span> <span class="${i && i < parts.length - 1 ? 'mono' : ''}" style="font-size:13px">${n}</span></td><td class="num">${v.toFixed(2)}%</td><td class="num">${Math.round(v / 100 * SUPPLY).toLocaleString()}</td></tr>`).join('');
 }
 
-store.on(() => { renderSwap(); renderMine(); });
-build(); draw(); kpis(); renderSwap(); tick(); calc(); renderMine(); renderSwaps(); renderHolders();
-setInterval(tick, 1000);
-setInterval(() => { build(); draw(); kpis(); renderSwaps(); }, 30e3);
+if (TL) {
+  store.on(() => { renderSwap(); renderMine(); });
+  build(); draw(); kpis(); renderSwap(); tick(); renderMine(); renderSwaps(); renderHolders();
+  setInterval(tick, 1000);
+  setInterval(() => { build(); draw(); kpis(); renderSwaps(); }, 30e3);
+}
+calc();
 const jump = () => { const el = location.hash && document.querySelector(location.hash); if (el) scrollTo(0, el.getBoundingClientRect().top + scrollY - 84); };
 if (location.hash) setTimeout(jump, 350);
 addEventListener('hashchange', () => setTimeout(jump, 0));

@@ -55,7 +55,7 @@
 <main>
 <section class="page-hero">
   <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Roadmap<span class="sep"></span><span class="sub">what comes next</span></div>
-  <h1>Live now, <em class="t-orange">with the token</em></h1>
+  <h1 data-live>Live now, <em class="t-orange">with the token</em></h1><h1 data-soon>Live now, <em class="t-orange">the token next</em></h1>
   <p data-live>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM has launched on Montra, and paying in $GLIM is open. Here is everything we run today, and what we build next.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM launches on Montra next, and paying in $GLIM opens with it. Here is everything we run today, and what we build next.</p>
   <div class="actions"><a class="btn" href="changelog.html">Read the changelog ↗</a><a class="btn" href="status.html">System status ↗</a></div>
 </section>
@@ -67,7 +67,7 @@
       <div id="phases"></div>
       <aside class="rm-side">
         <div class="rm-art"><canvas class="scene" id="rocket"></canvas></div>
-        <div class="card"><div class="kpi"><small>Overall progress</small><b id="overall">0%</b></div><div class="bar" style="margin-top:10px"><span style="width:auto">shipped</span><i><em id="overall-bar" style="--w:0%"></em></i></div><p style="margin-top:14px">Dates for Next and Later are targets, not promises. Every shipped item lands in the changelog with the date it went live.</p><a class="more" href="changelog.html" style="margin:14px 0 0">See what shipped</a></div>
+        <div class="card"><div class="kpi"><small>Overall progress</small><b id="overall">0%</b></div><div class="bar" style="margin-top:10px"><span style="width:auto">shipped</span><i><em id="overall-bar" style="--w:0%"></em></i></div><p style="margin-top:14px">Next and Later items have no dates until we can keep them. Every shipped item lands in the changelog with the date it went live.</p><a class="more" href="changelog.html" style="margin:14px 0 0">See what shipped</a></div>
       </aside>
     </div>
   </div>
@@ -85,29 +85,31 @@
 const { $, $$, esc } = Glim.site.util;
 Kit.mountHero($('.page-hero'), 'pages');
 Glim.mount($('#rocket'), Glim.S.rocket, { cell: 4, glow: .32 });
+const LAUNCH = '29 Nov 2026', TL = window.GLIM_TOKEN_LIVE;
 const PHASES = [
-  ['Live now', 'var(--accent)', 'Everything below runs today, paid in USDC.', [
-    ['One Glim API key for many models', 'live', 'Aug 2026', 't-lime', 'Chat, image, video and music models behind one key and one balance, on an OpenAI-compatible Glimpoint.'],
-    ['Wallet sign-in and USDC deposits', 'live', 'Aug 2026', 't-blue', 'Sign one message to sign in. Top up with USDC on HyperEVM from your own deposit address, with no card and no minimum.'],
-    ['Image, video and music jobs', 'live', 'Sep 2026', 't-pink', 'Every media job is priced before you press generate, held while it runs and charged only for what arrives.'],
-    ['Glim Chat', 'live', 'Sep 2026', 't-lime', 'Every model in one private window, history kept in your browser, a receipt beside every reply.'],
-    ['Glim Console', 'live', 'Sep 2026', 't-teal', 'Keys, usage, credit, billing and a Playground, with every price beside its list price.'],
-    ['MCP server for other AI apps', 'live', 'Oct 2026', 't-orange', "Add Glim's models to the AI apps you already use as an MCP server, on the same key."],
-    ['Sealed tier on attested hardware', 'live', 'Oct 2026', 't-violet', 'Four open-weight chat models in attested hardware, so neither the host nor Glim can read the content.'],
+  ['Live now', 'var(--accent)', 'Launched on 29 November 2026, paid in USDC.', [
+    ['One Glim API key for chat and image models', 'live', LAUNCH, 't-lime', 'Claude models through Anthropic and other chat and image models through OpenRouter, on one key and one balance, at https://glim.run/v1.'],
+    ['Wallet sign-in and USDC deposits', 'live', LAUNCH, 't-blue', 'Sign one message to sign in. Top up with USDC on HyperEVM from your own deposit address, with no card and no minimum.'],
+    ['Glim Chat, with Agent and Studio images', 'live', LAUNCH, 't-lime', 'Every model in one private window, history kept in your browser, a receipt beside every reply.'],
+    ['Glim Console', 'live', LAUNCH, 't-teal', 'Keys, usage, billing and a Playground, with every price shown beside the provider\'s price.'],
+    ['MCP connectors in Glim Chat', 'live', LAUNCH, 't-orange', 'Let Claude models call your own MCP servers from Glim Chat.'],
   ]],
-  ['Token launch', 'var(--blue)', 'Everything above came before or with the token launch.', [
-    ['$GLIM launch on Montra, and paying in $GLIM', window.GLIM_TOKEN_LIVE ? 'live' : 'next', window.GLIM_TOKEN_LIVE ? 'Nov 2026' : 'Soon', 't-blue', 'Fixed supply, 3% swap tax split three ways, liquidity locked for good. Top-ups in $GLIM credited at face value.'],
-    ['Holder Credit sweeps every hour', 'live', 'Nov 2026', 't-lime', 'A quarter of the swap tax valued in USDC each hour and paid as platform credit to wallets holding about $20 or more.'],
+  ['Token launch', 'var(--blue)', 'On Montra, on Elysium. The contract address is announced at launch.', [
+    ['$GLIM launch on Montra', TL ? 'live' : 'next', TL ? LAUNCH : '', 't-blue', 'Fixed supply, 3% swap tax split three ways, liquidity locked at launch. The contract is not audited yet.'],
+    ['Holder Credit every hour', TL ? 'live' : 'next', TL ? LAUNCH : '', 't-lime', 'A quarter of the swap tax valued in USDC each hour and paid as platform credit to wallets holding about $20 or more. Starts with the token.'],
+    ['Paying in $GLIM', 'next', '', 't-blue', 'Top up your balance in $GLIM at face value.'],
   ]],
-  ['Next', 'var(--blue)', 'In progress now. Targets for the coming quarter.', [
-    ['Code mode in Glim Chat', 'next', 'Q1 2027', 't-violet', 'Run, diff and preview code inside a chat, with every tool call priced before it runs.'],
-    ['Team balances', 'next', 'Q1 2027', 't-teal', 'Share one balance across several wallets with per-key spending limits, still without email.'],
-    ['More Sealed models', 'next', 'Q1 2027', 't-violet', 'Larger open-weight models in attested hardware, including a sealed image model.'],
+  ['Next', 'var(--blue)', 'What we are working on now.', [
+    ['Video and music in Studio and on the API', 'next', '', 't-pink', 'Priced before you press generate, held while the job runs, charged only for what arrives. Needs a media provider.'],
+    ['USDC deposits on Elysium', 'next', '', 't-blue', 'Deposits move from HyperEVM to Elysium once its mainnet is live.'],
+    ['MCP server for other AI apps', 'next', '', 't-orange', "Add Glim's models to the AI apps you already use, on your Glim key."],
   ]],
   ['Later', 'var(--grey)', 'Designed, not yet scheduled.', [
-    ['Glim Code, a terminal agent', 'later', '2027', 't-pink', 'A coding agent in your terminal that bills to your Glim balance and keeps nothing it reads.'],
-    ['Glim Browser, a browser of our own', 'later', '2027', 't-blue', 'A browser with private inference built in: summarise, ask and act on pages without sending who you are.'],
-    ['On-chain receipts', 'later', '2027', 't-orange', 'An optional, content-free receipt for each settled call, committed on-chain in hourly batches.'],
+    ['Sealed tier on attested hardware', 'later', '', 't-violet', 'Open-weight models in attested hardware, so neither the host nor Glim can read the content. Needs a confidential-computing provider.'],
+    ['Code mode in Glim Chat', 'later', '', 't-violet', 'Run, diff and preview code inside a chat, with every tool call priced before it runs.'],
+    ['Team balances', 'later', '', 't-teal', 'Share one balance across several wallets with per-key spending limits, still without email.'],
+    ['Glim Code, a terminal agent', 'later', '', 't-pink', 'A coding agent in your terminal that bills to your Glim balance and keeps nothing it reads.'],
+    ['Glim Browser', 'later', '', 't-blue', 'A browser with private inference built in: ask about pages without sending who you are.'],
   ]],
 ];
 let n = 0;
@@ -116,7 +118,7 @@ const html = PHASES.map(([name, k, sub, items]) => {
   return `<div class="phase reveal" data-phase><div class="phase-h"><div><h3><span class="sq" style="width:10px;height:10px;color:${k}"></span>${name}</h3><p class="note" style="margin-top:6px">${sub}</p></div>
     <div class="prog" style="--k:${k}"><span>${done}/${items.length} live</span><i><em style="width:${pct}%"></em></i><span>${pct}%</span></div></div>
     ${items.map(([t, st, date, col, desc]) => `<div class="item" data-st="${st}"><span class="n">${++n}</span><div><b><span class="sq ${col}" style="width:8px;height:8px"></span>${esc(t)}</b><p>${esc(desc)}</p></div>
-      <div class="meta"><span class="pill ${st === 'live' ? 'live' : st}">${st === 'live' ? '● Live' : st === 'next' ? 'Next' : 'Later'}</span><small>${st === 'live' ? 'shipped ' : 'target '}${date}</small></div></div>`).join('')}</div>`;
+      <div class="meta"><span class="pill ${st === 'live' ? 'live' : st}">${st === 'live' ? '● Live' : st === 'next' ? 'Next' : 'Later'}</span><small>${st === 'live' ? 'shipped ' + date : 'no date yet'}</small></div></div>`).join('')}</div>`;
 }).join('');
 $('#phases').innerHTML = html;
 const all = PHASES.flatMap(p => p[3]), live = all.filter(i => i[1] === 'live').length, pct = Math.round(live / all.length * 100);
