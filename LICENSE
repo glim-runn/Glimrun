@@ -1,0 +1,9 @@
+Copyright (c) 2026 Glim. All rights reserved.
+
+This repository is published for transparency and review. No license is
+granted to use, copy, modify, merge, publish, distribute, sublicense or sell
+any part of it, in source or binary form, without prior written permission
+from the copyright holder.
+
+Third-party code included in this repository (for example contracts/lib/forge-std)
+remains under its own license, found alongside it.

@@ -16,11 +16,13 @@
   <img alt="No build step" src="https://img.shields.io/badge/site-no%20build%20step-161613?style=flat-square">
   <img alt="Server tests 30 passing" src="https://img.shields.io/badge/server%20tests-30%20passing-2f7d3a?style=flat-square">
   <img alt="Contract tests 23 passing" src="https://img.shields.io/badge/contract%20tests-23%20passing-2f7d3a?style=flat-square">
+  <img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-161613?style=flat-square">
   <img alt="$GLIM pre-launch" src="https://img.shields.io/badge/%24GLIM-pre--launch-d23f27?style=flat-square">
 </p>
 
 <p align="center">
   <a href="https://x.com/glimrun">X: @glimrun</a> ·
+  <a href="https://github.com/glimrun/glim">GitHub</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="API.md">API contract</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
@@ -509,6 +511,6 @@ Model names and prices in `data.js` are a sample catalog. Check them against you
 
 - **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and how to run the checks.
 - **Security:** please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do not open a public issue.
-- **License:** not chosen yet. Until a license file is added, all rights are reserved by the authors.
+- **License:** proprietary. Copyright © 2026 Glim. All rights reserved. The source is published for transparency and review; no permission is granted to use, copy, modify or distribute it without written consent.
 
 <p align="center"><sub>Glim · your question, never your identity · <a href="https://x.com/glimrun">@glimrun</a></sub></p>
