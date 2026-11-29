@@ -6,7 +6,7 @@ let LCFG = {}; // live server feature flags from /api/config
 if (LIVE) S.live.request('/api/config').then(c => { LCFG = c || {}; if (/^#?(billing|credit)/.test(location.hash)) render(); }).catch(() => {});
 const syncGlim = (x, usd) => { const px = x.glimTokens > 0 && x.holdings > 0 ? x.holdings / x.glimTokens : 0.0032; x.holdings = usd; x.glimTokens = px > 0 ? Math.round(usd / px) : 0; };
 const { $, $$, esc, shortAddr, ago } = S.util;
-const BASE = S.live.enabled ? (S.live.base || location.origin) + '/v1' : 'https://api.glim.example/v1';
+const BASE = S.live.enabled ? (S.live.base || location.origin) + '/v1' : 'https://glim.run/v1';
 const SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.7.0/+esm';
 const view = $('#view'), side = $('#side'), shell = $('#shell');
 const st = () => store.get();

@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://glim.run"><img alt="Website glim.run" src="https://img.shields.io/badge/web-glim.run-d23f27?style=flat-square"></a>
   <img alt="Node 20+" src="https://img.shields.io/badge/node-%3E%3D20-161613?style=flat-square">
   <img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-161613?style=flat-square">
   <img alt="No build step" src="https://img.shields.io/badge/site-no%20build%20step-161613?style=flat-square">
@@ -21,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://glim.run"><b>glim.run</b></a> ·
   <a href="https://x.com/glimrun">X: @glimrun</a> ·
   <a href="https://github.com/glimrun/glim">GitHub</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -68,6 +70,8 @@ Glim sits between you and the model makers:
 3. **The model answers the question alone.** It sees Glim as the caller, never you.
 4. **You pay only for what you used.** Each call holds its worst case, then charges what it actually used and releases the rest. Every reply comes with a receipt that shows the price beside the maker's list price.
 5. **Nothing you send is kept.** No prompt, reply or generated file is written to disk. Billing keeps the model, the token count and the cost for 90 days, then only daily totals.
+
+The website is **[glim.run](https://glim.run)**.
 
 Because Glim buys inference in volume, most models cost up to 50% less than their list price and most Claude models 55% less.
 
@@ -344,7 +348,7 @@ The Glimpoint speaks the OpenAI wire format. Point the SDK you already use at it
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="https://YOUR-GLIM-HOST/v1", api_key="glim_...")
+client = OpenAI(base_url="https://glim.run/v1", api_key="glim_...")
 
 reply = client.chat.completions.create(
     model="claude-sonnet-5.5",
@@ -356,7 +360,7 @@ print(reply.model_extra["glim"])   # {"cost": ..., "list": ..., "held": ...}
 ```
 
 ```bash
-curl https://YOUR-GLIM-HOST/v1/chat/completions \
+curl https://glim.run/v1/chat/completions \
   -H "Authorization: Bearer glim_..." \
   -H "Content-Type: application/json" \
   -d '{"model":"claude-sonnet-5.5","stream":true,"messages":[{"role":"user","content":"Hello"}]}'
@@ -456,6 +460,8 @@ The privacy tests run a mock upstream and assert that no client IP, user agent, 
 | **Fly.io** | Site + server, volume | `fly launch --no-deploy`, `fly volumes create glim_data --size 1`, `fly secrets set ...`, `fly deploy` |
 | **GitHub Pages** | Demo-only static site | Settings → Pages → Source: GitHub Actions. The workflow refuses to publish anything but demo mode |
 
+The domain is **glim.run**. The DNS records for each host (GitHub Pages, Render, Fly.io, your own server, Cloudflare) are in [docs/DEPLOYMENT.md → Connecting glim.run](docs/DEPLOYMENT.md#connecting-glimrun-dns).
+
 Step-by-step instructions, including domains, HTTPS and backups, are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
@@ -485,7 +491,7 @@ The look is called **Receipt Paper**: thermal-paper ground, carbon ink, one stam
 | Server: auth, billing, gateway, privacy, retention | Done and tested |
 | USDC deposits and Holder Credit sweeps | Done and tested against mocked chains; needs RPC, USDC address and xpub |
 | $GLIM token | Written and tested; **not deployed**, not audited |
-| Hosting and domain | Not deployed yet |
+| Hosting | Not deployed yet; the domain **glim.run** is ready and needs its DNS records |
 | Sealed tier | Needs a confidential-computing provider |
 | Paying in $GLIM in live mode | No server endpoint yet |
 

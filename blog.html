@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog · Glim</title>
+<link rel="canonical" href="https://glim.run/blog.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f1f1ec">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glim">
+<meta property="og:title" content="Blog · Glim">
+<meta property="og:description" content="How Glim works, written by the people who build it.">
+<meta property="og:url" content="https://glim.run/blog.html">
+<meta property="og:image" content="https://glim.run/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@glimrun">
+<meta name="twitter:image" content="https://glim.run/og.png">
 <meta name="description" content="How Glim works, written by the people who build it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,7 +138,7 @@ const POSTS = [
 <h2>2. Point your SDK at it</h2>
 <pre class="code-block"><span class="tok-k">from</span> openai <span class="tok-k">import</span> OpenAI
 
-client = OpenAI(base_url=<span class="tok-s">"https://api.glim.example/v1"</span>, api_key=<span class="tok-s">"glim_…"</span>)
+client = OpenAI(base_url=<span class="tok-s">"https://glim.run/v1"</span>, api_key=<span class="tok-s">"glim_…"</span>)
 r = client.chat.completions.create(
     model=<span class="tok-s">"claude-sonnet-5.5"</span>,
     messages=[{<span class="tok-s">"role"</span>: <span class="tok-s">"user"</span>, <span class="tok-s">"content"</span>: <span class="tok-s">"Hello"</span>}],

@@ -32,13 +32,13 @@ docker compose up -d --build
 
 The container listens on port 8787 and keeps SQLite at `/data/glim.db` on a named volume. Put a reverse proxy with HTTPS in front of it (Caddy, nginx, or your platform's load balancer) and set:
 
-- `PUBLIC_ORIGIN=https://your-domain`
+- `PUBLIC_ORIGIN=https://glim.run`
 - `TRUST_PROXY=1` so rate limits see the real client address (the address is used only for rate limiting and is never forwarded)
 
 A minimal Caddyfile:
 
 ```
-your-domain {
+glim.run, www.glim.run {
   reverse_proxy localhost:8787
 }
 ```
@@ -76,6 +76,92 @@ fly deploy
 2. Push to `main`. `.github/workflows/pages.yml` publishes the static site.
 
 The workflow refuses to publish unless `config.js` is in demo mode (`api: ''`), because Pages cannot run the server.
+
+## Connecting glim.run (DNS)
+
+Glim's domain is **glim.run**. Where you add the records depends on where the site runs. Add them at your domain registrar or DNS provider (for example Cloudflare, Namecheap or Porkbun). DNS changes usually take a few minutes, sometimes up to 48 hours.
+
+Always prefer the exact values your host shows on its custom-domain screen; the values below are the documented defaults at the time of writing.
+
+### If the site runs on GitHub Pages (demo mode)
+
+1. In the repository: **Settings → Pages → Custom domain**, enter `glim.run`, then save.
+2. Add these records:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| AAAA | `@` | `2606:50c0:8000::153` |
+| AAAA | `@` | `2606:50c0:8001::153` |
+| AAAA | `@` | `2606:50c0:8002::153` |
+| AAAA | `@` | `2606:50c0:8003::153` |
+| CNAME | `www` | `glimrun.github.io` |
+
+3. When the check passes, tick **Enforce HTTPS**.
+4. Recommended: verify `glim.run` for the `glimrun` organization (**Organization settings → Pages → Add a domain**) so nobody else can claim it on GitHub Pages.
+
+### If the site runs on Render (full Glim)
+
+1. In Render open the `glim` service → **Settings → Custom Domains → Add**, and add `glim.run` and `www.glim.run`.
+2. Add the records Render shows. Typically:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `216.24.57.1` |
+| CNAME | `www` | `glim.onrender.com` (your service's `onrender.com` host) |
+
+3. Render issues the HTTPS certificate once DNS resolves. `PUBLIC_ORIGIN` is already `https://glim.run` in `render.yaml`.
+
+### If the site runs on Fly.io (full Glim)
+
+```bash
+fly ips list
+```
+
+```bash
+fly certs add glim.run
+```
+
+```bash
+fly certs add www.glim.run
+```
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | the IPv4 address from `fly ips list` |
+| AAAA | `@` | the IPv6 address from `fly ips list` |
+| CNAME | `www` | `glim.fly.dev` |
+
+`PUBLIC_ORIGIN` is already `https://glim.run` in `fly.toml`.
+
+### If the site runs on your own server (Docker)
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | your server's IPv4 address |
+| AAAA | `@` | your server's IPv6 address (if it has one) |
+| CNAME | `www` | `glim.run` |
+
+Then use the Caddyfile above with `glim.run, www.glim.run { reverse_proxy localhost:8787 }`; Caddy gets the HTTPS certificate on its own.
+
+### Using Cloudflare
+
+If glim.run's DNS is on Cloudflare, set these records to **DNS only** (grey cloud) until the host has issued its certificate, then you may turn the proxy on with SSL mode **Full (strict)**. GitHub Pages works best left on DNS only.
+
+### Check it
+
+```bash
+dig +short glim.run
+```
+
+```bash
+curl -I https://glim.run
+```
+
+`curl` should answer `HTTP/2 200`. On full Glim, `https://glim.run/api/config` should return JSON with `"mode":"live"`.
 
 ## After deploying
 

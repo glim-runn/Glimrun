@@ -161,7 +161,7 @@ const CONSOLE = {
   Keys: `<div style="display:grid;gap:8px">${['production · glim_7f3a…72fs', 'staging · glim_19bc…0ad1', 'laptop · glim_e4d2…99c0'].map(k => `<div class="agent-step"><svg style="width:14px;height:14px;color:var(--accent)"><use href="#i-key"/></svg><span class="mono">${k}</span><span class="p" style="color:var(--text-3)">60 models</span></div>`).join('')}</div>`,
   Usage: `<div style="display:flex;align-items:flex-end;gap:4px;height:180px;border-bottom:1px solid var(--edge)">${Array.from({ length: 30 }, (_, i) => `<i style="flex:1;height:${20 + Math.abs(Math.sin(i * .7)) * 70 + (i % 5) * 4}%;background:${i === 29 ? 'var(--accent)' : 'var(--violet)'};opacity:${i === 29 ? 1 : .55}"></i>`).join('')}</div><div style="display:flex;justify-content:space-between;color:var(--text-3)"><span>30 days</span><span>$41.20 on Glim · <s>$90.10 at list</s></span></div>`,
   Playground: `<div class="code"><span class="k">from</span> openai <span class="k">import</span> OpenAI
-client = OpenAI(base_url=<span class="s">"https://api.glim.example/v1"</span>, api_key=<span class="s">"glim_…"</span>)
+client = OpenAI(base_url=<span class="s">"https://glim.run/v1"</span>, api_key=<span class="s">"glim_…"</span>)
 r = client.chat.completions.create(model=<span class="s">"claude-sonnet-5.5"</span>, messages=[...])</div><span class="receipt">charged $0.0022, list $0.005</span>`,
   Credit: `<div class="trio" style="grid-template-columns:repeat(3,1fr)"><div>Balance<b>$17.99</b></div><div>Holder Credit today<b class="t-lime">$2.68</b></div><div>Deposit address<b class="mono" style="font-size:14px">0x8f…4c2</b></div></div>`,
 };
