@@ -2,6 +2,7 @@
 // Emits OpenAI `chat.completion.chunk` objects through onChunk; never stores prompt or reply text.
 import crypto from 'node:crypto';
 import { toAnthropic } from './providers/anthropic.js';
+import { providerFor } from './catalog.js';
 
 export const estTokens = s => Math.max(1, Math.ceil(String(s || '').length / 4));
 const textOf = c => (typeof c === 'string' ? c : Array.isArray(c) ? c.map(p => (typeof p === 'string' ? p : p?.text || '')).join('') : '');
@@ -15,7 +16,8 @@ export function createChat({ catalog, billing, providers, cfg }) {
     const m = catalog.find(modelKey);
     if (!m) throw new ApiError(404, 'model_not_found', `There is no model called "${modelKey}". GET /v1/models lists every model.`);
     if (m.kind !== 'chat') throw new ApiError(400, 'wrong_model_kind', `${m.name} is a ${m.kind} model. Use the ${m.kind} endpoint.`);
-    const p = m.anthropicId && providers.anthropic ? providers.anthropic : !m.anthropicId && providers.upstream ? providers.upstream : null;
+    if (m.route === 'soon' || m.available === false) throw new ApiError(503, 'coming_soon', `${m.name} is coming soon.`, 'server_error');
+    const p = providerFor(m, providers);
     if (!p) throw new ApiError(503, 'provider_not_configured', `${m.name} is not available on this server yet.`, 'server_error');
     return { m, p };
   }

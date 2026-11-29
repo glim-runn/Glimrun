@@ -31,7 +31,7 @@ test('the official SDK sends the fallback beta and parameters, and nothing from 
   assert.equal(ev.filter(e => e.json?.choices?.[0]?.delta?.content).map(e => e.json.choices[0].delta.content).join(''), 'Real SDK.');
   const g = ev.find(e => e.event === 'glim').json;
   assert.deepEqual(g.usage, { in: 120, out: 40 });
-  assert.equal(g.cost, (120 * 1.8 + 40 * 9) / 1e6);
+  assert.equal(g.cost, (120 * 4.4 + 40 * 22) / 1e6); // Opus 5.5 lists at $4 / $20; Glim charges +10%
   const req = seen[0];
   assert.match(req.url, /\/v1\/messages/);
   assert.match(req.headers['anthropic-beta'], /server-side-fallback-2026-07-01/);

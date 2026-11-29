@@ -12,6 +12,7 @@ import { createAuth, SESSION_TTL } from './auth.js';
 import { createChat, ApiError } from './chat.js';
 import { createLimiter } from './ratelimit.js';
 import { fromMicros } from './db.js';
+import { providerFor } from './catalog.js';
 
 const COOKIE = 'glim_session';
 const usd = m => fromMicros(m);
@@ -66,13 +67,14 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
   const body = async c => { try { return await c.req.json(); } catch { throw fail(400, 'invalid_json', 'The request body must be JSON.'); } };
 
   // ---------- config / auth ----------
-  const available = () => catalog.models.filter(m => m.kind === 'chat' ? (m.anthropicId ? !!providers.anthropic : !!providers.upstream) : !!providers.media);
+  const available = () => catalog.models.filter(m => !!providerFor(m, providers));
   app.get('/api/config', c => c.json({
     mode: 'live', chainId: cfg.chain.chainId, usdc: cfg.chain.usdc, glimToken: cfg.chain.glimToken,
     depositChain: cfg.deposit ? { id: cfg.deposit.chainId, name: cfg.deposit.chainName, usdc: cfg.deposit.usdc, explorer: cfg.deposit.explorer } : null,
     deposits: cfg.features.deposits, holderCredit: cfg.features.holderCredit,
     providers: { anthropic: !!providers.anthropic, upstream: !!providers.upstream, media: !!providers.media },
     models: available().map(m => m.id),
+    fee: catalog.fee,
   }));
 
   const Addr = z.object({ address: z.string().min(1).max(64) });
@@ -168,30 +170,41 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
     });
   });
 
-  app.get('/v1/models', c => { requireKey(c); return c.json({ object: 'list', data: available().map(m => ({ id: m.id, object: 'model', owned_by: m.maker, glim: { name: m.name, kind: m.kind, price: { in: m.pin, out: m.pout ?? null }, list: { in: m.lin ?? null, out: m.lout ?? null }, unit: m.kind === 'chat' ? 'per 1M tokens' : m.kind === 'image' ? 'per image' : m.kind === 'video' ? 'per second' : 'per song', context: m.ctx, tier: m.sealed ? 'sealed' : 'anonymized' } })) }); });
+  app.get('/v1/models', c => { requireKey(c); return c.json({ object: 'list', data: available().map(m => ({ id: m.id, object: 'model', owned_by: m.maker, glim: { name: m.name, kind: m.kind, price: { in: m.pin, out: m.pout ?? null }, list: { in: m.lin ?? null, out: m.lout ?? null }, fee: catalog.fee, unit: m.kind === 'chat' ? 'per 1M tokens' : m.kind === 'image' ? 'per image (estimate; billed by provider usage)' : m.kind === 'video' ? 'per second' : 'per song', context: m.ctx, tier: 'anonymized' } })) }); });
   app.get('/v1/balance', c => { const { user } = requireKey(c); return c.json(billing.funds(user.id)); });
 
   // ---------- media ----------
   const MediaBody = z.object({ kind: z.enum(['image', 'video', 'music']), model: z.string().min(1), prompt: z.string().min(1).max(4000), options: z.record(z.string(), z.any()).optional() });
   const jobRow = j => ({ id: j.id, status: j.status, progress: j.progress, ...(j.status === 'done' ? { url: `/api/media/${j.id}/file`, mime: j.mime, cost: usd(j.cost) } : {}), ...(j.error ? { error: j.error } : {}) });
   function startMedia({ userId, keyId = null, via, kind, model, prompt, options = {} }) {
-    if (!providers.media) throw fail(503, 'provider_not_configured', 'Image, video and music are not available on this server yet.');
     const m = catalog.find(model);
     if (!m) throw fail(404, 'model_not_found', `There is no model called "${model}".`);
     if (m.kind !== kind) throw fail(400, 'wrong_model_kind', `${m.name} is a ${m.kind} model, not ${kind}.`);
+    if (m.route === 'soon' || m.available === false) throw fail(503, 'coming_soon', `${m.name} is coming soon. ${kind === 'image' ? 'Images' : kind === 'video' ? 'Video' : 'Music'} on Glim is not available yet.`);
+    const p = providerFor(m, providers);
+    if (!p) throw fail(503, 'provider_not_configured', `${m.name} is not available on this server yet.`);
+    const viaUpstream = kind === 'image' && p.name === 'upstream';
     const units = kind === 'video' ? Math.min(60, Math.max(1, Number(options.seconds) || 8)) : kind === 'image' ? Math.min(4, Math.max(1, Number(options.n) || 1)) : 1;
-    const { cost, list } = catalog.estimate(m, units);
-    const hold = billing.hold(userId, cost, { model: m.name, via });
+    const est = viaUpstream ? catalog.imageHold(m, undefined, units) : catalog.estimate(m, units);
+    const hold = billing.hold(userId, est.cost, { model: m.name, via });
     const id = 'media_' + crypto.randomBytes(10).toString('hex');
     db.prepare('INSERT INTO media_jobs(id, user_id, kind, model, status, hold, created, key_id, via) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, userId, kind, m.name, 'running', hold.id, Date.now(), keyId, via);
     const upd = db.prepare('UPDATE media_jobs SET status = ?, progress = ?, cost = ?, mime = ?, error = ? WHERE id = ?');
     (async () => {
       try {
-        const out = kind === 'image'
-          ? (await providers.media.image({ model: m, prompt, n: units, size: options.size }))[0]
-          : await providers.media.job({ kind, model: m, prompt, options: { seconds: units, aspect_ratio: options.aspect_ratio || options.aspect }, onProgress: p => db.prepare('UPDATE media_jobs SET progress = ? WHERE id = ?').run(Math.min(.99, p > 1 ? p / 100 : p), id) });
+        let out, cost = est.cost, list = est.list, source = 'media';
+        if (viaUpstream) {
+          const r = await p.image({ model: m, prompt, n: units });
+          out = r.outs[0]; source = 'upstream';
+          list = r.usage.cost != null ? r.usage.cost : catalog.imageListFromUsage(m, r.usage);
+          cost = catalog.withFee(list);
+        } else if (kind === 'image') {
+          out = (await p.image({ model: m, prompt, n: units, size: options.size }))[0];
+        } else {
+          out = await p.job({ kind, model: m, prompt, options: { seconds: units, aspect_ratio: options.aspect_ratio || options.aspect }, onProgress: v => db.prepare('UPDATE media_jobs SET progress = ? WHERE id = ?').run(Math.min(.99, v > 1 ? v / 100 : v), id) });
+        }
         mediaOut.set(id, { bytes: out.bytes, mime: out.mime, expires: Date.now() + 3600e3 });
-        const s = billing.settle(hold.id, cost, list, { model: m.name, kind, units, via, keyId, source: 'media' });
+        const s = billing.settle(hold.id, cost, list, { model: m.name, kind, units, via, keyId, source });
         upd.run('done', 1, Math.round(s.charged * 1e6), out.mime, null, id);
       } catch (e) {
         billing.release(hold.id);
@@ -209,15 +222,27 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
 
   app.post('/v1/images/generations', async c => {
     const { user, key } = requireKey(c);
-    if (!providers.media) throw fail(503, 'provider_not_configured', 'Images are not available on this server yet.');
     const b = z.object({ model: z.string(), prompt: z.string().min(1).max(4000), n: z.number().int().min(1).max(4).optional(), size: z.string().optional() }).parse(await body(c));
     const m = catalog.find(b.model); if (!m) throw fail(404, 'model_not_found', `There is no model called "${b.model}".`);
     if (m.kind !== 'image') throw fail(400, 'wrong_model_kind', `${m.name} is not an image model.`);
-    const n = b.n || 1, { cost, list } = catalog.estimate(m, n), hold = billing.hold(user.id, cost, { model: m.name, via: 'api' });
-    let outs;
-    try { outs = await providers.media.image({ model: m, prompt: b.prompt, n, size: b.size }); } catch (e) { billing.release(hold.id); throw fail(502, 'upstream_error', e.message); }
-    const per = cost / n, s = billing.settle(hold.id, per * outs.length, list / n * outs.length, { model: m.name, kind: 'image', units: outs.length, via: 'api', keyId: key.id, source: 'media' });
-    return c.json({ created: Math.floor(Date.now() / 1000), data: outs.map(o => ({ b64_json: o.bytes.toString('base64') })), glim: { cost: s.charged, list: list / n * outs.length, held: hold.amount } });
+    if (m.route === 'soon' || m.available === false) throw fail(503, 'coming_soon', `${m.name} is coming soon.`);
+    const p = providerFor(m, providers);
+    if (!p) throw fail(503, 'provider_not_configured', 'Images are not available on this server yet.');
+    const n = b.n || 1, viaUpstream = p.name === 'upstream';
+    const est = viaUpstream ? catalog.imageHold(m, undefined, n) : catalog.estimate(m, n);
+    const hold = billing.hold(user.id, est.cost, { model: m.name, via: 'api' });
+    let outs, cost, list;
+    try {
+      if (viaUpstream) {
+        const r = await p.image({ model: m, prompt: b.prompt, n });
+        outs = r.outs; list = r.usage.cost != null ? r.usage.cost : catalog.imageListFromUsage(m, r.usage); cost = catalog.withFee(list);
+      } else {
+        outs = await p.image({ model: m, prompt: b.prompt, n, size: b.size });
+        cost = est.cost / n * outs.length; list = est.list / n * outs.length;
+      }
+    } catch (e) { billing.release(hold.id); throw fail(502, 'upstream_error', e.message); }
+    const s = billing.settle(hold.id, cost, list, { model: m.name, kind: 'image', units: outs.length, via: 'api', keyId: key.id, source: viaUpstream ? 'upstream' : 'media' });
+    return c.json({ created: Math.floor(Date.now() / 1000), data: outs.map(o => ({ b64_json: o.bytes.toString('base64') })), glim: { cost: s.charged, list: Math.round(list * 1e6) / 1e6, held: hold.amount } });
   });
   for (const kind of ['video', 'music']) {
     const p = kind === 'video' ? 'videos' : 'music';
@@ -239,7 +264,7 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
     const jobs = [check('Gateway', async () => {}), check('Database', async () => db.prepare('SELECT 1').get())];
     if (providers.anthropic) jobs.push(check('Anthropic models', () => providers.anthropic.ping()));
     if (providers.upstream) jobs.push(check('Upstream models', () => providers.upstream.ping()));
-    if (providers.media) jobs.push(check('Image, video and music', () => providers.media.ping()));
+    if (providers.media) jobs.push(check('Media provider', () => providers.media.ping()));
     if (chainClient) jobs.push(check('Elysium RPC', () => chainClient.getBlockNumber()));
     const body = { components: await Promise.all(jobs), checkedAt: Date.now() };
     statusCache = { at: Date.now(), body };
@@ -251,7 +276,7 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
     const sweepsPaid = db.prepare('SELECT COUNT(*) n FROM sweeps WHERE paid > 0').get().n;
     const lastSnap = db.prepare('SELECT MAX(t) t FROM holder_snapshots').get().t;
     const holdersN = lastSnap ? db.prepare('SELECT COUNT(*) n FROM holder_snapshots WHERE t = ?').get(lastSnap).n : 0;
-    return c.json({ requests24h, sweepsPaid, holders: holdersN, avgBelowList: catalog.avgBelowList() });
+    return c.json({ requests24h, sweepsPaid, holders: holdersN, feePercent: catalog.feePercent(), avgBelowList: catalog.avgBelowList() });
   });
 
   // ---------- unknown API routes ----------

@@ -1,44 +1,91 @@
-/* Glim shared data: the model catalog and price helpers. Exposed as window.GlimData. */
+/* Glim shared data: the model catalog and price helpers. Exposed as window.GlimData.
+ *
+ * Real models only. Source: the OpenRouter models API (https://openrouter.ai/api/v1/models), checked on LIST_CHECKED;
+ * Claude prices are Anthropic's list prices, which OpenRouter passes through unchanged.
+ *   lin / lout  the maker's list price (USD per 1M tokens in / out; per image for image models)
+ *   pin / pout  what Glim charges: the list price plus the Glim fee (GLIM_FEE), rounded up to a millionth of a dollar
+ *   route       'anthropic' (official Anthropic API, falls back to OpenRouter when the server has no Anthropic key),
+ *               'upstream' (OpenRouter, by upstreamId) or 'soon' (listed, not purchasable yet)
+ * Image models: OpenRouter bills image output per token (img.image, USD per 1M image tokens). The per-image price shown
+ * is an estimate for one ~1024x1024 image (IMAGE_TOKENS output tokens); the server charges what the provider reports.
+ * The server reads this same file, so prices have one source. */
 (() => {
+const GLIM_FEE = 0.10;
+const PRICE_SOURCE = 'OpenRouter and Anthropic list prices';
+const LIST_CHECKED = '29 November 2026';
+const IMAGE_TOKENS = 1290;
 const M = [
-  ['Claude Opus 5.5', 'chat', 1.80, 9.00, 4, 20, 'Anthropic'], ['Claude Sonnet 5.5', 'chat', .90, 4.50, 2, 10, 'Anthropic'], ['Claude Fable 5', 'chat', 4.50, 22.50, 10, 50, 'Anthropic'],
-  ['Claude Fable 5.1', 'chat', 4.50, 22.50, 10, 50, 'Anthropic'], ['Claude Opus 4.8', 'chat', 2.25, 11.25, 5, 25, 'Anthropic'], ['Gemini 3.8 Flash', 'chat', .375, 1.875, .75, 3.75, 'Google'],
-  ['GPT 6.1 Sol', 'chat', 1, 5, 2, 10, 'OpenAI'], ['Grok 4.7', 'chat', 1, 3, 2, 6, 'xAI'], ['Kimi K3', 'chat', 2.824, 14.118, 3, 15, 'Moonshot'],
-  ['GPT 6.2 Astra', 'chat', 4, 20, 8, 40, 'OpenAI'], ['Gemini 4 Hydrogen', 'chat', .75, 3.75, 1.5, 7.5, 'Google'], ['GPT 6.1 Terra', 'chat', .5, 2.5, 1, 5, 'OpenAI'],
-  ['GLM 5.3', 'chat', .988, 3.106, 1.4, 4.4, 'Zhipu'], ['GLM 5.3 FlashX', 'chat', .261, .882, .37, 1.25, 'Zhipu'], ['Kimi K3.1 Pro Highspeed', 'chat', 2.824, 14.118, 4, 20, 'Moonshot'],
-  ['Claude Haiku 4.5', 'chat', .5, 2.5, 1, 5, 'Anthropic'], ['Claude Haiku 5.5', 'chat', .045, .225, .1, .5, 'Anthropic'], ['Claude Fable 5.2', 'chat', 3.6, 18, 8, 40, 'Anthropic'],
-  ['Claude Opus 5', 'chat', 2.25, 11.25, 5, 25, 'Anthropic'], ['Claude Sonnet 5', 'chat', .9, 4.5, 2, 10, 'Anthropic'], ['Gemini 4 Argon', 'chat', 1, 5, 2, 10, 'Google'],
-  ['GPT 6 Astra', 'chat', 5, 25, 10, 50, 'OpenAI'], ['DeepSeek V4.1 Flash', 'chat', .141, .559, .15, .6, 'DeepSeek'], ['GPT 6.2 Sol', 'chat', 1, 5, 2, 10, 'OpenAI'],
-  ['Kimi K3.1 Pro', 'chat', 1.412, 7.059, 2, 10, 'Moonshot'], ['Gemini 4 Neon', 'chat', 1.5, 7.5, 3, 15, 'Google'], ['Qwen 3.8 Max', 'chat', 1.412, 4.235, 2, 6, 'Alibaba'],
-  ['GLM 5.3 Flash', 'chat', .106, .353, .15, .5, 'Zhipu'], ['GLM 5.2', 'chat', .988, 3.106, 1.4, 4.4, 'Zhipu'],
-  ['Veo 3.1 Quality', 'video', .2, null, .4, null, 'Google'], ['Veo 3.1 Fast', 'video', .06, null, .12, null, 'Google'], ['Veo 3.1 Lite', 'video', .04, null, .08, null, 'Google'],
-  ['Nano Banana 2', 'image', .0471, null, .067, null, 'Google'], ['Nano Banana Pro', 'image', .106, null, .134, null, 'Google'], ['Kling 3.0', 'video', .159, null, .168, null, 'Kuaishou'],
-  ['Seedance 2.0', 'video', .256, null, null, null, 'ByteDance'], ['Suno', 'music', .075, null, null, null, 'Suno'], ['Grok Imagine Image 2.0', 'image', .0235, null, .04, null, 'xAI'],
-  ['Seedream 5.0 Pro', 'image', .0412, null, .045, null, 'ByteDance'], ['Kling 3.0 Omni', 'video', .133, null, .14, null, 'Kuaishou'], ['Kling 3.0 Turbo', 'video', .106, null, .112, null, 'Kuaishou'],
-  ['Seedance 2.0 Mini', 'video', .0482, null, .076, null, 'ByteDance'], ['MiniMax H3', 'video', .0765, null, .13, null, 'MiniMax'], ['MiniMax H3 768p', 'video', .0471, null, .08, null, 'MiniMax'],
-  ['Grok Imagine Video', 'video', .035, null, .05, null, 'xAI'], ['Grok Imagine Video 1.5', 'video', .05, null, .07, null, 'xAI'], ['Suno V6 Mini', 'music', .09, null, null, null, 'Suno'],
-  ['Suno V6 Wild', 'music', .12, null, null, null, 'Suno'], ['Nano Banana 2.1', 'image', .0503, null, .07, null, 'Google'], ['Hailuo Pro', 'video', .0812, null, .12, null, 'MiniMax'],
-  ['GPT Image 2.6 Flare', 'image', .02, null, .04, null, 'OpenAI'], ['Seedream 5.5', 'image', .0086, null, .012, null, 'ByteDance'], ['FLUX 3 Klein', 'image', .014, null, .02, null, 'Black Forest Labs'],
-  ['Seedance 2.5', 'video', .19, null, .27, null, 'ByteDance'], ['Wan 3.0', 'video', .07, null, .1, null, 'Alibaba'], ['PixVerse V6', 'video', .06, null, .09, null, 'PixVerse'],
-  ['Gemini Omni Video', 'video', .15, null, .3, null, 'Google'], ['MiniMax H3 Image', 'image', .01, null, .015, null, 'MiniMax'], ['Gemini Omni Flash 1.2', 'video', .045, null, .09, null, 'Google'],
-  ['HappyHorse 1.1', 'video', .08, null, .12, null, 'Alibaba'],
-].map(([name, kind, pin, pout, lin, lout, maker]) => ({ name, kind, pin, pout, lin, lout, maker, id: name.toLowerCase().replace(/ /g, '-'), off: lin ? Math.round((1 - pin / lin) * 100) : 0 }));
-const fmt = v => v == null ? '' : '$' + (v >= 1 ? v.toFixed(2) : v >= .1 ? v.toFixed(v * 1000 % 10 ? 3 : 2) : v.toFixed(v < .01 ? 4 : 4).replace(/0+$/, '').replace(/\.$/, ''));
-const unit = m => ({ chat: 'per 1M tokens, in / out', image: 'per image', video: 'per second', music: 'per song' })[m.kind];
-const priceStr = m => m.pout != null ? `${fmt(m.pin)} / ${fmt(m.pout)}` : fmt(m.pin);
-const listStr = m => m.lin == null ? 'No list price shown' : m.lout != null ? `${fmt(m.lin)} / ${fmt(m.lout)}` : fmt(m.lin);
-
-const SEALED = new Set(['GLM 5.3', 'Kimi K3', 'DeepSeek V4.1 Flash', 'Qwen 3.8 Max']);
+  { name: 'Claude Fable 5.2', kind: 'chat', maker: 'Anthropic', lin: 8.0, lout: 40.0, pin: 8.8, pout: 44.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-fable-5.2', anthropicId: 'claude-fable-5-2' },
+  { name: 'Claude Fable 5.1', kind: 'chat', maker: 'Anthropic', lin: 10.0, lout: 50.0, pin: 11.0, pout: 55.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-fable-5.1', anthropicId: 'claude-fable-5-1' },
+  { name: 'Claude Fable 5', kind: 'chat', maker: 'Anthropic', lin: 10.0, lout: 50.0, pin: 11.0, pout: 55.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-fable-5', anthropicId: 'claude-fable-5' },
+  { name: 'Claude Opus 5.5', kind: 'chat', maker: 'Anthropic', lin: 4.0, lout: 20.0, pin: 4.4, pout: 22.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-opus-5.5', anthropicId: 'claude-opus-5-5' },
+  { name: 'Claude Opus 5', kind: 'chat', maker: 'Anthropic', lin: 5.0, lout: 25.0, pin: 5.5, pout: 27.5, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-opus-5', anthropicId: 'claude-opus-5' },
+  { name: 'Claude Opus 4.8', kind: 'chat', maker: 'Anthropic', lin: 5.0, lout: 25.0, pin: 5.5, pout: 27.5, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-opus-4.8', anthropicId: 'claude-opus-4-8' },
+  { name: 'Claude Sonnet 5.5', kind: 'chat', maker: 'Anthropic', lin: 2.0, lout: 10.0, pin: 2.2, pout: 11.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-sonnet-5.5', anthropicId: 'claude-sonnet-5-5' },
+  { name: 'Claude Sonnet 5', kind: 'chat', maker: 'Anthropic', lin: 2.0, lout: 10.0, pin: 2.2, pout: 11.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-sonnet-5', anthropicId: 'claude-sonnet-5' },
+  { name: 'Claude Sonnet 4.6', kind: 'chat', maker: 'Anthropic', lin: 3.0, lout: 15.0, pin: 3.3, pout: 16.5, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-sonnet-4.6', anthropicId: 'claude-sonnet-4-6' },
+  { name: 'Claude Haiku 5.5', kind: 'chat', maker: 'Anthropic', lin: 0.1, lout: 0.5, pin: 0.11, pout: 0.55, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-haiku-5.5', anthropicId: 'claude-haiku-5-5' },
+  { name: 'Claude Haiku 4.5', kind: 'chat', maker: 'Anthropic', lin: 1.0, lout: 5.0, pin: 1.1, pout: 5.5, ctx: 200000, route: 'anthropic', upstreamId: 'anthropic/claude-haiku-4.5', anthropicId: 'claude-haiku-4-5' },
+  { name: 'GPT-6.2 Astra', kind: 'chat', maker: 'OpenAI', lin: 8.0, lout: 40.0, pin: 8.8, pout: 44.0, ctx: 1050000, route: 'upstream', upstreamId: 'openai/gpt-6.2-astra', anthropicId: null },
+  { name: 'GPT-6.2 Sol', kind: 'chat', maker: 'OpenAI', lin: 2.0, lout: 10.0, pin: 2.2, pout: 11.0, ctx: 1050000, route: 'upstream', upstreamId: 'openai/gpt-6.2-sol', anthropicId: null },
+  { name: 'GPT-6 Luna', kind: 'chat', maker: 'OpenAI', lin: 0.1, lout: 0.5, pin: 0.11, pout: 0.55, ctx: 1050000, route: 'upstream', upstreamId: 'openai/gpt-6-luna', anthropicId: null },
+  { name: 'Gemini 4 Neon', kind: 'chat', maker: 'Google', lin: 3.0, lout: 15.0, pin: 3.3, pout: 16.5, ctx: 1048576, route: 'upstream', upstreamId: 'google/gemini-4-neon', anthropicId: null },
+  { name: 'Gemini 4 Hydrogen', kind: 'chat', maker: 'Google', lin: 1.5, lout: 7.5, pin: 1.65, pout: 8.25, ctx: 1048576, route: 'upstream', upstreamId: 'google/gemini-4-hydrogen', anthropicId: null },
+  { name: 'Gemini 3.8 Flash', kind: 'chat', maker: 'Google', lin: 0.825, lout: 4.125, pin: 0.9075, pout: 4.5375, ctx: 1048576, route: 'upstream', upstreamId: 'google/gemini-3.8-flash', anthropicId: null },
+  { name: 'Grok 4.7', kind: 'chat', maker: 'xAI', lin: 2.0, lout: 6.0, pin: 2.2, pout: 6.6, ctx: 500000, route: 'upstream', upstreamId: 'x-ai/grok-4.7', anthropicId: null },
+  { name: 'Grok 4.20', kind: 'chat', maker: 'xAI', lin: 1.25, lout: 2.5, pin: 1.375, pout: 2.75, ctx: 2000000, route: 'upstream', upstreamId: 'x-ai/grok-4.20', anthropicId: null },
+  { name: 'DeepSeek V4 Pro', kind: 'chat', maker: 'DeepSeek', lin: 0.89, lout: 1.5069, pin: 0.979, pout: 1.65759, ctx: 1048576, route: 'upstream', upstreamId: 'deepseek/deepseek-v4-pro', anthropicId: null },
+  { name: 'DeepSeek V4.1 Flash', kind: 'chat', maker: 'DeepSeek', lin: 0.051, lout: 0.567, pin: 0.0561, pout: 0.6237, ctx: 1048576, route: 'upstream', upstreamId: 'deepseek/deepseek-v4.1-flash', anthropicId: null },
+  { name: 'Qwen4 Max', kind: 'chat', maker: 'Alibaba', lin: 1.425, lout: 4.275, pin: 1.5675, pout: 4.7025, ctx: 1000000, route: 'upstream', upstreamId: 'qwen/qwen4-max', anthropicId: null },
+  { name: 'Qwen3.8 Flash', kind: 'chat', maker: 'Alibaba', lin: 0.15, lout: 0.47, pin: 0.165, pout: 0.517, ctx: 1000000, route: 'upstream', upstreamId: 'qwen/qwen3.8-flash', anthropicId: null },
+  { name: 'Kimi K3.1 Pro', kind: 'chat', maker: 'Moonshot', lin: 0.253, lout: 8.8, pin: 0.2783, pout: 9.68, ctx: 1048576, route: 'upstream', upstreamId: 'moonshotai/kimi-k3.1-pro', anthropicId: null },
+  { name: 'Kimi K3', kind: 'chat', maker: 'Moonshot', lin: 0.192, lout: 16.0, pin: 0.2112, pout: 17.6, ctx: 1048576, route: 'upstream', upstreamId: 'moonshotai/kimi-k3', anthropicId: null },
+  { name: 'GLM 5.3 Prime', kind: 'chat', maker: 'Zhipu', lin: 1.68, lout: 5.28, pin: 1.848, pout: 5.808, ctx: 1000000, route: 'upstream', upstreamId: 'z-ai/glm-5.3-prime', anthropicId: null },
+  { name: 'GLM 5.3 Flash', kind: 'chat', maker: 'Zhipu', lin: 0.15, lout: 0.5, pin: 0.165, pout: 0.55, ctx: 1048576, route: 'upstream', upstreamId: 'z-ai/glm-5.3-flash', anthropicId: null },
+  { name: 'Mistral Large 4', kind: 'chat', maker: 'Mistral', lin: 0.7, lout: 2.1, pin: 0.77, pout: 2.31, ctx: 1048576, route: 'upstream', upstreamId: 'mistralai/mistral-large-4-0', anthropicId: null },
+  { name: 'Mistral Small 4', kind: 'chat', maker: 'Mistral', lin: 0.15, lout: 0.6, pin: 0.165, pout: 0.66, ctx: 262144, route: 'upstream', upstreamId: 'mistralai/mistral-small-2603', anthropicId: null },
+  { name: 'Llama 4 Maverick', kind: 'chat', maker: 'Meta', lin: 0.35, lout: 1.0, pin: 0.385, pout: 1.1, ctx: 524288, route: 'upstream', upstreamId: 'meta-llama/llama-4-maverick', anthropicId: null },
+  { name: 'Llama 4 Scout', kind: 'chat', maker: 'Meta', lin: 0.1, lout: 0.3, pin: 0.11, pout: 0.33, ctx: 1310720, route: 'upstream', upstreamId: 'meta-llama/llama-4-scout', anthropicId: null },
+  { name: 'MiniMax M3', kind: 'chat', maker: 'MiniMax', lin: 0.3, lout: 1.2, pin: 0.33, pout: 1.32, ctx: 1048576, route: 'upstream', upstreamId: 'minimax/minimax-m3', anthropicId: null },
+  { name: 'MiniMax M3.1 Flash', kind: 'chat', maker: 'MiniMax', lin: 0.075, lout: 0.3, pin: 0.0825, pout: 0.33, ctx: 1048576, route: 'upstream', upstreamId: 'minimax/minimax-m3.1-flash', anthropicId: null },
+  { name: 'Nano Banana 2.1', kind: 'image', maker: 'Google', lin: 0.0387, lout: null, pin: 0.04257, pout: null, ctx: null, route: 'upstream', upstreamId: 'google/gemini-nano-banana-2.1', anthropicId: null, img: { prompt: 1.5, text: 7.5, image: 30.0 } },
+  { name: 'Nano Banana 2', kind: 'image', maker: 'Google', lin: 0.0774, lout: null, pin: 0.08514, pout: null, ctx: null, route: 'upstream', upstreamId: 'google/gemini-3.1-flash-image', anthropicId: null, img: { prompt: 0.5, text: 3.0, image: 60.0 } },
+  { name: 'Nano Banana 2 Lite', kind: 'image', maker: 'Google', lin: 0.0387, lout: null, pin: 0.04257, pout: null, ctx: null, route: 'upstream', upstreamId: 'google/gemini-3.1-flash-lite-image', anthropicId: null, img: { prompt: 0.25, text: 1.5, image: 30.0 } },
+  { name: 'Nano Banana Pro', kind: 'image', maker: 'Google', lin: 0.1548, lout: null, pin: 0.17028, pout: null, ctx: null, route: 'upstream', upstreamId: 'google/gemini-3-pro-image', anthropicId: null, img: { prompt: 2.0, text: 12.0, image: 120.0 } },
+  { name: 'GPT-5.4 Image 2', kind: 'image', maker: 'OpenAI', lin: 0.0387, lout: null, pin: 0.04257, pout: null, ctx: null, route: 'upstream', upstreamId: 'openai/gpt-5.4-image-2', anthropicId: null, img: { prompt: 8.0, text: 15.0, image: 30.0 } },
+  { name: 'GPT-5 Image Mini', kind: 'image', maker: 'OpenAI', lin: 0.01032, lout: null, pin: 0.011352, pout: null, ctx: null, route: 'upstream', upstreamId: 'openai/gpt-5-image-mini', anthropicId: null, img: { prompt: 2.5, text: 2.0, image: 8.0 } },
+  { name: 'Veo 3.1', kind: 'video', maker: 'Google', lin: null, lout: null, pin: null, pout: null, ctx: null, route: 'soon', upstreamId: null, anthropicId: null },
+  { name: 'Kling 3.0', kind: 'video', maker: 'Kuaishou', lin: null, lout: null, pin: null, pout: null, ctx: null, route: 'soon', upstreamId: null, anthropicId: null },
+  { name: 'Suno V6', kind: 'music', maker: 'Suno', lin: null, lout: null, pin: null, pout: null, ctx: null, route: 'soon', upstreamId: null, anthropicId: null },
+];
 M.forEach(m => {
-  m.sealed = SEALED.has(m.name);
-  m.ctx = m.kind !== 'chat' ? null : m.maker === 'Anthropic' ? (m.name.includes('Haiku 4.5') ? 200000 : 1000000) : m.maker === 'Google' ? 1000000 : m.maker === 'OpenAI' ? 400000 : 256000;
-  // Anthropic API model id, e.g. "Claude Opus 5.5" -> "claude-opus-5-5"
-  m.anthropicId = m.maker === 'Anthropic' ? m.name.toLowerCase().replace(/[ .]/g, '-') : null;
+  m.id = m.name.toLowerCase().replace(/ /g, '-');
+  m.available = m.route !== 'soon';
+  m.soon = !m.available;
+  m.sealed = false;            // the Sealed tier is not running yet
+  m.off = 0;                   // legacy "% below list" field; Glim now charges the list price plus GLIM_FEE
+  m.fee = m.available ? Math.round(GLIM_FEE * 100) : 0;
 });
-const MAKERS = [['Anthropic', 10], ['Google', 12], ['OpenAI', 6], ['xAI', 4], ['DeepSeek', 1], ['Moonshot', 3], ['Alibaba', 3], ['Zhipu', 4], ['Kuaishou', 3], ['ByteDance', 5], ['Suno', 3], ['MiniMax', 4], ['Black Forest Labs', 1], ['PixVerse', 1]];
 const KC = { chat: 'var(--violet)', image: 'var(--pink)', video: 'var(--teal)', music: 'var(--orange)' };
 const KI = { chat: 'i-chat', image: 'i-image', video: 'i-video', music: 'i-music' };
+const fmt = v => v == null ? '' : '$' + (v >= 1 ? v.toFixed(2) : v >= .1 ? v.toFixed(v * 1000 % 10 ? 3 : 2) : v.toFixed(4).replace(/0+$/, '').replace(/\.$/, ''));
+const unit = m => ({ chat: 'per 1M tokens, in / out', image: 'per image (about)', video: 'per second', music: 'per song' })[m.kind];
+const priceStr = m => !m.available ? 'Coming soon' : m.pout != null ? `${fmt(m.pin)} / ${fmt(m.pout)}` : fmt(m.pin);
+const listStr = m => !m.available ? 'Not available yet' : m.lout != null ? `${fmt(m.lin)} / ${fmt(m.lout)}` : fmt(m.lin);
+const feeStr = m => m.available ? `+${Math.round(GLIM_FEE * 100)}% Glim fee` : 'Coming soon';
 const byName = n => M.find(m => m.name === n), byId = id => M.find(m => m.id === id);
 const usd = (v, d = 2) => '$' + Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: Math.max(d, v && Math.abs(v) < 0.01 ? 6 : d) });
-window.GlimData = { M, MAKERS, KC, KI, fmt, unit, priceStr, listStr, byName, byId, usd, LIST_CHECKED: '26 November 2026' };
+const makerCounts = list => Object.entries(list.reduce((a, m) => (a[m.maker] = (a[m.maker] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
+const AVAILABLE = M.filter(m => m.available);
+const MAKERS = makerCounts(AVAILABLE);
+const COUNTS = {
+  chat: AVAILABLE.filter(m => m.kind === 'chat').length,
+  image: AVAILABLE.filter(m => m.kind === 'image').length,
+  video: M.filter(m => m.kind === 'video').length,
+  music: M.filter(m => m.kind === 'music').length,
+  makers: MAKERS.length,
+  total: M.length,
+  available: AVAILABLE.length,
+};
+window.GlimData = { M, MAKERS, COUNTS, KC, KI, fmt, unit, priceStr, listStr, feeStr, byName, byId, usd, GLIM_FEE, PRICE_SOURCE, LIST_CHECKED, IMAGE_TOKENS };
 })();

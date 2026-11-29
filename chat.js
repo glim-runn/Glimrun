@@ -2,8 +2,8 @@
 (() => {
 const S = Glim.site, D = window.GlimData, store = S.store;
 const { $, $$, esc, uid, tokens, sha256 } = S.util;
-const CHAT_MODELS = D.M.filter(m => m.kind === 'chat');
-const MAKER_ORDER = ['Anthropic', 'OpenAI', 'Google', 'xAI', 'DeepSeek', 'Moonshot', 'Alibaba', 'Zhipu'];
+const CHAT_MODELS = D.M.filter(m => m.kind === 'chat' && m.available !== false);
+const MAKER_ORDER = ['Anthropic', 'OpenAI', 'Google', 'xAI', 'DeepSeek', 'Moonshot', 'Alibaba', 'Zhipu', 'Mistral', 'Meta', 'MiniMax'];
 const SRC = { demo: 'demo reply', anthropic: 'Anthropic', openai: 'your endpoint' };
 const shell = $('#shell'), view = $('#view');
 const st = () => store.get();
@@ -13,7 +13,7 @@ let curId = sessionStorage.getItem('glim.chat.cur') || null;
 let draftModel = st().settings.defaultModel || 'Claude Sonnet 5.5';
 let abort = null, busy = false;
 let studioKind = 'image', galFilter = 'all';
-const studioOpt = { image: { model: 'Nano Banana 2' }, video: { model: 'Veo 3.1 Fast', seconds: 8, aspect: '16:9' }, music: { model: 'Suno', seconds: 30 } };
+const studioOpt = { image: { model: 'Nano Banana 2' }, video: { model: 'Veo 3.1', seconds: 8, aspect: '16:9' }, music: { model: 'Suno V6', seconds: 30 } };
 let agent = { task: '', model: draftModel, steps: [], phase: 'idle', planCost: 0 };
 let studioJob = null; // {phase, pct, held, kind, url, blob, prompt, model, error}
 let pending = null;   // first-load URL params
@@ -27,7 +27,8 @@ const setCur = id => { curId = id; id ? sessionStorage.setItem('glim.chat.cur', 
 const save = () => store.save();
 const closeSide = () => shell.classList.remove('side-open');
 const burger = `<button class="icon-btn burger" data-burger aria-label="Chats"><svg><use href="#i-menu"/></svg></button>`;
-const priceLabel = m => m.kind === 'chat' ? `${D.fmt(m.pin)} / ${D.fmt(m.pout)}` : D.fmt(m.pin);
+const priceLabel = m => m.available === false ? 'Coming soon' : m.kind === 'chat' ? `${D.fmt(m.pin)} / ${D.fmt(m.pout)}` : D.fmt(m.pin);
+const feeLabel = m => (D.feeStr ? D.feeStr(m) : '+10% Glim fee');
 
 // ---------- markdown (escape first, then format) ----------
 const KW = 'const|let|var|function|return|if|else|elif|for|while|import|from|export|default|class|new|await|async|try|catch|except|finally|def|in|of|true|false|null|undefined|None|True|False|self|this|print|lambda|with|as|yield|raise|throw|public|private|static|void|int|string|fn|pub|use|mut|impl|struct|type|interface|package|func|go|defer';
@@ -159,10 +160,10 @@ function openPicker(wrap, current, onPick) {
   const list = $('.mp-list', pop), input = $('input', pop);
   const draw = () => {
     const q = input.value.trim().toLowerCase();
-    const items = CHAT_MODELS.filter(m => !q || (m.name + ' ' + m.maker).toLowerCase().includes(q) || (q === 'sealed' && m.sealed));
+    const items = CHAT_MODELS.filter(m => !q || (m.name + ' ' + m.maker).toLowerCase().includes(q) );
     const makers = [...new Set(items.map(m => m.maker))].sort((a, b) => (MAKER_ORDER.indexOf(a) + 99) % 99 - (MAKER_ORDER.indexOf(b) + 99) % 99);
     list.innerHTML = makers.map(mk => `<div class="mp-g">${mk}</div>` + items.filter(m => m.maker === mk).map(m =>
-      `<button class="mp-it${m.name === current ? ' on' : ''}" data-pick="${esc(m.name)}"><b>${esc(m.name)} ${m.sealed ? '<span class="badge sealed">Sealed</span>' : '<span class="badge anon">Anonymized</span>'}</b><span class="p">${priceLabel(m)}</span><small>${m.off ? `${m.off}% below list` : 'at list'} · per 1M tokens, in / out</small><s>${D.listStr(m)}</s></button>`).join('')).join('') || '<div class="hist-empty">No model matches.</div>';
+      `<button class="mp-it${m.name === current ? ' on' : ''}" data-pick="${esc(m.name)}"><b>${esc(m.name)} <span class="badge anon">Anonymized</span></b><span class="p">${priceLabel(m)}</span><small>${feeLabel(m)} · per 1M tokens, in / out</small><s>list ${D.listStr(m)}</s></button>`).join('')).join('') || '<div class="hist-empty">No model matches.</div>';
   };
   draw(); input.focus();
   input.addEventListener('input', draw);
@@ -199,7 +200,7 @@ function renderChat() {
 function renderChatTop() {
   const top = $('#ctop'); if (!top) return;
   const c = curChat(), name = chatModel(), m = modelOf(name);
-  top.innerHTML = `${burger}${pickerHTML(name)}${m.sealed ? '<span class="badge sealed">Sealed</span>' : '<span class="badge anon">Anonymized</span>'}${srcChip(name)}<span class="spacer"></span>
+  top.innerHTML = `${burger}${pickerHTML(name)}<span class="badge anon">Anonymized</span>${srcChip(name)}<span class="spacer"></span>
     ${c ? `<span class="muted mono hide-sm" style="font-size:11px">${D.usd(c.messages.reduce((n, x) => n + (x.meta?.cost || 0), 0), 4)} this chat</span>` : ''}
     <button class="icon-btn" id="csettings" aria-label="Chat settings" title="Chat settings"><svg><use href="#i-gear"/></svg></button>`;
   $('[data-mp]', top).onclick = () => openPicker($('#mp', top), name, n => { const ch = curChat(); if (ch) { ch.model = n; save(); } else draftModel = n; renderChatTop(); updateEstimate(); });
@@ -244,7 +245,7 @@ function msgHTML(c, msg, idx) {
   }
   const mt = msg.meta || {}, m = modelOf(mt.model || c.model);
   return `<div class="m-ai" data-i="${idx}">
-    <div class="who"><span class="sq"></span><span class="mn">${esc(mt.model || c.model)}</span>${m.sealed ? '<span class="badge sealed">Sealed</span>' : '<span class="badge anon">Anonymized</span>'}${mt.t ? `<span>· ${new Date(mt.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
+    <div class="who"><span class="sq"></span><span class="mn">${esc(mt.model || c.model)}</span><span class="badge anon">Anonymized</span>${mt.t ? `<span>· ${new Date(mt.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
     <div class="md">${md(msg.content)}</div>
     <div class="m-foot">${mt.cost != null ? `<span class="receipt">charged ${usd(mt.cost, 6)}, list ${usd(mt.list, 6)}</span>` : ''}
       ${mt.in != null ? `<span class="meta">${mt.in.toLocaleString()} in · ${mt.out.toLocaleString()} out · ${SRC[mt.source] || mt.source}</span>` : ''}
@@ -325,7 +326,7 @@ async function runReply(c) {
   const box = $('#msgs');
   const m = modelOf(c.model);
   const el = document.createElement('div'); el.className = 'm-ai';
-  el.innerHTML = `<div class="who"><span class="sq"></span><span class="mn">${esc(m.name)}</span>${m.sealed ? '<span class="badge sealed">Sealed</span>' : '<span class="badge anon">Anonymized</span>'}<span>· holding the worst case…</span></div><div class="md"><span class="caret"></span></div>`;
+  el.innerHTML = `<div class="who"><span class="sq"></span><span class="mn">${esc(m.name)}</span><span class="badge anon">Anonymized</span><span>· holding the worst case…</span></div><div class="md"><span class="caret"></span></div>`;
   box.appendChild(el); scrollDown(true);
   abort = new AbortController(); setBusy(true); renderMsgsActs(false);
   const body = $('.md', el);
@@ -462,23 +463,25 @@ async function runAgent() {
 const KIND = { image: ['Image', 'var(--pink)', 'i-image'], video: ['Video', 'var(--teal)', 'i-video'], music: ['Music', 'var(--orange)', 'i-music'] };
 const DIMS = { '16:9': [640, 360], '9:16': [360, 640], '1:1': [480, 480] };
 function studioUnits(kind) { const o = studioOpt[kind]; return kind === 'video' ? o.seconds : 1; }
-function studioPrice(kind) { const m = D.byName(studioOpt[kind].model), u = studioUnits(kind); return { cost: m.pin * u, list: (m.lin ?? m.pin) * u, units: u, m }; }
+function studioPrice(kind) { const m = D.byName(studioOpt[kind].model) || D.M.find(x => x.kind === kind), u = studioUnits(kind); return { cost: (m.pin || 0) * u, list: (m.lin ?? m.pin ?? 0) * u, units: u, m, soon: m.available === false }; }
+const kindSoon = k => !D.M.some(m => m.kind === k && m.available !== false);
 function renderStudio(keepPrompt) {
   const k = studioKind, [label, col] = KIND[k], o = studioOpt[k], p = studioPrice(k);
   const prompt = keepPrompt ?? ($('#st-prompt')?.value || '');
   const job = studioJob, jobBusy = job && (job.phase === 'held' || job.phase === 'gen');
-  const models = D.M.filter(m => m.kind === k);
+  const models = D.M.filter(m => m.kind === k), soonK = kindSoon(k);
   view.innerHTML = `<div class="view"><div class="vtop">${burger}<h2>Studio</h2><div class="seg" id="st-tabs">${Object.entries(KIND).map(([kk, [l, c, ic]]) => `<button class="${kk === k ? 'on' : ''}" data-k="${kk}"><svg style="width:12px;height:12px;color:${c}"><use href="#${ic}"/></svg>${l}</button>`).join('')}</div><span class="spacer"></span></div>
   <div class="scroll"><div class="pad" style="max-width:1180px">
     <div class="vh"><h1>${k === 'image' ? 'Images' : k === 'video' ? 'Clips' : 'Songs'}, priced before you press generate</h1><p>You see what it costs first, the amount is held while the job runs, and you pay only for what actually arrives. Everything is saved to this browser.</p></div>
     <div class="st-grid" style="--k:${col}">
       <div class="st-form">
         <label class="field" style="margin:0"><span>Prompt</span><textarea class="inp" id="st-prompt" placeholder="${k === 'image' ? 'A lighthouse on a basalt cliff at dusk, long exposure, soft fog over the water' : k === 'video' ? 'A slow dolly shot along a row of server racks, status lights blinking in the dark' : 'A calm piano piece with a soft synth pad, slow tempo, late at night'}">${esc(prompt)}</textarea></label>
-        <label class="field" style="margin:0"><span>Model</span><select class="inp" id="st-model">${models.map(m => `<option value="${esc(m.name)}" ${m.name === o.model ? 'selected' : ''}>${esc(m.name)} · ${D.fmt(m.pin)} ${D.unit(m)}${m.off ? ` · ${m.off}% below list` : ''}</option>`).join('')}</select></label>
-        ${k === 'video' ? `<div class="opt-row"><span>Length</span>${[4, 8].map(s => `<button class="opt${o.seconds === s ? ' on' : ''}" data-sec="${s}">${s} seconds</button>`).join('')}</div><div class="opt-row"><span>Shape</span>${Object.keys(DIMS).map(r => `<button class="opt${o.aspect === r ? ' on' : ''}" data-asp="${r}">${r.replace(':', ' by ')}</button>`).join('')}</div>` : ''}
-        ${k === 'music' ? `<div class="opt-row"><span>Length</span>${[15, 30].map(s => `<button class="opt${o.seconds === s ? ' on' : ''}" data-msec="${s}">${s} seconds</button>`).join('')}</div>` : ''}
-        <div class="st-price"><div><b>${usd(p.cost)}</b><s>${p.m.lin != null ? usd(p.list) : ''}</s><small>${k === 'video' ? `${p.units} seconds at ${D.fmt(p.m.pin)} a second` : k === 'image' ? 'for one image' : 'for one song'} · held, then settled</small></div>
-          <button class="btn primary" id="st-gen" ${jobBusy ? 'disabled' : ''}>${jobBusy ? 'Generating…' : `Generate · ${usd(p.cost)}`}</button></div>
+        <label class="field" style="margin:0"><span>Model</span><select class="inp" id="st-model" ${soonK ? 'disabled' : ''}>${models.map(m => `<option value="${esc(m.name)}" ${m.name === o.model ? 'selected' : ''}>${esc(m.name)} · ${m.available === false ? 'coming soon' : `${D.fmt(m.pin)} ${D.unit(m)} · list ${D.fmt(m.lin)} · ${feeLabel(m)}`}</option>`).join('')}</select></label>
+        ${soonK ? `<div class="st-soon"><span class="chip soon">Coming soon</span><p>${k === 'video' ? 'Video' : 'Music'} on Glim is coming soon. Nothing is held or charged here until a ${k === 'video' ? 'video' : 'music'} provider is connected; images and chat work today.</p></div>` : ''}
+        ${!soonK && k === 'video' ? `<div class="opt-row"><span>Length</span>${[4, 8].map(s => `<button class="opt${o.seconds === s ? ' on' : ''}" data-sec="${s}">${s} seconds</button>`).join('')}</div><div class="opt-row"><span>Shape</span>${Object.keys(DIMS).map(r => `<button class="opt${o.aspect === r ? ' on' : ''}" data-asp="${r}">${r.replace(':', ' by ')}</button>`).join('')}</div>` : ''}
+        ${!soonK && k === 'music' ? `<div class="opt-row"><span>Length</span>${[15, 30].map(s => `<button class="opt${o.seconds === s ? ' on' : ''}" data-msec="${s}">${s} seconds</button>`).join('')}</div>` : ''}
+        ${soonK ? '<div class="st-price"><div><b>Coming soon</b><small>not available yet</small></div><button class="btn primary" id="st-gen" disabled>Coming soon</button></div>' : `<div class="st-price"><div><b>${usd(p.cost)}</b><s>${p.m.lin != null ? usd(p.list) : ''}</s><small>${k === 'image' ? `about one image, list ${D.fmt(p.m.lin)} ${feeLabel(p.m)}${S.live?.enabled ? '; charged what the provider reports' : ''}` : k === 'video' ? `${p.units} seconds` : 'for one song'} · held, then settled</small></div>
+          <button class="btn primary" id="st-gen" ${jobBusy ? 'disabled' : ''}>${jobBusy ? 'Generating…' : `Generate · ${usd(p.cost)}`}</button></div>`}
         ${job?.error ? `<p class="err">${esc(job.error)}</p>` : ''}
         ${job?.error && /balance/i.test(job.error) && st().wallet?.kind === 'demo' ? '<button class="btn sm" data-demo style="align-self:flex-start">Add $5.00 demo credit</button>' : ''}
       </div>
@@ -493,7 +496,7 @@ function renderStudio(keepPrompt) {
     <div class="gal" id="gal"><div class="empty" style="grid-column:1/-1">Loading…</div></div>
   </div></div></div>`;
   $('#st-tabs').onclick = e => { const b = e.target.closest('[data-k]'); if (b && !jobBusy) { studioKind = b.dataset.k; if (studioJob?.phase !== 'gen') studioJob = null; renderStudio(''); } };
-  $('#st-model').onchange = e => { o.model = e.target.value; renderStudio(); };
+  if (!soonK) $('#st-model').onchange = e => { o.model = e.target.value; renderStudio(); };
   $('#gal-f').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { galFilter = b.dataset.f; $$('#gal-f button').forEach(x => x.classList.toggle('on', x === b)); renderGallery(); } };
   if (job?.kind === 'video' && job.phase === 'gen' && job.canvas) $('#st-prev').appendChild(job.canvas);
   const ph = $('#st-ph'); if (ph) Glim.media.drawScene(ph.getContext('2d'), 400, 240, prompt || 'night sky over mountains', performance.now() / 1000);
@@ -523,6 +526,7 @@ async function endpointImage(prompt, m) {
 }
 async function generate() {
   const kind = studioKind, prompt = $('#st-prompt').value.trim();
+  if (kindSoon(kind)) { S.ui.toast(`${KIND[kind][0]} is coming soon.`); return; }
   if (!prompt) { $('#st-prompt').focus(); S.ui.toast('Write a prompt first'); return; }
   if (!(await ensureWallet())) return;
   const p = studioPrice(kind), o = studioOpt[kind];
@@ -734,6 +738,6 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h &
     if (q) pending = 'chat';
   }
   if (p.toString()) history.replaceState(null, '', location.pathname + '#' + mode);
-  if (pending === 'chat') send(q); else if (pending === 'studio') generate();
+  if (pending === 'chat') send(q); else if (pending === 'studio' && !kindSoon(studioKind)) generate();
 })();
 })();

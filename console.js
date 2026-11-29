@@ -158,10 +158,10 @@ function spendChart(rows, days = 30) {
 function usageTable(rows, limit) {
   if (!rows.length) return `<div class="empty">No calls yet. Run one in the <a href="#playground" style="color:var(--text)">Playground</a> or in <a href="chat.html" style="color:var(--text)">Glim Chat</a>.</div>`;
   const list = [...rows].sort((a, b) => b.t - a.t).slice(0, limit || rows.length);
-  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Model</th><th>Kind</th><th class="num">In / out</th><th class="num">Cost</th><th class="num">At list</th><th class="num">Saved</th><th>Via</th><th>Source</th></tr></thead><tbody>
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Model</th><th>Kind</th><th class="num">In / out</th><th class="num">Cost</th><th class="num">At list</th><th class="num">Glim fee</th><th>Via</th><th>Source</th></tr></thead><tbody>
   ${list.map(r => `<tr><td class="muted" style="white-space:nowrap">${when(r.t)}</td><td style="white-space:nowrap">${kindIcon(r.kind || 'chat')} ${esc(r.model)}</td><td>${esc(r.kind || 'chat')}</td>
   <td class="num">${r.kind === 'chat' || !r.kind ? `${(r.in || 0).toLocaleString()} / ${(r.out || 0).toLocaleString()}` : `${r.units ?? r.in ?? 1} ${r.kind === 'video' ? 's' : '×'}`}</td>
-  <td class="num">${money(r.cost, 6)}</td><td class="num muted">${money(r.list, 6)}</td><td class="num t-violet">${money((r.list || 0) - (r.cost || 0), 6)}</td><td>${esc(r.via || 'chat')}</td><td><span class="pill${r.source === 'demo' ? '' : ' live'}">${esc(r.source || 'demo')}</span></td></tr>`).join('')}
+  <td class="num">${money(r.cost, 6)}</td><td class="num muted">${money(r.list, 6)}</td><td class="num muted">${money((r.cost || 0) - (r.list || 0), 6)}</td><td>${esc(r.via || 'chat')}</td><td><span class="pill${r.source === 'demo' ? '' : ' live'}">${esc(r.source || 'demo')}</span></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function overview() {
@@ -173,7 +173,7 @@ function overview() {
       <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-live="bal2">${money(s.balance, 2)}</b><div class="sub">USDC, spendable on any model</div></div>
       <div class="card kpi" style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">next sweep in <span data-sweep>${nextSweep()}</span></div></div>
       <div class="card kpi" style="--k:var(--violet)"><small>Spend this month</small><b>${money(spend, 4)}</b><div class="sub"><s>${money(list, 4)}</s> at list price</div></div>
-      <div class="card kpi" style="--k:var(--teal)"><small>Saved this month</small><b class="t-teal">${money(list - spend, 4)}</b><div class="sub">${list ? Math.round((1 - spend / list) * 100) : 0}% below list, ${mrows.length} call${mrows.length === 1 ? '' : 's'}</div></div>
+      <div class="card kpi" style="--k:var(--teal)"><small>Glim fee this month</small><b>${money(spend - list, 4)}</b><div class="sub">+${Math.round((D.GLIM_FEE || .1) * 100)}% over list, ${mrows.length} call${mrows.length === 1 ? '' : 's'}</div></div>
     </div>
     <div class="box"><div class="panel-h"><span>Spend, last 30 days</span><span class="legend"><span><i style="background:var(--violet)"></i>on Glim</span><span><i style="background:var(--line-2)"></i>at list price</span></span></div><div class="panel-b">${spendChart(recent)}</div></div>
     <div class="grid-2" style="margin-bottom:10px">
@@ -184,7 +184,7 @@ function overview() {
       </div></div>
       <div class="box" style="margin:0"><div class="panel-h"><span>Quick links</span></div><div class="panel-b" style="display:grid;gap:8px">
         <a class="agent-step" href="#billing">${icon('i-wallet')}Top up with USDC<span class="p" style="color:var(--text-3)">${money(s.balance, 2)}</span></a>
-        <a class="agent-step" href="#models">${icon('i-search')}Browse ${D.M.length} models<span class="p" style="color:var(--text-3)">up to 55% below list</span></a>
+        <a class="agent-step" href="#models">${icon('i-search')}Browse ${D.M.filter(m => m.available !== false).length} models<span class="p" style="color:var(--text-3)">list price +${Math.round((D.GLIM_FEE || .1) * 100)}%</span></a>
         <a class="agent-step" href="#credit">${icon('i-coin')}Holder Credit<span class="p">${s.holdings >= 20 ? 'eligible' : 'hold $20+'}</span></a>
         <a class="agent-step" href="chat.html">${icon('i-chat')}Open Glim Chat<span class="p" style="color:var(--text-3)">↗</span></a>
       </div></div>
@@ -253,7 +253,7 @@ function usage() {
   };
   const draw = () => {
     const rows = filtered(), cost = sumBy(rows, r => r.cost), list = sumBy(rows, r => r.list);
-    $('[data-tot]', view).innerHTML = `<div class="card kpi"><small>Calls</small><b>${rows.length.toLocaleString()}</b></div><div class="card kpi" style="--k:var(--violet)"><small>Spent on Glim</small><b>${money(cost, 4)}</b></div><div class="card kpi" style="--k:var(--line-2)"><small>At list price</small><b class="muted">${money(list, 4)}</b></div><div class="card kpi" style="--k:var(--teal)"><small>Saved</small><b class="t-teal">${money(list - cost, 4)}</b></div>`;
+    $('[data-tot]', view).innerHTML = `<div class="card kpi"><small>Calls</small><b>${rows.length.toLocaleString()}</b></div><div class="card kpi" style="--k:var(--violet)"><small>Spent on Glim</small><b>${money(cost, 4)}</b></div><div class="card kpi" style="--k:var(--line-2)"><small>At list price</small><b class="muted">${money(list, 4)}</b></div><div class="card kpi" style="--k:var(--teal)"><small>Glim fee</small><b>${money(cost - list, 4)}</b></div>`;
     const range = +$('[data-f=range]', view).value;
     $('[data-chart]', view).innerHTML = `<div class="panel-h"><span>Spend by day</span><span class="legend"><span><i style="background:var(--violet)"></i>on Glim</span><span><i style="background:var(--line-2)"></i>at list</span></span></div><div class="panel-b">${spendChart(rows, range === 1 ? 2 : range === 7 ? 7 : 30)}</div>`;
     $('[data-table]', view).innerHTML = usageTable(rows);
@@ -348,22 +348,23 @@ function billingView() {
 }
 
 // ---------- models ----------
-let mFilter = { q: '', kind: '', maker: '', tier: '' };
+let mFilter = { q: '', kind: '', maker: '', tier: '' }; // tier: '' | 'available' | 'soon'
 function models() {
   const makers = [...new Set(D.M.map(m => m.maker))].sort();
-  view.innerHTML = `<div class="cv">${head('Models', `${D.M.length} models from ${makers.length} makers on one key, each priced beside the list price its maker publishes (checked ${D.LIST_CHECKED}).`, `<a class="btn sm" href="pricing.html">Pricing page ↗</a>`)}
+  const avail = D.M.filter(m => m.available !== false).length, feePct = Math.round((D.GLIM_FEE || .1) * 100);
+  view.innerHTML = `<div class="cv">${head('Models', `${avail} models from ${makers.length} makers on one key. Each is priced at its list price plus a ${feePct}% Glim fee, shown side by side (${D.PRICE_SOURCE || 'list prices'}, checked ${D.LIST_CHECKED}).`, `<a class="btn sm" href="pricing.html">Pricing page ↗</a>`)}
     <div class="filters-row">
       <input class="inp grow" data-mf="q" placeholder="Search models" value="${esc(mFilter.q)}">
       <select class="inp" data-mf="kind"><option value="">All kinds</option>${['chat', 'image', 'video', 'music'].map(k => `<option ${mFilter.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
       <select class="inp" data-mf="maker"><option value="">All makers</option>${makers.map(k => `<option ${mFilter.maker === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
-      <select class="inp" data-mf="tier"><option value="">Anonymized and Sealed</option><option value="sealed" ${mFilter.tier === 'sealed' ? 'selected' : ''}>Sealed only</option></select>
+      <select class="inp" data-mf="tier"><option value="">Available and coming soon</option><option value="available" ${mFilter.tier === 'available' ? 'selected' : ''}>Available now</option><option value="soon" ${mFilter.tier === 'soon' ? 'selected' : ''}>Coming soon</option></select>
     </div><div data-mt></div></div>`;
   const draw = () => {
     const q = mFilter.q.toLowerCase();
-    const list = D.M.filter(m => (!q || (m.name + m.maker + m.id).toLowerCase().includes(q)) && (!mFilter.kind || m.kind === mFilter.kind) && (!mFilter.maker || m.maker === mFilter.maker) && (!mFilter.tier || m.sealed));
-    $('[data-mt]', view).innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>Maker</th><th>Kind</th><th class="num">Glim price</th><th class="num">List price</th><th class="num">Below list</th><th class="num">Context</th><th>Tier</th></tr></thead><tbody>
-      ${list.map(m => `<tr data-open="${m.id}"><td class="click" style="white-space:nowrap">${kindIcon(m.kind)} <a href="#models/${m.id}">${esc(m.name)}</a></td><td class="muted">${m.maker}</td><td>${m.kind}</td><td class="num">${D.priceStr(m)}</td><td class="num muted"><s>${m.lin == null ? '—' : D.listStr(m)}</s></td><td class="num t-violet">${m.off ? '-' + m.off + '%' : '—'}</td><td class="num muted">${m.ctx ? (m.ctx / 1000).toLocaleString() + 'K' : '—'}</td><td>${m.sealed ? '<span class="pill sealed">Sealed</span>' : '<span class="pill">Anonymized</span>'}</td></tr>`).join('')}
-      </tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">Prices are ${'per 1M tokens in / out'} for chat, per image, per second of video and per song. ${list.length} of ${D.M.length} shown.</p>` : '<div class="empty">No model matches.</div>';
+    const list = D.M.filter(m => (!q || (m.name + m.maker + m.id).toLowerCase().includes(q)) && (!mFilter.kind || m.kind === mFilter.kind) && (!mFilter.maker || m.maker === mFilter.maker) && (!mFilter.tier || (mFilter.tier === 'soon') === (m.available === false)));
+    $('[data-mt]', view).innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Model</th><th>Maker</th><th>Kind</th><th class="num">Glim price</th><th class="num">List price</th><th class="num">Glim fee</th><th class="num">Context</th><th>Status</th></tr></thead><tbody>
+      ${list.map(m => `<tr data-open="${m.id}"><td class="click" style="white-space:nowrap">${kindIcon(m.kind)} <a href="#models/${m.id}">${esc(m.name)}</a></td><td class="muted">${m.maker}</td><td>${m.kind}</td><td class="num">${D.priceStr(m)}</td><td class="num muted"><s>${m.lin == null ? '—' : D.listStr(m)}</s></td><td class="num muted">${m.available === false ? '—' : '+' + m.fee + '%'}</td><td class="num muted">${m.ctx ? (m.ctx / 1000).toLocaleString() + 'K' : '—'}</td><td>${m.available === false ? '<span class="pill warn">Coming soon</span>' : '<span class="pill live">Available</span>'}</td></tr>`).join('')}
+      </tbody></table></div><p class="muted" style="font-size:12px;margin-top:10px">Chat prices are per 1M tokens in / out; image prices are an estimate for one image, billed by what the provider reports. ${list.length} of ${D.M.length} shown.</p>` : '<div class="empty">No model matches.</div>';
   };
   $$('[data-mf]', view).forEach(el => el.oninput = () => { mFilter[el.dataset.mf] = el.value; draw(); });
   $('[data-mt]', view).onclick = e => { const tr = e.target.closest('[data-open]'); if (tr && !e.target.closest('a')) location.hash = 'models/' + tr.dataset.open; };
@@ -372,21 +373,26 @@ function models() {
 function modelDetail(id) {
   const m = D.byId(id);
   if (!m) { view.innerHTML = `<div class="cv">${head('Model not found', `No model has the id <span class="mono">${esc(id)}</span>.`, '<a class="btn sm" href="#models">All models</a>')}</div>`; return; }
-  const chat = m.kind === 'chat', pct = m.lin ? Math.round(m.pin / m.lin * 100) : 100;
-  view.innerHTML = `<div class="cv">${head(`<span class="mtitle">${kindIcon(m.kind).replace('width:12px;height:12px', 'width:24px;height:24px')}${esc(m.name)}</span>`, `${m.maker} · ${m.kind} · ${m.sealed ? 'Sealed: runs in attested hardware, unreadable to the host and to Glim' : 'Anonymized: reaches the host under one pooled key, with your identity removed'}`,
+  const chat = m.kind === 'chat', soon = m.available === false, feePct = Math.round((D.GLIM_FEE || .1) * 100);
+  if (soon) {
+    view.innerHTML = `<div class="cv">${head(`<span class="mtitle">${kindIcon(m.kind).replace('width:12px;height:12px', 'width:24px;height:24px')}${esc(m.name)}</span>`, `${m.maker} · ${m.kind} · coming soon`, '<a class="btn sm" href="#models">← All models</a>')}
+      <div class="card"><span class="pill warn">Coming soon</span><p style="margin-top:12px">${esc(m.name)} is not available on Glim yet. ${m.kind === 'video' ? 'Video' : 'Music'} needs a media provider, which is not connected. Nothing can be bought or charged for it until then.</p></div></div>`;
+    return;
+  }
+  view.innerHTML = `<div class="cv">${head(`<span class="mtitle">${kindIcon(m.kind).replace('width:12px;height:12px', 'width:24px;height:24px')}${esc(m.name)}</span>`, `${m.maker} · ${m.kind} · Anonymized: reaches the host under one pooled key, with your identity removed`,
     `<a class="btn sm" href="#models">← All models</a>${chat ? `<a class="btn sm" href="#playground" data-pg>${icon('i-play')}Try in Playground</a>` : ''}<a class="btn sm primary" href="chat.html?model=${encodeURIComponent(m.name)}">${icon('i-chat')}Try in Glim Chat</a>`)}
     <div class="grid-3" style="margin-bottom:10px">
       <div class="card"><small class="muted" style="font-size:12px">Model id</small><div class="idbox" style="margin:10px 0 14px"><span>${m.id}</span><button data-cid>Copy id</button></div>
         <div class="kv">Maker <b>${m.maker}</b></div><div class="kv">${chat ? 'Context window' : 'Output'} <b>${chat ? m.ctx.toLocaleString() + ' tokens' : D.unit(m).replace('per ', 'billed per ')}</b></div>
-        <div class="kv">Runs as <b>${chat ? 'a streaming chat call' : 'a held, then settled job'}</b></div><div class="kv">Privacy <b>${m.sealed ? 'Sealed' : 'Anonymized'}</b></div></div>
+        <div class="kv">Runs as <b>${chat ? 'a streaming chat call' : 'a held, then settled job'}</b></div><div class="kv">Privacy <b>Anonymized</b></div></div>
       <div class="card"><small class="muted" style="font-size:12px"><span class="sq t-lime" style="width:6px;height:6px"></span> Live price</small><div class="big-price" style="margin-top:8px">${D.priceStr(m)}</div>
-        <div class="muted" style="font-size:13px"><s>${D.listStr(m)}</s> · ${D.unit(m)}</div>
-        <div class="meter2"><em style="width:${pct}%"></em></div><div style="display:flex;justify-content:space-between;font-size:12px"><span class="t-violet">you pay ${pct}%</span><span class="muted">you save ${100 - pct}%</span></div>
-        <p class="muted" style="font-size:12px;margin-top:14px">List price checked ${D.LIST_CHECKED} on the maker's own page.</p></div>
+        <div class="muted" style="font-size:13px">list ${D.listStr(m)} · ${D.unit(m)}</div>
+        <div class="kv" style="margin-top:12px">List price <b>${D.listStr(m)}</b></div><div class="kv">Glim fee <b>+${feePct}%</b></div><div class="kv">You pay <b>${D.priceStr(m)}</b></div>
+        <p class="muted" style="font-size:12px;margin-top:14px">${chat ? '' : 'An estimate for one image; Glim charges what the provider reports plus the fee. '}Prices from ${D.PRICE_SOURCE || 'the maker'}, checked ${D.LIST_CHECKED}.</p></div>
       <div class="card"><small class="muted" style="font-size:12px">A month of it</small>
         ${chat ? `<div class="slider"><label>Input tokens a month <b data-v="a">50M</b></label><input type="range" data-r="a" min="1" max="500" value="50"></div><div class="slider"><label>Output tokens a month <b data-v="b">10M</b></label><input type="range" data-r="b" min="1" max="200" value="10"></div>`
           : `<div class="slider"><label>${D.unit(m).replace('per ', '')}s a month <b data-v="a">500</b></label><input type="range" data-r="a" min="10" max="5000" value="500"></div>`}
-        <div class="trio"><div>On Glim<b data-c="on"></b></div><div>At list<b data-c="li" class="muted" style="text-decoration:line-through"></b></div><div>Saved<b data-c="sv" class="t-violet"></b></div></div></div>
+        <div class="trio"><div>On Glim<b data-c="on"></b></div><div>At list<b data-c="li" class="muted"></b></div><div>Glim fee<b data-c="sv"></b></div></div></div>
     </div>
     <div class="box"><div class="panel-h"><span>Call it</span><span class="muted" style="font-size:12px">${chat ? 'chat completions' : m.kind + ' generation'} · base URL <span class="mono">${BASE}</span></span></div><div class="panel-b">
       ${chat ? codeTabs(snippets(m.id, keyHint())) : codeTabs({ cURL: `curl ${BASE}/${m.kind === 'image' ? 'images/generations' : m.kind === 'video' ? 'videos/generations' : 'music/generations'} \\\n  -H "Authorization: Bearer $GLIM_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model": "${m.id}", "prompt": "A lighthouse on a basalt cliff at dusk"${m.kind === 'video' ? ', "seconds": 8' : ''}}'`, Python: `import requests, os\n\nr = requests.post(\n    "${BASE}/${m.kind === 'image' ? 'images/generations' : m.kind === 'video' ? 'videos/generations' : 'music/generations'}",\n    headers={"Authorization": f"Bearer {os.environ['GLIM_API_KEY']}"},\n    json={"model": "${m.id}", "prompt": "A lighthouse on a basalt cliff at dusk"},\n)\nprint(r.json())` })}
@@ -399,7 +405,7 @@ function modelDetail(id) {
     const a = +$('[data-r=a]', view).value, b = $('[data-r=b]', view) ? +$('[data-r=b]', view).value : 0;
     const on = chat ? a * m.pin + b * m.pout : a * m.pin, li = m.lin == null ? on : chat ? a * m.lin + b * m.lout : a * m.lin;
     $('[data-v=a]', view).textContent = chat ? a + 'M' : a.toLocaleString(); if ($('[data-v=b]', view)) $('[data-v=b]', view).textContent = b + 'M';
-    $('[data-c=on]', view).textContent = D.usd(on); $('[data-c=li]', view).textContent = D.usd(li); $('[data-c=sv]', view).textContent = D.usd(li - on);
+    $('[data-c=on]', view).textContent = D.usd(on); $('[data-c=li]', view).textContent = D.usd(li); $('[data-c=sv]', view).textContent = D.usd(on - li);
   };
   $$('input[type=range]', view).forEach(r => r.oninput = calc); calc();
 }

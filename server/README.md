@@ -29,9 +29,9 @@ captured transport, and a mocked RPC. They make no network calls and spend nothi
 |---|---|---|
 | Wallet sign-in | `src/auth.js` | `SESSION_SECRET` |
 | Billing, keys, usage, ledger | `src/billing.js`, `src/app.js` | nothing (SQLite) |
-| Claude models | `src/providers/anthropic.js` | `ANTHROPIC_API_KEY` |
-| Every other chat model | `src/providers/upstream.js` | `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY` |
-| Image, video, music | `src/providers/media.js` | `MEDIA_BASE_URL`, `MEDIA_API_KEY` |
+| Claude models | `src/providers/anthropic.js` | `ANTHROPIC_API_KEY` (or OpenRouter as a fallback) |
+| Every other chat model, and images | `src/providers/upstream.js` | `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY` (OpenRouter) |
+| Video and music | not sold yet (`503 coming_soon`) | a media provider, later |
 | USDC deposits | `src/chain/deposits.js` | `RPC_URL`, `USDC_ADDRESS`, `DEPOSIT_XPUB` |
 | Holder Credit | `src/chain/holders.js` | `RPC_URL`, `USDC_ADDRESS`, `GLIM_TOKEN_ADDRESS`, `HOLDER_CREDIT_WALLET`, and `GLIM_PAIR_ADDRESS` or a fixed `GLIM_PRICE_SOURCE` |
 | Retention | `src/retention.js` | nothing |
@@ -42,8 +42,20 @@ return `503 provider_not_configured`; the server never invents output.
 ## Models and prices
 
 The catalog and every price come from the site's `data.js`, evaluated in a sandbox at start-up, so the site and the
-server always agree. Claude models (`anthropicId` set) go to Anthropic; the rest go to the upstream as
-`UPSTREAM_MODEL_PREFIX + id`.
+server always agree. Every model is real (from the OpenRouter models API; Claude at Anthropic's list prices) and Glim
+charges the list price plus a 10% fee (`GLIM_FEE`), recording both on every usage row.
+
+- `route: 'anthropic'` (Claude): the official Anthropic API when `ANTHROPIC_API_KEY` is set, otherwise OpenRouter with
+  the model's `upstreamId` (`anthropic/claude-...`).
+- `route: 'upstream'`: OpenRouter, addressed by `upstreamId`. `UPSTREAM_MODEL_PREFIX` only applies to models without one.
+- `route: 'soon'` (video, music): listed but not sold; calls answer `503 coming_soon` and hold nothing.
+
+Images use OpenRouter's image output (`chat/completions` with `modalities: ['image', 'text']`). A call holds enough for
+a large image (6,000 image tokens plus prompt and text, +10%) and is charged the cost OpenRouter reports (`usage.cost`),
+or token usage x the model's rates when no cost is reported, plus 10%.
+
+To refresh prices, fetch `https://openrouter.ai/api/v1/models`, update `lin`/`lout` (and `img`) in `data.js`, and
+recompute `pin`/`pout` as list x 1.10 rounded up to a millionth of a dollar.
 
 Claude Fable 5.2, Fable 5.1, Opus 5.5, Opus 5 and Sonnet 5.5 are called with Anthropic's server-side refusal fallback
 (`server-side-fallback-2026-07-01`, `fallbacks: "default"`): if the model declines, the same call is re-run on a
@@ -53,7 +65,9 @@ fallback model. A refusal that still stands is reported in the reply text. Remov
 Chat calls hold the worst case (16,000 output tokens at the model's price), then charge actual usage and release the
 rest. Holder Credit is spent before balance. A failed call releases its hold in full.
 
-## Media upstream shape
+## Legacy media upstream shape (optional)
+
+Used only when `MEDIA_BASE_URL` is set and no OpenRouter key is present. Video and music stay coming soon regardless.
 
 - Images: `POST {MEDIA_BASE_URL}/images/generations` (OpenAI shape), `b64_json` or `url` per item.
 - Video and music: `POST {base}/videos` or `{base}/music` with `{ model, prompt, seconds, aspect_ratio }` returns `{ id }`;

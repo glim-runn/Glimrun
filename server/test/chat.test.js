@@ -14,9 +14,9 @@ async function withKey(ctx, usd = 5) {
 test('/v1/chat/completions streams OpenAI chunks from the upstream and bills by usage', async () => {
   const up = await mockUpstream({ reply: 'One two three.', usage: { prompt_tokens: 1000, completion_tokens: 2000 } });
   try {
-    const ctx = makeApp({ providers: { upstream: createUpstreamProvider({ base: up.base, key: 'pooled-key', prefix: 'openai/' }) } });
+    const ctx = makeApp({ providers: { upstream: createUpstreamProvider({ base: up.base, key: 'pooled-key', prefix: 'legacy/' }) } });
     const k = await withKey(ctx);
-    const res = await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.1-sol', stream: true, messages: [{ role: 'user', content: 'hi' }] }, k.auth));
+    const res = await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.2-sol', stream: true, messages: [{ role: 'user', content: 'hi' }] }, k.auth));
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /text\/event-stream/);
     const ev = await readSSE(res);
@@ -25,14 +25,16 @@ test('/v1/chat/completions streams OpenAI chunks from the upstream and bills by 
     assert.equal(ev.at(-1).data, '[DONE]');
     const last = ev.filter(e => e.json?.usage).at(-1).json;
     assert.deepEqual(last.usage, { prompt_tokens: 1000, completion_tokens: 2000, total_tokens: 3000 });
-    // GPT 6.1 Sol is $1 / $5 per 1M: 1000 in + 2000 out = $0.011
-    assert.equal(last.glim.cost, 0.011);
-    assert.equal(up.seen[0].body.model, 'openai/gpt-6.1-sol');
+    // GPT-6.2 Sol lists at $2 / $10 per 1M; Glim charges +10%: $2.20 / $11. 1000 in + 2000 out = $0.0242 (list $0.022)
+    assert.equal(last.glim.cost, 0.0242);
+    assert.equal(last.glim.list, 0.022);
+    // routed by the catalog's OpenRouter id; the legacy prefix is not applied
+    assert.equal(up.seen[0].body.model, 'openai/gpt-6.2-sol');
     assert.deepEqual(up.seen[0].body.stream_options, { include_usage: true });
     const usage = await (await ctx.app.request('/api/usage', { headers: { cookie: k.cookie } })).json();
-    assert.equal(usage[0].cost, 0.011); assert.equal(usage[0].via, 'api'); assert.equal(usage[0].source, 'upstream');
+    assert.equal(usage[0].cost, 0.0242); assert.equal(usage[0].list, 0.022); assert.equal(usage[0].via, 'api'); assert.equal(usage[0].source, 'upstream');
     const me = await (await ctx.app.request('/api/me', { headers: { cookie: k.cookie } })).json();
-    assert.equal(me.balance, 4.989);
+    assert.equal(me.balance, 4.9758);
   } finally { await up.close(); }
 });
 
@@ -54,8 +56,8 @@ test('privacy: no client IP, user agent, cookie, wallet or Glim key reaches the 
     const ctx = makeApp({ providers: { upstream: createUpstreamProvider({ base: up.base, key: 'pooled-key' }) } });
     const k = await withKey(ctx);
     const spy = { 'x-forwarded-for': '203.0.113.7', 'x-real-ip': '203.0.113.7', 'user-agent': 'SecretBrowser/9.9', cookie: k.cookie, ...k.auth };
-    await (await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.1-sol', messages: [{ role: 'user', content: 'hi' }] }, spy))).text();
-    await readSSE(await ctx.app.request('/api/chat', json('POST', { model: 'gpt-6.1-sol', messages: [{ role: 'user', content: 'hi' }] }, spy)));
+    await (await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.2-sol', messages: [{ role: 'user', content: 'hi' }] }, spy))).text();
+    await readSSE(await ctx.app.request('/api/chat', json('POST', { model: 'gpt-6.2-sol', messages: [{ role: 'user', content: 'hi' }] }, spy)));
     assert.equal(up.seen.length, 2);
     for (const s of up.seen) {
       const all = JSON.stringify(s).toLowerCase();
@@ -93,8 +95,9 @@ test('Claude models go through the Anthropic SDK with the refusal fallback on So
   assert.equal(call.params.fallbacks, 'default');
   assert.deepEqual(call.params.betas, ['server-side-fallback-2026-07-01', 'mcp-client-2025-11-20']);
   assert.deepEqual(call.params.tools, [{ type: 'mcp_toolset', mcp_server_name: 'gh' }]);
-  // Sonnet 5.5 is $0.90 / $4.50 per 1M: 2000 in + 1000 out = $0.0063
-  assert.equal(ev.find(e => e.event === 'glim').json.cost, 0.0063);
+  // Sonnet 5.5 lists at $2 / $10 per 1M; Glim charges $2.20 / $11: 2000 in + 1000 out = $0.0154 (list $0.014)
+  assert.equal(ev.find(e => e.event === 'glim').json.cost, 0.0154);
+  assert.equal(ev.find(e => e.event === 'glim').json.list, 0.014);
 });
 
 test('Claude Haiku 4.5 uses the plain messages stream (no fallback) and refusals are reported', async () => {
@@ -113,10 +116,10 @@ test('errors: 402 when the hold exceeds the balance, 404 unknown model, 503 unco
   const ctx = makeApp({ providers: { anthropic: createAnthropicProvider({ client: fake }) } });
   const k = await withKey(ctx, 0.01);
   const call = model => ctx.app.request('/v1/chat/completions', json('POST', { model, messages: [{ role: 'user', content: 'x' }] }, k.auth));
-  const r402 = await call('claude-fable-5'); // worst case 16,000 out x $22.50/1M = $0.36 > $0.01
+  const r402 = await call('claude-fable-5'); // worst case 16,000 out x $55/1M = $0.88 > $0.01
   assert.equal(r402.status, 402); assert.equal((await r402.json()).error.code, 'insufficient_balance');
   const r404 = await call('no-such-model'); assert.equal(r404.status, 404); assert.equal((await r404.json()).error.code, 'model_not_found');
-  const r503 = await call('gpt-6.1-sol'); assert.equal(r503.status, 503); assert.equal((await r503.json()).error.code, 'provider_not_configured');
+  const r503 = await call('gpt-6.2-sol'); assert.equal(r503.status, 503); assert.equal((await r503.json()).error.code, 'provider_not_configured');
   assert.equal(fake.calls.length, 0);
 });
 
@@ -125,7 +128,7 @@ test('an upstream failure releases the hold in full and reports upstream_error',
   try {
     const ctx = makeApp({ providers: { upstream: createUpstreamProvider({ base: up.base, key: 'k' }) } });
     const k = await withKey(ctx, 1);
-    const r = await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.1-sol', messages: [{ role: 'user', content: 'x' }] }, k.auth));
+    const r = await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.2-sol', messages: [{ role: 'user', content: 'x' }] }, k.auth));
     assert.equal(r.status, 502); assert.equal((await r.json()).error.code, 'upstream_error');
     const me = await (await ctx.app.request('/api/me', { headers: { cookie: k.cookie } })).json();
     assert.equal(me.spendable, 1);
