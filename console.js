@@ -1,5 +1,6 @@
 /* Glim Console: keys, usage, billing, models, playground, Holder Credit and settings. Hash-routed. */
 (() => {
+const DEPNET = (window.GLIM_CONFIG && window.GLIM_CONFIG.deposits && window.GLIM_CONFIG.deposits.chainName) || 'HyperEVM';
 const D = window.GlimData, S = window.Glim.site, { store, wallet, billing, keys, engine, ui } = S;
 const LIVE = S.live.enabled;
 let LCFG = {}; // live server feature flags from /api/config
@@ -282,7 +283,7 @@ function drawQR(canvas, text) {
 }
 function billingView() {
   const s = st(), w = s.wallet;
-  view.innerHTML = `<div class="cv">${head('Billing', 'Top up from your own deposit address with USDC on Elysium. No card, no subscription, no minimum.', `<button class="btn sm" data-csv>${icon('i-download')}Export ledger</button>`)}
+  view.innerHTML = `<div class="cv">${head('Billing', `Top up from your own deposit address with USDC on ${DEPNET}. No card, no subscription, no minimum.`, `<button class="btn sm" data-csv>${icon('i-download')}Export ledger</button>`)}
     <div class="kpis">
       <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-live="b">${money(s.balance, 2)}</b><div class="sub">USDC</div></div>
       <div class="card kpi" style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">spent before your balance</div></div>
@@ -292,9 +293,9 @@ function billingView() {
     <div class="grid-2" style="margin-bottom:10px">
       <div class="box" style="margin:0"><div class="panel-h"><span>Your deposit address</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium · USDC</span></div><div class="panel-b dep">
         <canvas class="qr" data-qr aria-label="Deposit address code"></canvas>
-        <div><small class="muted">Send USDC on Elysium to this address. It is yours alone, so a deposit is credited to this wallet.</small>
+        <div><small class="muted">Send USDC on ${DEPNET} to this address. It is yours alone, so a deposit is credited to this wallet.</small>
         <code class="addr">${w.deposit || 'Not assigned yet'}</code><button class="btn sm" data-copyaddr>${icon('i-copy')}Copy address</button>
-        <p class="muted" style="font-size:12px;margin-top:12px">Only send USDC on Elysium. Other tokens or chains are not credited.</p></div>
+        <p class="muted" style="font-size:12px;margin-top:12px">Only send USDC on ${DEPNET}. Other tokens or chains are not credited.</p></div>
       </div></div>
       <div style="display:grid;gap:10px">
         ${LIVE ? `<div class="box" style="margin:0"><div class="panel-h"><span>How deposits arrive</span><span class="chip ${LCFG.deposits ? 'c-lime' : ''}">${LCFG.deposits ? 'watching the chain' : 'chain watcher off'}</span></div><div class="panel-b">

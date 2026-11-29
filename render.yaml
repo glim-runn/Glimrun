@@ -36,6 +36,21 @@ services:
         sync: false
       - key: DEPOSIT_XPUB
         sync: false
+      # Deposits: native USDC on HyperEVM until Elysium's mainnet is live.
+      - key: DEPOSIT_CHAIN_ID
+        value: "999"
+      - key: DEPOSIT_CHAIN_NAME
+        value: HyperEVM
+      - key: DEPOSIT_NATIVE_SYMBOL
+        value: HYPE
+      - key: DEPOSIT_RPC_URL
+        value: https://rpc.hyperliquid.xyz/evm
+      - key: DEPOSIT_USDC_ADDRESS
+        value: "0xb88339CB7199b77E23DB6E890353E22632Ba630f"
+      - key: DEPOSIT_EXPLORER
+        value: https://hyperscan.com
+      - key: TRUST_PROXY
+        value: "1"
       - key: GLIM_TOKEN_ADDRESS
         sync: false
       - key: GLIM_PAIR_ADDRESS

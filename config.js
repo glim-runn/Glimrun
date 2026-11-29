@@ -13,6 +13,12 @@ window.GLIM_CONFIG = Object.assign({
     montra: 'https://montramarkets.xyz',     // Montra, the token launchpad on Elysium (set the $GLIM page URL once it exists)
     chart: '',                                // a DEX chart URL once the pool is live (empty: the on-page simulated chart)
   },
+  deposits: {                                             // where users send USDC to top up
+    chainName: 'HyperEVM',                                 // moves to Elysium once its mainnet is live
+    chainId: 999,
+    usdc: '0xb88339CB7199b77E23DB6E890353E22632Ba630f',    // native USDC on HyperEVM (Circle)
+    explorer: 'https://hyperscan.com',
+  },
   contracts: {
     chainId: 99901,                                        // Elysium mainnet (testnet: 99801); gas is paid in HYPE
     chainName: 'Elysium',

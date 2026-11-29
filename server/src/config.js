@@ -38,12 +38,27 @@ export function loadConfig(env = process.env) {
     trustProxy: env.TRUST_PROXY === '1',
     maxOutputTokens: 16000,
   };
+  // Deposits can run on a different network than the token (USDC on HyperEVM today, Elysium once its mainnet is live).
+  // Every DEPOSIT_* value falls back to the main chain setting.
+  cfg.deposit = {
+    chainId: num(env.DEPOSIT_CHAIN_ID, cfg.chain.chainId),
+    chainName: str(env.DEPOSIT_CHAIN_NAME) || (env.DEPOSIT_CHAIN_ID ? 'Deposit network' : 'Elysium'),
+    nativeSymbol: str(env.DEPOSIT_NATIVE_SYMBOL) || 'HYPE',
+    rpcUrl: str(env.DEPOSIT_RPC_URL) || cfg.chain.rpcUrl,
+    usdc: str(env.DEPOSIT_USDC_ADDRESS) || cfg.chain.usdc,
+    usdcDecimals: num(env.DEPOSIT_USDC_DECIMALS, cfg.chain.usdcDecimals),
+    depositXpub: cfg.chain.depositXpub,
+    confirmations: num(env.DEPOSIT_CONFIRMATIONS, cfg.chain.confirmations),
+    startBlock: str(env.DEPOSIT_START_BLOCK) ? BigInt(env.DEPOSIT_START_BLOCK) : cfg.chain.startBlock,
+    explorer: str(env.DEPOSIT_EXPLORER),
+    pollMs: cfg.chain.pollMs,
+  };
   cfg.secureCookies = !!cfg.publicOrigin && cfg.publicOrigin.startsWith('https://');
   cfg.features = {
     anthropic: !!cfg.anthropicKey,
     upstream: !!(cfg.upstream.base && cfg.upstream.key),
     media: !!(cfg.media.base && cfg.media.key),
-    deposits: !!(cfg.chain.rpcUrl && cfg.chain.usdc && cfg.chain.depositXpub),
+    deposits: !!(cfg.deposit.rpcUrl && cfg.deposit.usdc && cfg.deposit.depositXpub),
     holderCredit: !!(cfg.chain.rpcUrl && cfg.chain.usdc && cfg.chain.glimToken && cfg.chain.holderWallet && (cfg.chain.glimPair || !Number.isNaN(Number(cfg.chain.priceSource)))),
   };
   return cfg;

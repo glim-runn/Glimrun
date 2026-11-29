@@ -1,7 +1,7 @@
 # Glim gateway
 
 The server behind Glim: wallet sign-in, API keys, prepaid billing (hold, then settle), an OpenAI-compatible API,
-USDC deposits on Elysium and the hourly Holder Credit sweep. It implements [`../API.md`](../API.md) and can
+USDC deposits (on HyperEVM today, on Elysium once its mainnet is live) and the hourly Holder Credit sweep. It implements [`../API.md`](../API.md) and can
 also serve the static site, so one process hosts everything.
 
 ## Run

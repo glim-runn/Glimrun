@@ -69,6 +69,7 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
   const available = () => catalog.models.filter(m => m.kind === 'chat' ? (m.anthropicId ? !!providers.anthropic : !!providers.upstream) : !!providers.media);
   app.get('/api/config', c => c.json({
     mode: 'live', chainId: cfg.chain.chainId, usdc: cfg.chain.usdc, glimToken: cfg.chain.glimToken,
+    depositChain: cfg.deposit ? { id: cfg.deposit.chainId, name: cfg.deposit.chainName, usdc: cfg.deposit.usdc, explorer: cfg.deposit.explorer } : null,
     deposits: cfg.features.deposits, holderCredit: cfg.features.holderCredit,
     providers: { anthropic: !!providers.anthropic, upstream: !!providers.upstream, media: !!providers.media },
     models: available().map(m => m.id),

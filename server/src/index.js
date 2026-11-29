@@ -23,18 +23,22 @@ const providers = {
   media: cfg.features.media ? createMediaProvider({ base: cfg.media.base, key: cfg.media.key }) : null,
 };
 
-let chainClient = null, holders = null, deposits = null;
-if (cfg.chain.rpcUrl) {
-  const chain = defineChain({ id: cfg.chain.chainId, name: 'Elysium', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [cfg.chain.rpcUrl] } } });
-  chainClient = createPublicClient({ chain, transport: http(cfg.chain.rpcUrl, { retryCount: 3 }) });
-}
+let chainClient = null, depositClient = null, holders = null, deposits = null;
+const makeClient = (id, name, symbol, url) => createPublicClient({
+  chain: defineChain({ id, name, nativeCurrency: { name: symbol, symbol, decimals: 18 }, rpcUrls: { default: { http: [url] } } }),
+  transport: http(url, { retryCount: 3 }),
+});
+if (cfg.chain.rpcUrl) chainClient = makeClient(cfg.chain.chainId, 'Elysium', 'HYPE', cfg.chain.rpcUrl);
+if (cfg.deposit.rpcUrl) depositClient = cfg.deposit.rpcUrl === cfg.chain.rpcUrl && cfg.deposit.chainId === cfg.chain.chainId
+  ? chainClient
+  : makeClient(cfg.deposit.chainId, cfg.deposit.chainName, cfg.deposit.nativeSymbol, cfg.deposit.rpcUrl);
 const { app, billing } = createApp({ cfg, db, catalog, providers, chainClient, log, holders: () => holders });
 if (cfg.features.holderCredit) holders = createHolderJobs({ db, cfg, client: chainClient, billing, log });
-if (cfg.features.deposits) deposits = createDepositWatcher({ db, cfg, client: chainClient, billing, log });
+if (cfg.features.deposits) deposits = createDepositWatcher({ db, cfg, client: depositClient, billing, log });
 
 // Background jobs. Each tick is serialised so a slow RPC never overlaps itself.
 const every = (ms, name, fn) => { let busy = false; const run = async () => { if (busy) return; busy = true; try { await fn(); } catch (e) { log(`${name} failed: ${e.message}`); } finally { busy = false; } }; run(); return setInterval(run, ms); };
-if (deposits) every(cfg.chain.pollMs, 'deposit watcher', () => deposits.tick());
+if (deposits) every(cfg.deposit.pollMs, 'deposit watcher', () => deposits.tick());
 if (holders) every(5 * 60e3, 'holder snapshot', () => holders.tick());
 every(6 * 3600e3, 'retention', async () => runRetention(db));
 

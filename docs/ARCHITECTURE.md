@@ -5,7 +5,7 @@ Glim has three parts that share one contract, [`API.md`](../API.md):
 | Part | Folder | Runtime | Talks to |
 |---|---|---|---|
 | Site | `/` | Any static host or the Glim server | The server (`/api/*`) in live mode; nothing in demo mode |
-| Server | `server/` | Node 20, Hono, SQLite | Model providers, Elysium RPC |
+| Server | `server/` | Node 22, Hono, SQLite | Model providers, Elysium RPC |
 | Token | `contracts/` | Solidity 0.8.24, Foundry | Uniswap V2-style router and pair, USDC |
 
 ## 1. The site

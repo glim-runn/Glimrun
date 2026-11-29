@@ -5,7 +5,7 @@ Every part is built against this file. Amounts are USD (USDC) as JSON numbers wi
 
 ## Runtime
 
-- Entry: `server/src/index.js` (Node 20+, ESM). `cd server && npm install && npm start`.
+- Entry: `server/src/index.js` (Node 22+, ESM). `cd server && npm install && npm start`.
 - Env (see `server/.env.example`): `PORT` (default 8787), `STATIC_DIR` (default `..`, the site root, served at `/`),
   `DATABASE_PATH` (default `./data/glim.db`, SQLite), `SESSION_SECRET`, `PUBLIC_ORIGIN`,
   `ANTHROPIC_API_KEY` (Claude models), `UPSTREAM_BASE_URL` + `UPSTREAM_API_KEY` + `UPSTREAM_MODEL_PREFIX` (every other model, OpenAI-compatible, e.g. OpenRouter),

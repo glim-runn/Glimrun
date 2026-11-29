@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://glim.run"><img alt="Website glim.run" src="https://img.shields.io/badge/web-glim.run-d23f27?style=flat-square"></a>
-  <img alt="Node 20+" src="https://img.shields.io/badge/node-%3E%3D20-161613?style=flat-square">
+  <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-161613?style=flat-square">
   <img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-161613?style=flat-square">
   <img alt="No build step" src="https://img.shields.io/badge/site-no%20build%20step-161613?style=flat-square">
   <img alt="Server tests 30 passing" src="https://img.shields.io/badge/server%20tests-30%20passing-2f7d3a?style=flat-square">
@@ -188,7 +188,7 @@ flowchart LR
         W[Wallet<br/>personal_sign]
     end
 
-    subgraph Server["Glim server (Node 20, Hono)"]
+    subgraph Server["Glim server (Node 22, Hono)"]
         A[Auth<br/>nonce + signature]
         B[Billing<br/>holds · charges · ledger]
         GW[Gateway<br/>/api/chat · /v1/*]
@@ -286,7 +286,7 @@ The nav shows a **Demo** or **Live** badge so you always know which one you are 
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/glim-runn/Glimrun)
 
-The Codespace installs Node 20, the server and contract dependencies and Foundry on its own, and forwards port 8765 (site) and 8787 (server). Codespaces is for development: it sleeps when idle and its URLs are temporary, so host glim.run on one of the [deployment targets](#deployment).
+The Codespace installs Node 22, the server and contract dependencies and Foundry on its own, and forwards port 8765 (site) and 8787 (server). Codespaces is for development: it sleeps when idle and its URLs are temporary, so host glim.run on one of the [deployment targets](#deployment).
 
 ### 1. Just the site (demo mode, no install)
 

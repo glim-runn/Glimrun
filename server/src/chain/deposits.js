@@ -5,7 +5,7 @@ export const TRANSFER = parseAbiItem('event Transfer(address indexed from, addre
 const STEP = 2000n;
 
 export function createDepositWatcher({ db, cfg, client, billing, log = () => {} }) {
-  const c = cfg.chain, usdc = getAddress(c.usdc), div = 10 ** c.usdcDecimals;
+  const c = { ...cfg.chain, ...(cfg.deposit || {}) }, usdc = getAddress(c.usdc), div = 10 ** c.usdcDecimals;
   const insDeposit = db.prepare('INSERT OR IGNORE INTO deposits(id, user_id, t, amount, block) VALUES(?, ?, ?, ?, ?)');
   const credit = db.transaction((dep, uid, usd, block) => {
     if (insDeposit.run(dep, uid, Date.now(), Math.round(usd * 1e6), Number(block)).changes === 0) return false; // already credited
