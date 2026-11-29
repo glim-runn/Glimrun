@@ -282,6 +282,12 @@ The nav shows a **Demo** or **Live** badge so you always know which one you are 
 
 ## Quick start
 
+### 0. In GitHub Codespaces (nothing to install)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/glimrun/glim)
+
+The Codespace installs Node 20, the server and contract dependencies and Foundry on its own, and forwards port 8765 (site) and 8787 (server). Codespaces is for development: it sleeps when idle and its URLs are temporary, so host glim.run on one of the [deployment targets](#deployment).
+
 ### 1. Just the site (demo mode, no install)
 
 ```bash
