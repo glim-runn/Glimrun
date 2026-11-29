@@ -1,6 +1,6 @@
 # fly launch --no-deploy   (keep this file), then:
 #   fly volumes create glim_data --size 1
-#   fly secrets set SESSION_SECRET=... ANTHROPIC_API_KEY=... UPSTREAM_BASE_URL=... UPSTREAM_API_KEY=... RPC_URL=... USDG_ADDRESS=... DEPOSIT_XPUB=...
+#   fly secrets set SESSION_SECRET=... ANTHROPIC_API_KEY=... UPSTREAM_BASE_URL=... UPSTREAM_API_KEY=... RPC_URL=... USDC_ADDRESS=... DEPOSIT_XPUB=...
 #   fly deploy
 app = "glim"
 primary_region = "iad"

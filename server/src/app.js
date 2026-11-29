@@ -68,7 +68,7 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
   // ---------- config / auth ----------
   const available = () => catalog.models.filter(m => m.kind === 'chat' ? (m.anthropicId ? !!providers.anthropic : !!providers.upstream) : !!providers.media);
   app.get('/api/config', c => c.json({
-    mode: 'live', chainId: cfg.chain.chainId, usdg: cfg.chain.usdg, glimToken: cfg.chain.glimToken,
+    mode: 'live', chainId: cfg.chain.chainId, usdc: cfg.chain.usdc, glimToken: cfg.chain.glimToken,
     deposits: cfg.features.deposits, holderCredit: cfg.features.holderCredit,
     providers: { anthropic: !!providers.anthropic, upstream: !!providers.upstream, media: !!providers.media },
     models: available().map(m => m.id),
@@ -239,7 +239,7 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
     if (providers.anthropic) jobs.push(check('Anthropic models', () => providers.anthropic.ping()));
     if (providers.upstream) jobs.push(check('Upstream models', () => providers.upstream.ping()));
     if (providers.media) jobs.push(check('Image, video and music', () => providers.media.ping()));
-    if (chainClient) jobs.push(check('Robinhood Chain RPC', () => chainClient.getBlockNumber()));
+    if (chainClient) jobs.push(check('Elysium RPC', () => chainClient.getBlockNumber()));
     const body = { components: await Promise.all(jobs), checkedAt: Date.now() };
     statusCache = { at: Date.now(), body };
     return c.json(body);

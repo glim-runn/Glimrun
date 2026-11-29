@@ -55,7 +55,7 @@
   <p class="lede">From a wallet to your first streamed reply in about two minutes.</p>
   <ol class="steps-doc">
     <li><b>Connect a wallet.</b> Open <a href="console.html">Glim Console</a> and sign one message. It costs nothing and sends no transaction. Your wallet is stored only as a hash.</li>
-    <li><b>Top up.</b> Send USDG on Robinhood Chain to the deposit address shown under <a href="console.html#billing">Billing</a>. There is no minimum. Paying in $GLIM is credited at face value.</li>
+    <li><b>Top up.</b> Send USDC on Elysium to the deposit address shown under <a href="console.html#billing">Billing</a>. There is no minimum. Paying in $GLIM is credited at face value.</li>
     <li><b>Create a key.</b> Under <a href="console.html#keys">API keys</a>, press <i>Create key</i>. The secret starts with <code>glim_</code> and is shown once. Store it as an environment variable.</li>
     <li><b>Send your first request.</b></li>
   </ol>
@@ -535,9 +535,9 @@ for await (const part of result.textStream) process.stdout.write(part);</pre>
 <section class="doc" id="holder-credit" data-group="Guides" data-title="Holder Credit">
   <h2>Holder Credit</h2>
   <p class="lede">Hold $GLIM, and a share of the swap tax is paid to you every hour as platform credit.</p>
-  <p>Every $GLIM swap pays a fixed 3% tax: 0.25% is burned, 0.75% goes to Holder Credit, and 2% funds development. At the top of every hour the Holder Credit pool is valued in USDG and split across wallets holding about $20 or more of $GLIM, in step with each wallet's average balance over the hour.</p>
+  <p>Every $GLIM swap pays a fixed 3% tax: 0.25% is burned, 0.75% goes to Holder Credit, and 2% funds development. At the top of every hour the Holder Credit pool is valued in USDC and split across wallets holding about $20 or more of $GLIM, in step with each wallet's average balance over the hour.</p>
   <ul>
-    <li>Credit is added to your balance by itself and spent before your USDG balance.</li>
+    <li>Credit is added to your balance by itself and spent before your USDC balance.</li>
     <li>It works for every model, in Glim Chat and through the API.</li>
     <li><code>GET /v1/balance</code> returns it as <code>holder_credit</code>.</li>
   </ul>

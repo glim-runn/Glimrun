@@ -55,7 +55,7 @@ export function createBilling(db) {
     return { released: fromMicros(h.amount) };
   });
 
-  const deposit = db.transaction((uid, usd, note = 'USDG deposit', ledgerId = null) => {
+  const deposit = db.transaction((uid, usd, note = 'USDC deposit', ledgerId = null) => {
     const u = getUser.get(uid), amt = toMicros(usd);
     setFunds.run(u.balance + amt, u.credit, uid);
     insLedger.run(ledgerId || id('tx_'), uid, Date.now(), 'deposit', amt, null, note, null);

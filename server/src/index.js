@@ -25,7 +25,7 @@ const providers = {
 
 let chainClient = null, holders = null, deposits = null;
 if (cfg.chain.rpcUrl) {
-  const chain = defineChain({ id: cfg.chain.chainId, name: 'Robinhood Chain', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [cfg.chain.rpcUrl] } } });
+  const chain = defineChain({ id: cfg.chain.chainId, name: 'Elysium', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [cfg.chain.rpcUrl] } } });
   chainClient = createPublicClient({ chain, transport: http(cfg.chain.rpcUrl, { retryCount: 3 }) });
 }
 const { app, billing } = createApp({ cfg, db, catalog, providers, chainClient, log, holders: () => holders });

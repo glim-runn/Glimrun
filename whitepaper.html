@@ -34,7 +34,7 @@
 
     <article class="prose" id="wp-body">
       <section class="wp-sec" id="s1"><span class="num">01</span><h2>Abstract</h2>
-        <p class="abstract">Glim is a gateway for AI inference that removes the caller's identity before a request reaches a model, keeps no copy of the content, and sells access to 60 models from 14 makers below each maker's published list price. Users sign in with a wallet, pay in USDG, and see the cost of every call beside its list price. A fixed-supply token, $GLIM, routes a share of its trading tax back to holders as hourly platform credit.</p>
+        <p class="abstract">Glim is a gateway for AI inference that removes the caller's identity before a request reaches a model, keeps no copy of the content, and sells access to 60 models from 14 makers below each maker's published list price. Users sign in with a wallet, pay in USDC, and see the cost of every call beside its list price. A fixed-supply token, $GLIM, routes a share of its trading tax back to holders as hourly platform credit.</p>
         <p>This paper describes the design: the request path, how identity is removed, the sealed tier that runs open-weight models inside attested hardware, the hold-and-settle billing model, the token's mechanics, the threats we defend against, and the limits we accept.</p>
       </section>
 
@@ -146,22 +146,22 @@
         </figure>
         <p>Holds make it impossible to overspend a balance with concurrent calls, without asking the user to pre-commit an amount. A call that fails before any output releases its hold in full; a stream cut short is charged for the tokens produced.</p>
         <h3>Payment</h3>
-        <p>Users top up with USDG on Robinhood Chain to a deposit address derived for their wallet. There is no card, no subscription and no minimum. $GLIM is accepted at face value; tokens received this way are sold, not burned.</p>
+        <p>Users top up with USDC on Elysium to a deposit address derived for their wallet. There is no card, no subscription and no minimum. $GLIM is accepted at face value; tokens received this way are sold, not burned.</p>
       </section>
 
       <section class="wp-sec" id="s8"><span class="num">08</span><h2>$GLIM token &amp; Holder Credit</h2>
-        <p>$GLIM has a fixed supply of 1,000,000,000 tokens, minted once at launch through Pons on Robinhood Chain, with liquidity locked for good. There is no minting function.</p>
+        <p>$GLIM has a fixed supply of 1,000,000,000 tokens, minted once at launch on Montra, on Elysium, with liquidity locked for good. There is no minting function.</p>
         <figure class="fig">
           <svg viewBox="0 0 760 130" role="img" aria-label="3 percent tax split">
             <rect x="20" y="30" width="60" height="30" fill="#9a9aa2"/><rect x="84" y="30" width="180" height="30" fill="#60a5fa"/><rect x="268" y="30" width="472" height="30" fill="#d8d8de"/>
             <g font-size="12" fill="#ededed"><text x="20" y="20">Every swap pays a fixed 3% tax</text>
               <text x="20" y="84">0.25% burned</text><text x="84" y="84" fill="#60a5fa">0.75% Holder Credit</text><text x="268" y="84">2% development and operations</text></g>
-            <g font-size="10" fill="#85858c"><text x="20" y="102">burned at swap time</text><text x="84" y="102">valued in USDG hourly</text><text x="268" y="102">Pons adds its own 1% base fee on top</text></g>
+            <g font-size="10" fill="#85858c"><text x="20" y="102">burned at swap time</text><text x="84" y="102">valued in USDC hourly</text><text x="268" y="102">Montra charges its own trading fee</text></g>
           </svg>
           <figcaption>Figure 5. The default split of the 3% swap tax.</figcaption>
         </figure>
         <h3>Holder Credit</h3>
-        <p>Each hour, the Holder Credit share of that hour's tax is valued in USDG and split across wallets holding about $20 or more of $GLIM, in proportion to each wallet's average balance over the hour. It is paid as platform credit, added to the balance automatically and spent before USDG. Credit cannot be withdrawn; it can only buy inference.</p>
+        <p>Each hour, the Holder Credit share of that hour's tax is valued in USDC and split across wallets holding about $20 or more of $GLIM, in proportion to each wallet's average balance over the hour. It is paid as platform credit, added to the balance automatically and spent before USDC. Credit cannot be withdrawn; it can only buy inference.</p>
         <p>The effect is that trading volume turns into inference for the people who hold the token. The token does not grant governance, revenue share in cash, or any claim on Glim.</p>
       </section>
 
@@ -179,7 +179,7 @@
       </section>
 
       <section class="wp-sec" id="s10"><span class="num">10</span><h2>Roadmap &amp; limits</h2>
-        <p>Live today: one key for 60 models, wallet sign-in and USDG deposits, image, video and music jobs, Glim Chat, Glim Console, the MCP server, the sealed tier and $GLIM with Holder Credit.</p>
+        <p>Live today: one key for 60 models, wallet sign-in and USDC deposits, image, video and music jobs, Glim Chat, Glim Console, the MCP server, the sealed tier and $GLIM with Holder Credit.</p>
         <p>Next: a code mode in Glim Chat, Glim Code (a terminal agent) and Glim Browser. The full list is on the <a href="roadmap.html">roadmap</a>.</p>
         <h3>Known limits</h3>
         <ul><li>Anonymized hosts can read content. Use the sealed tier for content that must stay unreadable.</li><li>Content that identifies you still identifies you.</li><li>Sealed models are open-weight models; frontier closed models are not yet available sealed.</li><li>Holder Credit depends on trading volume and can be zero in a quiet hour.</li><li>Prices follow makers' list prices, which change; every price shows the date it was checked.</li></ul>

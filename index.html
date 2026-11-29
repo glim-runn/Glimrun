@@ -137,14 +137,14 @@
   <div class="head reveal">
     <div class="eyebrow"><svg class="t-blue"><use href="#i-coin"/></svg>Holder Credit<span class="sep"></span><span class="sub">every hour</span></div>
     <h2><em class="t-blue">Hold $GLIM,</em> and a share of the swap tax is set aside for you every hour, paid as platform credit</h2>
-    <p>By default, each swap has a quarter of its 3% tax set aside and turned into USDG, and at the top of every hour that pool is shared out across wallets holding about $20 or more, in step with what each one held.</p>
+    <p>By default, each swap has a quarter of its 3% tax set aside and turned into USDC, and at the top of every hour that pool is shared out across wallets holding about $20 or more, in step with what each one held.</p>
   </div>
   <div class="credit-grid reveal">
     <div class="credit-art"><canvas class="scene" data-scene="credit"></canvas></div>
     <div>
       <ol class="steps" id="credit-steps">
         <li class="on"><span class="n">1</span><div><b>Hold $GLIM</b><p>Your wallet is your account. Hold about $20 or more, with nothing to sign up for.</p></div></li>
-        <li><span class="n">2</span><div><b>Your share, every hour</b><p>Each hour's Holder Credit, held in USDG, is split by each wallet's average balance over the hour.</p></div></li>
+        <li><span class="n">2</span><div><b>Your share, every hour</b><p>Each hour's Holder Credit, held in USDC, is split by each wallet's average balance over the hour.</p></div></li>
         <li><span class="n">3</span><div><b>Paid as credit</b><p>It is paid hourly as platform credit for any model in Glim Chat or through the API.</p></div></li>
       </ol>
       <div class="buys">
@@ -177,8 +177,8 @@
       <div class="txt"><h3><span class="ic t-teal"><svg><use href="#i-plug"/></svg></span>Works with the SDK you use</h3><p>Point the base URL at the Glimpoint, the one address every Glim key calls, and the chat SDKs you use today keep working with your key.</p></div></article>
     <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="held"></canvas><div class="chips"><span class="chip mono">held $0.031</span><span class="chip c-lime mono">charged $0.0022</span><span class="chip mono">released $0.0288</span></div></div>
       <div class="txt"><h3><span class="ic t-violet"><svg><use href="#i-bolt"/></svg></span>Held, then settled</h3><p>Each call holds its worst case and charges only what it used, and a call that fails before any output releases its hold in full.</p></div></article>
-    <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="usdg"></canvas><div class="chips"><span class="chip c-blue">USDG</span></div></div>
-      <div class="txt"><h3><span class="ic t-blue"><svg><use href="#i-coin"/></svg></span>Pay with USDG</h3><p>Top up on Robinhood Chain from your own deposit address, with no card and no subscription, and no minimum on what you send there. Paying in $GLIM is open.</p></div></article>
+    <article class="feat span3 reveal"><div class="art"><canvas class="scene" data-scene="usdc"></canvas><div class="chips"><span class="chip c-blue">USDC</span></div></div>
+      <div class="txt"><h3><span class="ic t-blue"><svg><use href="#i-coin"/></svg></span>Pay with USDC</h3><p>Top up on Elysium from your own deposit address, with no card and no subscription, and no minimum on what you send there. Paying in $GLIM is open.</p></div></article>
   </div>
 </section>
 
@@ -244,32 +244,32 @@
   <div class="head reveal">
     <div class="eyebrow"><svg class="t-blue"><use href="#i-flame"/></svg>Token<span class="sep"></span><span class="sub">$GLIM</span></div>
     <h2><em class="t-blue">$GLIM</em> sets aside a share of its swap tax for holders every hour</h2>
-    <p>$GLIM is the token behind the meter, a fixed supply launched through Pons on Robinhood Chain, with a 3% tax on every swap split three ways.</p>
+    <p>$GLIM is the token behind the meter, a fixed supply launching on Montra, on Elysium, with a 3% tax on every swap split three ways.</p>
   </div>
   <div class="reveal">
-    <div data-live style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip c-lime"><span class="sq" style="width:6px;height:6px"></span>Live</span><span style="color:var(--text-2)">The token is live, and Holder Credit is paid every hour.</span></div><div data-soon style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span style="color:var(--text-2)">$GLIM launches on Pons soon. The contract address is announced at launch, and Holder Credit starts with the first swaps.</span></div>
-    <div class="contract"><span>$GLIM contract</span><code id="contract">0x0000000000000000000000000000000000000000</code><button class="btn" id="copy">Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Robinhood Chain 4663</span><a class="btn" href="token.html#chart">Chart ↗</a><a class="btn" href="token.html#buy">Buy on Pons ↗</a><a class="btn" href="token.html#explorer">Explorer ↗</a></div>
+    <div data-live style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip c-lime"><span class="sq" style="width:6px;height:6px"></span>Live</span><span style="color:var(--text-2)">The token is live, and Holder Credit is paid every hour.</span></div><div data-soon style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span style="color:var(--text-2)">$GLIM launches on Montra, on Elysium, soon. The contract address is announced at launch, and Holder Credit starts with the first swaps.</span></div>
+    <div class="contract"><span>$GLIM contract</span><code id="contract">0x0000000000000000000000000000000000000000</code><button class="btn" id="copy">Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium 99901</span><a class="btn" href="token.html#chart">Chart ↗</a><a class="btn" href="token.html#buy">Buy on Montra ↗</a><a class="btn" href="token.html#explorer">Explorer ↗</a></div>
     <div class="tok-grid">
       <div class="tax">
         <h4>Every swap pays a fixed 3% tax, split three ways by default</h4>
-        <p class="sub">Pons adds its own 1% base fee to every swap, and buys in the first seconds after launch pay a falling anti-sniper tax.</p>
+        <p class="sub">Montra charges its own trading fee on every swap, and buys in the first seconds after launch pay a falling anti-sniper tax.</p>
         <div class="pct">3%<small>fixed for good at launch</small></div>
         <div class="segbar"><i style="flex:.25;--k:var(--text-2);--d:.1s"></i><i style="flex:.75;--k:var(--blue);--d:.3s"></i><i style="flex:2;--k:var(--text);--d:.5s"></i></div>
         <div class="splits">
           <div style="--k:var(--text)"><b>0.25%</b><span>Burned</span><small>burned at swap time</small></div>
-          <div style="--k:var(--blue)"><b>0.75%</b><span>Holder Credit</span><small>valued in USDG each hour and paid as platform credit</small></div>
+          <div style="--k:var(--blue)"><b>0.75%</b><span>Holder Credit</span><small>valued in USDC each hour and paid as platform credit</small></div>
           <div style="--k:var(--text)"><b>2%</b><span>Development</span><small>development and operations</small></div>
         </div>
       </div>
       <div class="tok-side">
         <div><small>Supply</small><b>1,000,000,000</b><small>fixed at launch, with no minting</small></div>
         <div><small>Next sweep</small><b class="lime" data-sweep>--:--</b><div class="hourdots" id="hourdots"></div><small>Holder Credit is set aside at the top of every hour</small></div>
-        <div><small>Chain</small><b>Robinhood</b><small>launching through Pons, liquidity locked at launch</small></div>
+        <div><small>Chain</small><b>Elysium</b><small>launching on Montra, liquidity locked at launch</small></div>
       </div>
     </div>
     <div class="tok-cards">
       <div class="tcard"><div class="art"><canvas class="scene" data-scene="hourglass"></canvas><div class="lab"><i class="t-blue">⧗</i>Holder Credit</div><div class="rt"><span class="chip c-lime">next sweep <span data-sweep>--:--</span></span></div></div>
-        <div class="txt"><p>Each hour the holder share is valued in USDG and set aside for wallets holding about $20 or more, by their average balance over the hour.</p><a class="more" href="token.html#holder-credit">How Holder Credit works</a></div></div>
+        <div class="txt"><p>Each hour the holder share is valued in USDC and set aside for wallets holding about $20 or more, by their average balance over the hour.</p><a class="more" href="token.html#holder-credit">How Holder Credit works</a></div></div>
       <div class="tcard"><div class="art"><canvas class="scene" data-scene="fan"></canvas><div class="lab"><i class="t-blue">$</i>Pay with $GLIM</div><div class="rt">At face value</div></div>
         <div class="txt"><p>A top-up in it is credited at face value, with no bonus. A large top-up in $GLIM is checked by hand before it is credited. All of the tokens received are sold, and none of them are burned.</p><a class="more" href="token.html">Token details</a></div></div>
     </div>
@@ -282,19 +282,19 @@
   <div class="head reveal">
     <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Roadmap<span class="sep"></span><span class="sub">what comes next</span></div>
     <h2 data-live>Live now, with the token</h2><h2 data-soon>Live now, the token next</h2>
-    <p data-live>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM has launched on Pons, and paying in $GLIM is open.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM launches on Pons next, and paying in $GLIM opens with it.</p>
+    <p data-live>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM has launched on Montra, and paying in $GLIM is open.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM launches on Montra next, and paying in $GLIM opens with it.</p>
   </div>
   <div class="road reveal">
     <ol>
       <li><span class="n">1</span><span class="sq t-lime"></span>One Glim API key for many models<span class="st">Live</span></li>
-      <li><span class="n">2</span><span class="sq t-blue"></span>Wallet sign-in and USDG deposits<span class="st">Live</span></li>
+      <li><span class="n">2</span><span class="sq t-blue"></span>Wallet sign-in and USDC deposits<span class="st">Live</span></li>
       <li><span class="n">3</span><span style="display:flex;gap:2px"><i class="sq t-pink" style="width:4px"></i><i class="sq t-teal" style="width:4px"></i><i class="sq t-orange" style="width:4px"></i></span>Image, video and music jobs<span class="st">Live</span></li>
       <li><span class="n">4</span><span class="sq t-lime"></span>Glim Chat<span class="st">Live</span></li>
       <li><span class="n">5</span><span class="sq t-teal"></span>Glim Console<span class="st">Live</span></li>
       <li><span class="n">6</span><span class="sq t-orange"></span>MCP server for other AI apps<span class="st">Live</span></li>
       <li><span class="n">7</span><span class="sq t-violet"></span>Sealed tier on attested hardware<span class="st">Live</span></li>
       <li class="div">Token launch</li>
-      <li><span class="n">8</span><span class="sq t-blue"></span>$GLIM launch on Pons, and paying in $GLIM<span class="st" data-live>Live</span><span class="st later" data-soon>Next</span></li>
+      <li><span class="n">8</span><span class="sq t-blue"></span>$GLIM launch on Montra, and paying in $GLIM<span class="st" data-live>Live</span><span class="st later" data-soon>Next</span></li>
       <li><span class="n">9</span><span class="sq t-violet"></span>Code mode in Glim Chat<span class="st later">Later</span></li>
       <li><span class="n">10</span><span class="sq t-pink"></span>Glim Code, a terminal agent<span class="st later">Later</span></li>
       <li><span class="n">11</span><span class="sq t-blue"></span>Glim Browser, a browser of our own<span class="st later">Later</span></li>
@@ -317,7 +317,7 @@
       <details open><summary>What does private mean here?</summary><p>Every model is labelled Anonymized or Sealed. An Anonymized model gets your request under a pooled key, with your wallet, IP address and client details removed, and we keep no copy of prompts or outputs, though its host can still read the content under its own policy. Sealed models run in attested hardware whose content neither the host nor Glim can read, and you can use them today in Glim Chat and Glim Console.</p></details>
       <details><summary>How are the prices set?</summary><p>Each maker publishes a list price on its own page. We check it, date it, and show our price beside it. Most models sit up to 50% below that list price and most Claude models 55% below; a few sit closer to list, and every card shows the real gap.</p></details>
       <details><summary>Do I need an account?</summary><p>No email, no password and no form. You sign one message with your wallet and that wallet is your account. We store it only as a hash.</p></details>
-      <details><summary>How do I pay?</summary><p>Send USDG on Robinhood Chain to your own deposit address, with no card, no subscription and no minimum. You can also top up in $GLIM at face value. Every call holds its worst case and charges only what it used.</p></details>
+      <details><summary>How do I pay?</summary><p>Send USDC on Elysium to your own deposit address, with no card, no subscription and no minimum. You can also top up in $GLIM at face value. Every call holds its worst case and charges only what it used.</p></details>
       <details><summary>Where is my history kept?</summary><p>In your browser. Chats, images, clips and songs stay on your device, where you can export or wipe them at any time. We keep no copy of prompts or outputs.</p></details>
       <details><summary>Is anything filtered?</summary><p>Each model keeps its maker's own usage policy. Glim adds no extra content filter of its own, and nothing you send is logged to check it later.</p></details>
       <details><summary>Will my tools work with it?</summary><p>Yes. Point the base URL of the SDK you already use at the Glimpoint and use your Glim key. There is also an MCP server so other AI apps can call Glim's models.</p></details>
@@ -343,8 +343,8 @@
   </div>
   <div class="join-steps reveal">
     <span class="traveler"></span>
-    <div><div class="ic" style="--d:0s"><svg><use href="#i-wallet"/></svg></div><div class="n">1</div><b>Connect a wallet</b><p>Sign one message on Robinhood Chain, with no email and no form.</p></div>
-    <div><div class="ic" style="--d:2.4s"><svg><use href="#i-coin"/></svg></div><div class="n">2</div><b>Top up</b><p>Send USDG to your own deposit address, or $GLIM.</p></div>
+    <div><div class="ic" style="--d:0s"><svg><use href="#i-wallet"/></svg></div><div class="n">1</div><b>Connect a wallet</b><p>Sign one message on Elysium, with no email and no form.</p></div>
+    <div><div class="ic" style="--d:2.4s"><svg><use href="#i-coin"/></svg></div><div class="n">2</div><b>Top up</b><p>Send USDC to your own deposit address, or $GLIM.</p></div>
     <div><div class="ic" style="--d:4.8s"><svg><use href="#i-chat"/></svg></div><div class="n">3</div><b>Use any model, privately</b><p>In Glim Chat, or from your SDK with a key from Glim Console.</p></div>
   </div>
 </section>

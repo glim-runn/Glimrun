@@ -89,7 +89,7 @@ const POSTS = [
 <h2>Why not just bill afterwards?</h2>
 <p>Because there is no account to send a bill to. Glim has no email, no card and no credit line. A prepaid balance with holds is the only way to be sure a call can be paid for without knowing who made it. It also means your balance is never surprised: the worst case is visible before the call goes out.</p>
 <h2>Holder Credit first</h2>
-<p>If you hold $GLIM and have earned Holder Credit, settles spend that credit before your USDG balance. Holds count both together, so credit is never stranded.</p>` },
+<p>If you hold $GLIM and have earned Holder Credit, settles spend that credit before your USDC balance. Holds count both together, so credit is never stranded.</p>` },
  { slug: 'sealed-models-explained', tag: 'Privacy', scene: 'vault', date: '2026-11-08', author: 'Glim security', title: 'Sealed models, explained without the hand-waving', dek: 'Four open-weight models run in attested hardware, where neither the host nor Glim can read what you send. What that means and what it does not.', body: `
 <p>Identity removal hides who asked. It does not hide what was asked: an Anonymized model's host still reads the content. For content that must stay unread, we run the Sealed tier.</p>
 <h2>What attested hardware is</h2>
@@ -103,7 +103,7 @@ const POSTS = [
 <ul><li>It does not protect content on your own device. Your history still lives in your browser.</li><li>It does not make a model smarter or safer. It is the same model, just unread.</li><li>It does trust the chip maker's attestation keys. That is the honest root of trust, and we say so.</li></ul>
 <p>Every sealed reply in Glim Chat carries an attestation record you can open and check.</p>` },
  { slug: 'holder-credit-math', tag: 'Token', scene: 'hourglass', date: '2026-11-21', author: 'Glim token', title: 'The Holder Credit math, step by step', dek: 'Where the hourly pool comes from, how it is split, and why buying a minute before the sweep earns almost nothing.', body: `
-<p>Every $GLIM swap pays a fixed 3% tax. A quarter of it, 0.75% of the swap's value, goes into the Holder Credit pool. At the top of each hour that pool is valued in USDG and paid out as platform credit.</p>
+<p>Every $GLIM swap pays a fixed 3% tax. A quarter of it, 0.75% of the swap's value, goes into the Holder Credit pool. At the top of each hour that pool is valued in USDC and paid out as platform credit.</p>
 <h2>The pool</h2>
 <p>If $400,000 of $GLIM changes hands in a day, the hourly pool averages <code>400,000 × 0.0075 ÷ 24 = $125</code>. Busy hours pay more, quiet hours less; the pool is whatever that hour's swaps produced.</p>
 <h2>Who qualifies</h2>
@@ -115,11 +115,11 @@ const POSTS = [
 <table><tr><th>Input</th><th>Value</th></tr><tr><td>Hourly pool</td><td>$125</td></tr><tr><td>All qualifying $GLIM, averaged</td><td>$2,000,000</td></tr><tr><td>Your average over the hour</td><td>$500</td></tr><tr><td>Your share</td><td>500 ÷ 2,000,000 = 0.025%</td></tr><tr><td>Your credit this hour</td><td>$0.031</td></tr></table>
 <p>About $0.75 a day, or enough for roughly 180 Claude Sonnet 5.5 replies a month. The calculator on the token page runs these numbers for you.</p>
 <h2>Why credit, not cash</h2>
-<p>Credit keeps the token tied to what Glim actually does: inference. It cannot be withdrawn, and it is spent before your USDG on every call.</p>` },
+<p>Credit keeps the token tied to what Glim actually does: inference. It cannot be withdrawn, and it is spent before your USDC on every call.</p>` },
  { slug: 'building-on-the-glimpoint', tag: 'Developers', scene: 'sdk', date: '2026-10-30', author: 'Glim developer relations', title: 'Building on the Glimpoint in ten minutes', dek: 'One base URL, one key, sixty models. Point the SDK you already use at Glim and keep writing code.', body: `
 <p>The Glimpoint is the one address every Glim key calls. It speaks the chat-completions shape most SDKs already use, so switching is a base URL and a key.</p>
 <h2>1. Get a key</h2>
-<p>Sign in to Glim Console with your wallet, top up a few dollars of USDG and create a key under API keys. The key is shown once; Glim stores only its hash.</p>
+<p>Sign in to Glim Console with your wallet, top up a few dollars of USDC and create a key under API keys. The key is shown once; Glim stores only its hash.</p>
 <h2>2. Point your SDK at it</h2>
 <pre class="code-block"><span class="tok-k">from</span> openai <span class="tok-k">import</span> OpenAI
 

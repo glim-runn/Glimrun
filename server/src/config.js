@@ -19,10 +19,10 @@ export function loadConfig(env = process.env) {
     upstream: { base: str(env.UPSTREAM_BASE_URL)?.replace(/\/+$/, '') || null, key: str(env.UPSTREAM_API_KEY), prefix: env.UPSTREAM_MODEL_PREFIX || '' },
     media: { base: str(env.MEDIA_BASE_URL)?.replace(/\/+$/, '') || null, key: str(env.MEDIA_API_KEY) },
     chain: {
-      chainId: num(env.CHAIN_ID, 4663),
+      chainId: num(env.CHAIN_ID, 99901),
       rpcUrl: str(env.RPC_URL),
-      usdg: str(env.USDG_ADDRESS),
-      usdgDecimals: num(env.USDG_DECIMALS, 6),
+      usdc: str(env.USDC_ADDRESS),
+      usdcDecimals: num(env.USDC_DECIMALS, 6),
       depositXpub: str(env.DEPOSIT_XPUB),
       confirmations: num(env.DEPOSIT_CONFIRMATIONS, 12),
       startBlock: str(env.CHAIN_START_BLOCK) ? BigInt(env.CHAIN_START_BLOCK) : null,
@@ -43,8 +43,8 @@ export function loadConfig(env = process.env) {
     anthropic: !!cfg.anthropicKey,
     upstream: !!(cfg.upstream.base && cfg.upstream.key),
     media: !!(cfg.media.base && cfg.media.key),
-    deposits: !!(cfg.chain.rpcUrl && cfg.chain.usdg && cfg.chain.depositXpub),
-    holderCredit: !!(cfg.chain.rpcUrl && cfg.chain.usdg && cfg.chain.glimToken && cfg.chain.holderWallet && (cfg.chain.glimPair || !Number.isNaN(Number(cfg.chain.priceSource)))),
+    deposits: !!(cfg.chain.rpcUrl && cfg.chain.usdc && cfg.chain.depositXpub),
+    holderCredit: !!(cfg.chain.rpcUrl && cfg.chain.usdc && cfg.chain.glimToken && cfg.chain.holderWallet && (cfg.chain.glimPair || !Number.isNaN(Number(cfg.chain.priceSource)))),
   };
   return cfg;
 }

@@ -385,7 +385,7 @@ S.held = (c, W, H, t) => {
   const k = (t * .25) % 1; rect(c, W * .12 + k * W * .58, H * .36, 4, H * .24, rgba(C.lime, .9));
   text(c, 'HOLD', W * .78, H * .47, 5, 'rgba(30,30,36,.9)', { w: 600 });
 };
-S.usdg = (c, W, H, t) => {
+S.usdc = (c, W, H, t) => {
   box(c, W * .02, H * .36, W * .96, H * .3, 14, C.blue, .7);
   for (let i = 0; i < 4; i++) { const x = W * (.22 + i * .17), a = t * 2 + i; ring(c, x, H * .51, H * .09, 2, '#cfe2ff', .8); rect(c, x + Math.cos(a) * H * .06 - 1, H * .51 + Math.sin(a) * H * .06 - 1, 2, 2, '#fff'); if (i % 2) rect(c, x - 3, H * .48, 6, 6, rgba(C.lime, .9)); }
   box(c, W * .82, H * .14, W * .14, H * .5, 8, '#d0d0d8', .9);

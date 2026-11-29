@@ -50,7 +50,7 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
     <div class="bg"><canvas class="scene" id="hero-bg"></canvas></div>
     <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Pricing<span class="sep"></span><span class="sub" id="hero-count">60 models</span></div>
     <h1><em class="t-orange">Every model's price</em><br>beside its list price</h1>
-    <p>Most models sit up to 50% below the list price each maker publishes, and most Claude models 55% below. There is no subscription and no minimum: you pay per call, from a balance you top up with USDG.</p>
+    <p>Most models sit up to 50% below the list price each maker publishes, and most Claude models 55% below. There is no subscription and no minimum: you pay per call, from a balance you top up with USDC.</p>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap"><a class="btn primary" href="chat.html">Open Glim Chat</a><a class="btn" href="console.html#keys"><svg><use href="#i-key"/></svg>Get an API key ↗</a></div>
   </section>
 
@@ -104,8 +104,8 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
         <div class="card"><h3><span class="ic t-orange"><svg><use href="#i-search"/></svg></span>Checked against list</h3><p>Each maker publishes a list price on its own page. We check it, write the date beside it (last checked <span data-checked></span>), and show our price next to it. A model with no public list price says so.</p></div>
         <div class="card"><h3><span class="ic t-violet"><svg><use href="#i-lock"/></svg></span>Held, then settled</h3><p>A call holds its worst case, its input plus the most output it could return, and charges only what it used. A call that fails before any output releases its hold in full.</p></div>
         <div class="card"><h3><span class="ic t-teal"><svg><use href="#i-coin"/></svg></span>No minimums</h3><p>No subscription, no seat, no monthly floor. Your balance pays per call, and you can top up any amount, however small.</p></div>
-        <div class="card"><h3><span class="ic t-blue"><svg><use href="#i-wallet"/></svg></span>Pay with USDG</h3><p>Send USDG on Robinhood Chain to your own deposit address, with no card. It is credited to the wallet you signed in with.</p></div>
-        <div class="card"><h3><span class="ic t-lime"><svg><use href="#i-flame"/></svg></span>Or pay with $GLIM</h3><p>A top-up in $GLIM is credited at face value, with no bonus. Holding $GLIM also earns Holder Credit every hour, spent before your USDG.</p></div>
+        <div class="card"><h3><span class="ic t-blue"><svg><use href="#i-wallet"/></svg></span>Pay with USDC</h3><p>Send USDC on Elysium to your own deposit address, with no card. It is credited to the wallet you signed in with.</p></div>
+        <div class="card"><h3><span class="ic t-lime"><svg><use href="#i-flame"/></svg></span>Or pay with $GLIM</h3><p>A top-up in $GLIM is credited at face value, with no bonus. Holding $GLIM also earns Holder Credit every hour, spent before your USDC.</p></div>
         <div class="card"><h3><span class="ic t-pink"><svg><use href="#i-doc"/></svg></span>A receipt for every call</h3><p>Every reply arrives with what it cost and what it would have cost at list. Billing keeps the model, the token count and the cost for 90 days, then only daily totals.</p></div>
       </div>
     </div>
@@ -120,7 +120,7 @@ th.sortable.on .ar { opacity: 1; color: var(--accent); }
         <details><summary>What does a call hold?</summary><p>For a chat call, the input tokens plus the maximum output the request allows, priced at the model's rate. For media, the price of the image, clip or song you asked for. The difference comes back the moment the call ends.</p></details>
         <details><summary>Is there a free tier?</summary><p>There is no free tier and no trial key. A demo wallet in Glim Chat or Glim Console comes with a little demo credit so you can see how holds and receipts work.</p></details>
         <details><summary>Do prices change?</summary><p>When a maker changes its list price, we re-check it and update both prices. The date beside each list price tells you when it was last checked, and the <a href="changelog.html" style="color:var(--text);border-bottom:1px solid var(--edge-3)">changelog</a> records every change.</p></details>
-        <details><summary>How does Holder Credit lower my cost?</summary><p>Wallets holding about $20 or more of $GLIM get a share of the swap tax every hour as platform credit. It is spent before your USDG, on any model.</p></details>
+        <details><summary>How does Holder Credit lower my cost?</summary><p>Wallets holding about $20 or more of $GLIM get a share of the swap tax every hour as platform credit. It is spent before your USDC, on any model.</p></details>
       </div>
     </div>
   </section>

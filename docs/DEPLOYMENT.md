@@ -14,7 +14,7 @@ There are two ways to run Glim in public:
 | `ANTHROPIC_API_KEY` | Claude models |
 | An OpenAI-compatible upstream (for example OpenRouter): `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY` | Every other model |
 | `MEDIA_BASE_URL`, `MEDIA_API_KEY` | Image, video, music (optional) |
-| `RPC_URL`, `USDG_ADDRESS`, `DEPOSIT_XPUB` | USDG deposits |
+| `RPC_URL`, `USDC_ADDRESS`, `DEPOSIT_XPUB` | USDC deposits |
 | The deployed $GLIM token and pair, and `HOLDER_CREDIT_WALLET` | Holder Credit |
 
 Generate a session secret:
@@ -88,5 +88,6 @@ The workflow refuses to publish unless `config.js` is in demo mode (`api: ''`), 
 
 Deploying $GLIM is a separate, irreversible step that only the owner should take, after an audit and a legal review. The scripts and the checklist are in [`contracts/README.md`](../contracts/README.md). When the token is live:
 
+0. Hold some HYPE on Elysium for gas, and launch the token on [Montra](https://montramarkets.xyz).
 1. Set `GLIM_TOKEN_ADDRESS`, `GLIM_PAIR_ADDRESS` and `HOLDER_CREDIT_WALLET` on the server and restart it.
-2. Set `contracts.glim` and `links.pons` in `config.js`. Every page switches from "coming soon" to live automatically.
+2. Set `contracts.glim` and `links.montra` in `config.js`. Every page switches from "coming soon" to live automatically.

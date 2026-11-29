@@ -41,7 +41,7 @@
 <section class="page-hero">
   <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Roadmap<span class="sep"></span><span class="sub">what comes next</span></div>
   <h1>Live now, <em class="t-orange">with the token</em></h1>
-  <p data-live>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM has launched on Pons, and paying in $GLIM is open. Here is everything we run today, and what we build next.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDG. $GLIM launches on Pons next, and paying in $GLIM opens with it. Here is everything we run today, and what we build next.</p>
+  <p data-live>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM has launched on Montra, and paying in $GLIM is open. Here is everything we run today, and what we build next.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM launches on Montra next, and paying in $GLIM opens with it. Here is everything we run today, and what we build next.</p>
   <div class="actions"><a class="btn" href="changelog.html">Read the changelog ↗</a><a class="btn" href="status.html">System status ↗</a></div>
 </section>
 <section class="section">
@@ -71,9 +71,9 @@ const { $, $$, esc } = Glim.site.util;
 Kit.mountHero($('.page-hero'), 'pages');
 Glim.mount($('#rocket'), Glim.S.rocket, { cell: 4, glow: .32 });
 const PHASES = [
-  ['Live now', 'var(--accent)', 'Everything below runs today, paid in USDG.', [
+  ['Live now', 'var(--accent)', 'Everything below runs today, paid in USDC.', [
     ['One Glim API key for many models', 'live', 'Aug 2026', 't-lime', 'Chat, image, video and music models behind one key and one balance, on an OpenAI-compatible Glimpoint.'],
-    ['Wallet sign-in and USDG deposits', 'live', 'Aug 2026', 't-blue', 'Sign one message to sign in. Top up from your own deposit address on Robinhood Chain, with no card and no minimum.'],
+    ['Wallet sign-in and USDC deposits', 'live', 'Aug 2026', 't-blue', 'Sign one message to sign in. Top up from your own deposit address on Elysium, with no card and no minimum.'],
     ['Image, video and music jobs', 'live', 'Sep 2026', 't-pink', 'Every media job is priced before you press generate, held while it runs and charged only for what arrives.'],
     ['Glim Chat', 'live', 'Sep 2026', 't-lime', 'Every model in one private window, history kept in your browser, a receipt beside every reply.'],
     ['Glim Console', 'live', 'Sep 2026', 't-teal', 'Keys, usage, credit, billing and a Playground, with every price beside its list price.'],
@@ -81,8 +81,8 @@ const PHASES = [
     ['Sealed tier on attested hardware', 'live', 'Oct 2026', 't-violet', 'Four open-weight chat models in attested hardware, so neither the host nor Glim can read the content.'],
   ]],
   ['Token launch', 'var(--blue)', 'Everything above came before or with the token launch.', [
-    ['$GLIM launch on Pons, and paying in $GLIM', window.GLIM_TOKEN_LIVE ? 'live' : 'next', window.GLIM_TOKEN_LIVE ? 'Nov 2026' : 'Soon', 't-blue', 'Fixed supply, 3% swap tax split three ways, liquidity locked for good. Top-ups in $GLIM credited at face value.'],
-    ['Holder Credit sweeps every hour', 'live', 'Nov 2026', 't-lime', 'A quarter of the swap tax valued in USDG each hour and paid as platform credit to wallets holding about $20 or more.'],
+    ['$GLIM launch on Montra, and paying in $GLIM', window.GLIM_TOKEN_LIVE ? 'live' : 'next', window.GLIM_TOKEN_LIVE ? 'Nov 2026' : 'Soon', 't-blue', 'Fixed supply, 3% swap tax split three ways, liquidity locked for good. Top-ups in $GLIM credited at face value.'],
+    ['Holder Credit sweeps every hour', 'live', 'Nov 2026', 't-lime', 'A quarter of the swap tax valued in USDC each hour and paid as platform credit to wallets holding about $20 or more.'],
   ]],
   ['Next', 'var(--blue)', 'In progress now. Targets for the coming quarter.', [
     ['Code mode in Glim Chat', 'next', 'Q1 2027', 't-violet', 'Run, diff and preview code inside a chat, with every tool call priced before it runs.'],

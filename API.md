@@ -1,7 +1,7 @@
 # Glim backend contract
 
 The shared contract between the static site (`/`), the gateway server (`server/`) and the token contracts (`contracts/`).
-Every part is built against this file. Amounts are USD (USDG) as JSON numbers with up to 6 decimals unless noted.
+Every part is built against this file. Amounts are USD (USDC) as JSON numbers with up to 6 decimals unless noted.
 
 ## Runtime
 
@@ -10,7 +10,7 @@ Every part is built against this file. Amounts are USD (USDG) as JSON numbers wi
   `DATABASE_PATH` (default `./data/glim.db`, SQLite), `SESSION_SECRET`, `PUBLIC_ORIGIN`,
   `ANTHROPIC_API_KEY` (Claude models), `UPSTREAM_BASE_URL` + `UPSTREAM_API_KEY` + `UPSTREAM_MODEL_PREFIX` (every other model, OpenAI-compatible, e.g. OpenRouter),
   `MEDIA_BASE_URL` + `MEDIA_API_KEY` (image/video/music upstream, optional),
-  `CHAIN_ID` (default 4663), `RPC_URL`, `USDG_ADDRESS`, `USDG_DECIMALS` (default 6), `DEPOSIT_XPUB` (BIP32 account xpub for per-user deposit addresses), `DEPOSIT_CONFIRMATIONS` (default 12),
+  `CHAIN_ID` (default 99901), `RPC_URL`, `USDC_ADDRESS`, `USDC_DECIMALS` (default 6), `DEPOSIT_XPUB` (BIP32 account xpub for per-user deposit addresses), `DEPOSIT_CONFIRMATIONS` (default 12),
   `GLIM_TOKEN_ADDRESS`, `GLIM_PAIR_ADDRESS`, `HOLDER_CREDIT_WALLET`, `GLIM_PRICE_SOURCE` (`pair` or a fixed number), `HOLDER_MIN_USD` (default 20).
 - Anything not configured is reported as disabled by `GET /api/config`; the server never fakes a feature.
 - The site picks its mode from `config.js`: `window.GLIM_CONFIG = { api: '' }` is demo mode (browser only, as today);
@@ -27,7 +27,7 @@ Every part is built against this file. Amounts are USD (USDG) as JSON numbers wi
 
 | Method | Path | Body / query | Returns |
 |---|---|---|---|
-| GET | /api/config | | `{ mode: 'live', chainId, usdg, glimToken, deposits: bool, holderCredit: bool, providers: { anthropic, upstream, media }, models: [...ids] }` |
+| GET | /api/config | | `{ mode: 'live', chainId, usdc, glimToken, deposits: bool, holderCredit: bool, providers: { anthropic, upstream, media }, models: [...ids] }` |
 | POST | /api/auth/nonce | `{ address }` | `{ nonce, message }` (message is what the wallet signs; nonce single-use, 10 min) |
 | POST | /api/auth/verify | `{ address, signature }` | sets cookie; `{ address, depositAddress }` |
 | POST | /api/auth/logout | | `{ ok: true }` |
@@ -60,6 +60,6 @@ A call that fails before output releases in full. Charges spend Holder Credit be
 
 ## Chain
 
-- Deposits: each wallet gets `depositAddress = derive(DEPOSIT_XPUB, index)`, index assigned at first sign-in. The watcher polls `USDG.Transfer(to = depositAddress)` and credits after `DEPOSIT_CONFIRMATIONS`. Idempotent on `txHash:logIndex`.
-- Holder Credit: every hour the server reads the USDG balance received by `HOLDER_CREDIT_WALLET` in that hour, snapshots $GLIM balances (Transfer index) every 5 minutes, and pays each wallet with at least `HOLDER_MIN_USD` of average value its share pro rata as credit. Paid rows appear in `/api/ledger` as `credit`.
+- Deposits: each wallet gets `depositAddress = derive(DEPOSIT_XPUB, index)`, index assigned at first sign-in. The watcher polls `USDC.Transfer(to = depositAddress)` and credits after `DEPOSIT_CONFIRMATIONS`. Idempotent on `txHash:logIndex`.
+- Holder Credit: every hour the server reads the USDC balance received by `HOLDER_CREDIT_WALLET` in that hour, snapshots $GLIM balances (Transfer index) every 5 minutes, and pays each wallet with at least `HOLDER_MIN_USD` of average value its share pro rata as credit. Paid rows appear in `/api/ledger` as `credit`.
 - `$GLIM` contract: `contracts/` (fixed 1,000,000,000 supply, 3% swap tax split 0.25% burn / 0.75% holder credit / 2% development, immutable after launch).

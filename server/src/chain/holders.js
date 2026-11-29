@@ -23,9 +23,9 @@ export function computeSweep({ avg, price, minUsd, poolMicros }) {
 }
 
 export function createHolderJobs({ db, cfg, client, billing, log = () => {} }) {
-  const c = cfg.chain, glim = getAddress(c.glimToken), usdg = getAddress(c.usdg), wallet = c.holderWallet.toLowerCase();
+  const c = cfg.chain, glim = getAddress(c.glimToken), usdc = getAddress(c.usdc), wallet = c.holderWallet.toLowerCase();
   const excluded = new Set([ZERO, DEAD, glim.toLowerCase(), wallet, ...(c.glimPair ? [c.glimPair.toLowerCase()] : []), ...c.excludedHolders]);
-  const gdiv = 10 ** c.glimDecimals, udiv = 10 ** c.usdgDecimals;
+  const gdiv = 10 ** c.glimDecimals, udiv = 10 ** c.usdcDecimals;
   const getBal = db.prepare('SELECT raw FROM glim_balances WHERE address = ?');
   const setBal = db.prepare('INSERT INTO glim_balances(address, raw) VALUES(?, ?) ON CONFLICT(address) DO UPDATE SET raw = excluded.raw');
   const insInflow = db.prepare('INSERT OR IGNORE INTO holder_inflows(id, t, amount, block) VALUES(?, ?, ?, ?)');
@@ -39,12 +39,12 @@ export function createHolderJobs({ db, cfg, client, billing, log = () => {} }) {
     let from = stored != null ? BigInt(stored) : (c.startBlock ?? 0n);
     while (from <= safe) {
       const to = from + STEP - 1n < safe ? from + STEP - 1n : safe;
-      const [glimLogs, usdgLogs] = await Promise.all([
+      const [glimLogs, usdcLogs] = await Promise.all([
         client.getLogs({ address: glim, event: TRANSFER, fromBlock: from, toBlock: to }),
-        client.getLogs({ address: usdg, event: TRANSFER, args: { to: getAddress(c.holderWallet) }, fromBlock: from, toBlock: to }),
+        client.getLogs({ address: usdc, event: TRANSFER, args: { to: getAddress(c.holderWallet) }, fromBlock: from, toBlock: to }),
       ]);
       const inflows = [];
-      for (const l of usdgLogs) if (String(l.args.to).toLowerCase() === wallet) inflows.push([`${l.transactionHash}:${l.logIndex}`, await tsOf(l.blockNumber), Math.round(Number(l.args.value) / udiv * 1e6), Number(l.blockNumber)]);
+      for (const l of usdcLogs) if (String(l.args.to).toLowerCase() === wallet) inflows.push([`${l.transactionHash}:${l.logIndex}`, await tsOf(l.blockNumber), Math.round(Number(l.args.value) / udiv * 1e6), Number(l.blockNumber)]);
       db.transaction(() => {
         for (const l of glimLogs) {
           const v = BigInt(l.args.value), f = String(l.args.from).toLowerCase(), t = String(l.args.to).toLowerCase();

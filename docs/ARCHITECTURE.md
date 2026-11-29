@@ -5,8 +5,8 @@ Glim has three parts that share one contract, [`API.md`](../API.md):
 | Part | Folder | Runtime | Talks to |
 |---|---|---|---|
 | Site | `/` | Any static host or the Glim server | The server (`/api/*`) in live mode; nothing in demo mode |
-| Server | `server/` | Node 20, Hono, SQLite | Model providers, Robinhood Chain RPC |
-| Token | `contracts/` | Solidity 0.8.24, Foundry | Uniswap V2-style router and pair, USDG |
+| Server | `server/` | Node 20, Hono, SQLite | Model providers, Elysium RPC |
+| Token | `contracts/` | Solidity 0.8.24, Foundry | Uniswap V2-style router and pair, USDC |
 
 ## 1. The site
 
@@ -45,7 +45,7 @@ server/src/
 ├── chat.js         streaming bridge: provider events → OpenAI chunks + receipt
 ├── catalog.js      loads ../data.js in a sandbox
 ├── providers/      anthropic.js (official SDK), upstream.js (OpenAI-compatible), media.js
-├── chain/          deposits.js (USDG watcher), holders.js ($GLIM index + sweeps)
+├── chain/          deposits.js (USDC watcher), holders.js ($GLIM index + sweeps)
 ├── ratelimit.js    per key and per IP
 └── retention.js    90-day usage rollup, 7-day error logs
 ```
@@ -66,12 +66,12 @@ Claude models use the official Anthropic SDK with server-side refusal fallback o
 
 Both jobs start only when their settings are present.
 
-- **Deposits.** Each wallet gets an index at first sign-in and a deposit address derived from `DEPOSIT_XPUB`. The watcher polls `USDG.Transfer` logs from the last processed block and credits after `DEPOSIT_CONFIRMATIONS`. Each `txHash:logIndex` is credited once.
-- **Holder Credit.** Every 5 minutes the server snapshots $GLIM balances from `Transfer` logs. At the top of each hour it values the USDG received by `HOLDER_CREDIT_WALLET` in that hour and pays it as credit to wallets whose average balance was worth at least `HOLDER_MIN_USD`, pro rata. Wallets that never signed in receive their share when they first do.
+- **Deposits.** Each wallet gets an index at first sign-in and a deposit address derived from `DEPOSIT_XPUB`. The watcher polls `USDC.Transfer` logs from the last processed block and credits after `DEPOSIT_CONFIRMATIONS`. Each `txHash:logIndex` is credited once.
+- **Holder Credit.** Every 5 minutes the server snapshots $GLIM balances from `Transfer` logs. At the top of each hour it values the USDC received by `HOLDER_CREDIT_WALLET` in that hour and pays it as credit to wallets whose average balance was worth at least `HOLDER_MIN_USD`, pro rata. Wallets that never signed in receive their share when they first do.
 
 ## 3. The token
 
-`GlimToken.sol` is an ERC-20 with a fixed supply and a tax that applies only on transfers to or from registered pairs. The burn share is burned at swap time; the Holder Credit and development shares accrue in the contract until anyone calls `distribute(minUsdgOut)`, which sells them for USDG through the router and pays both wallets. Events `TaxCollected` and `Distributed` are what the server indexes. Details and the audit checklist: [`contracts/README.md`](../contracts/README.md).
+`GlimToken.sol` is an ERC-20 with a fixed supply and a tax that applies only on transfers to or from registered pairs. The burn share is burned at swap time; the Holder Credit and development shares accrue in the contract until anyone calls `distribute(minUsdcOut)`, which sells them for USDC through the router and pays both wallets. Events `TaxCollected` and `Distributed` are what the server indexes. Details and the audit checklist: [`contracts/README.md`](../contracts/README.md).
 
 ## Design system
 

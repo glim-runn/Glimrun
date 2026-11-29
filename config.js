@@ -10,13 +10,13 @@ window.GLIM_CONFIG = Object.assign({
     x: 'https://x.com/glimrun',               // X profile: @glimrun
     github: 'https://github.com/glimrun/glim',   // source repository
     email: 'dev@glim.example',                // a real inbox people can write to
-    pons: 'https://ponsfamily.com/',          // the $GLIM page on the Pons launchpad once it exists
+    montra: 'https://montramarkets.xyz',     // Montra, the token launchpad on Elysium (set the $GLIM page URL once it exists)
     chart: '',                                // a DEX chart URL once the pool is live (empty: the on-page simulated chart)
   },
   contracts: {
-    chainId: 4663,
-    chainName: 'Robinhood Chain',
+    chainId: 99901,                                        // Elysium mainnet (testnet: 99801); gas is paid in HYPE
+    chainName: 'Elysium',
     glim: '0x0000000000000000000000000000000000000000',   // $GLIM token address after deployment
-    explorer: 'https://robinhoodchain.blockscout.com',     // block explorer base URL
+    explorer: '',                                          // Elysium block explorer base URL, once known
   },
 }, window.GLIM_CONFIG || {});

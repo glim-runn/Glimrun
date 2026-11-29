@@ -1,7 +1,7 @@
 # Glim gateway
 
 The server behind Glim: wallet sign-in, API keys, prepaid billing (hold, then settle), an OpenAI-compatible API,
-USDG deposits on Robinhood Chain and the hourly Holder Credit sweep. It implements [`../API.md`](../API.md) and can
+USDC deposits on Elysium and the hourly Holder Credit sweep. It implements [`../API.md`](../API.md) and can
 also serve the static site, so one process hosts everything.
 
 ## Run
@@ -32,8 +32,8 @@ captured transport, and a mocked RPC. They make no network calls and spend nothi
 | Claude models | `src/providers/anthropic.js` | `ANTHROPIC_API_KEY` |
 | Every other chat model | `src/providers/upstream.js` | `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY` |
 | Image, video, music | `src/providers/media.js` | `MEDIA_BASE_URL`, `MEDIA_API_KEY` |
-| USDG deposits | `src/chain/deposits.js` | `RPC_URL`, `USDG_ADDRESS`, `DEPOSIT_XPUB` |
-| Holder Credit | `src/chain/holders.js` | `RPC_URL`, `USDG_ADDRESS`, `GLIM_TOKEN_ADDRESS`, `HOLDER_CREDIT_WALLET`, and `GLIM_PAIR_ADDRESS` or a fixed `GLIM_PRICE_SOURCE` |
+| USDC deposits | `src/chain/deposits.js` | `RPC_URL`, `USDC_ADDRESS`, `DEPOSIT_XPUB` |
+| Holder Credit | `src/chain/holders.js` | `RPC_URL`, `USDC_ADDRESS`, `GLIM_TOKEN_ADDRESS`, `HOLDER_CREDIT_WALLET`, and `GLIM_PAIR_ADDRESS` or a fixed `GLIM_PRICE_SOURCE` |
 | Retention | `src/retention.js` | nothing |
 
 Anything not configured is off and reported as off by `GET /api/config`. Calls to a model whose provider is missing
@@ -66,10 +66,10 @@ memory for one hour and are never written to disk.
 
 - Each wallet gets its own deposit address derived from `DEPOSIT_XPUB` (`m/44'/60'/0'/0/{user id}`). Only the xpub is
   on the server; sweeping funds out of deposit addresses is done offline with the matching seed.
-- The watcher polls USDG `Transfer` logs, credits after `DEPOSIT_CONFIRMATIONS`, and is idempotent per
+- The watcher polls USDC `Transfer` logs, credits after `DEPOSIT_CONFIRMATIONS`, and is idempotent per
   `txHash:logIndex`, so replays and restarts never double-credit.
 - Every 5 minutes the server indexes $GLIM transfers and snapshots balances (the pair, the token, the holder wallet,
-  burn addresses and `EXCLUDED_HOLDERS` never earn). At each new hour it pays the finished hour: the USDG that reached
+  burn addresses and `EXCLUDED_HOLDERS` never earn). At each new hour it pays the finished hour: the USDC that reached
   `HOLDER_CREDIT_WALLET` in that hour is split among wallets whose average holding was worth at least
   `HOLDER_MIN_USD`, in proportion to that average. Wallets that have never signed in keep their share as pending
   credit, paid on first sign-in.

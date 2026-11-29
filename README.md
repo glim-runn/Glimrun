@@ -144,7 +144,8 @@ Because Glim buys inference in volume, most models cost up to 50% less than thei
 | Models | Claude models through the official Anthropic SDK with server-side refusal fallback; every other model through an OpenAI-compatible upstream; media through a media upstream. |
 | Privacy | Client IP, user agent, cookies, wallet and Glim key never reach an upstream. Tests assert this. |
 | Retention | Usage rows roll into daily totals after 90 days; content-free error logs are kept 7 days. |
-| Chain | Per-user USDG deposit addresses derived from an xpub, confirmed deposits credited once, hourly Holder Credit sweeps paid pro rata. |
+| Chain | Per-user USDC deposit addresses derived from an xpub, confirmed deposits credited once, hourly Holder Credit sweeps paid pro rata. |
+| Chain | Elysium, the Hyperliquid Layer 2 (chain id 99901, gas in HYPE); stablecoin USDC; token launch on [Montra](https://montramarkets.xyz) |
 | Token | Fixed 1,000,000,000 supply, 3% swap tax split 0.25% burn / 0.75% Holder Credit / 2% development, immutable after launch. |
 | Design | Plain HTML, CSS and JavaScript with no build step. A dot-matrix canvas engine draws every illustration as ink on receipt paper. |
 
@@ -198,8 +199,8 @@ flowchart LR
         MD[Media upstream<br/>image · video · music]
     end
 
-    subgraph Chain["Robinhood Chain"]
-        USDG[USDG transfers]
+    subgraph Chain["Elysium"]
+        USDC[USDC transfers]
         GLIM[$GLIM token<br/>3% swap tax]
     end
 
@@ -211,7 +212,7 @@ flowchart LR
     GW --> AN
     GW --> UP
     GW --> MD
-    USDG --> D --> DB
+    USDC --> D --> DB
     GLIM --> H --> DB
 ```
 
@@ -257,7 +258,7 @@ window.GLIM_CONFIG = {
   api: '',      // ''   demo mode: everything runs in this browser
                 // '/'  live mode: the Glim server on the same origin (the Docker image sets this)
                 // 'https://api.example.com'  live mode: the server on another origin
-  links: { x, github, email, pons, chart },
+  links: { x, github, email, montra, chart },
   contracts: { chainId, chainName, glim, explorer },
 };
 ```
@@ -265,11 +266,11 @@ window.GLIM_CONFIG = {
 | | Demo mode | Live mode |
 |---|---|---|
 | Sign-in | Browser wallet or a throwaway demo wallet | Browser wallet; the server checks the signature |
-| Balance | Kept in the browser, with a demo top-up | USDG sent to your own deposit address, credited by the server |
+| Balance | Kept in the browser, with a demo top-up | USDC sent to your own deposit address, credited by the server |
 | Answers | Your own provider key in Settings, or priced demo replies | The server's pooled provider keys |
 | Keys, usage, ledger | In the browser | In the server's database |
 | Studio media | Made in the browser (PNG, WebM, WAV) | The server's media provider |
-| `$GLIM` | Simulated swap, clearly labelled | Trades on Pons; holdings read from the chain |
+| `$GLIM` | Simulated swap, clearly labelled | Trades on Montra; holdings read from the chain |
 
 The nav shows a **Demo** or **Live** badge so you always know which one you are looking at.
 
@@ -316,9 +317,9 @@ The image installs the server, serves the site, writes `api: '/'` into `config.j
 |---|---|
 | `api` | `''` for demo mode, `'/'` or a URL for live mode |
 | `links.x`, `links.github`, `links.email` | Public links used across the site (X is set to `@glimrun`) |
-| `links.pons`, `links.chart` | The $GLIM page on Pons and a DEX chart, once they exist |
+| `links.montra`, `links.chart` | The $GLIM page on [Montra](https://montramarkets.xyz), the launchpad on Elysium, and a chart |
 | `contracts.glim` | The $GLIM contract address. While it is empty or zero, every page shows the token as **coming soon** |
-| `contracts.chainId`, `contracts.explorer` | Chain id (4663) and block explorer |
+| `contracts.chainId`, `contracts.explorer` | Elysium mainnet chain id (99901; testnet 99801) and block explorer |
 
 ### Server (`server/.env`)
 
@@ -328,7 +329,7 @@ The image installs the server, serves the site, writes `api: '/'` into `config.j
 | `ANTHROPIC_API_KEY` | Claude models |
 | `UPSTREAM_BASE_URL`, `UPSTREAM_API_KEY`, `UPSTREAM_MODEL_PREFIX` | Every other chat model (for example OpenRouter) |
 | `MEDIA_BASE_URL`, `MEDIA_API_KEY` | Image, video and music |
-| `RPC_URL`, `USDG_ADDRESS`, `DEPOSIT_XPUB`, `DEPOSIT_CONFIRMATIONS`, `CHAIN_START_BLOCK` | USDG deposits |
+| `RPC_URL`, `USDC_ADDRESS`, `DEPOSIT_XPUB`, `DEPOSIT_CONFIRMATIONS`, `CHAIN_START_BLOCK` | USDC deposits |
 | `GLIM_TOKEN_ADDRESS`, `GLIM_PAIR_ADDRESS`, `HOLDER_CREDIT_WALLET`, `GLIM_PRICE_SOURCE`, `HOLDER_MIN_USD` | Holder Credit sweeps |
 | `PORT`, `PUBLIC_ORIGIN`, `DATABASE_PATH`, `STATIC_DIR`, `TRUST_PROXY` | Hosting |
 
@@ -426,9 +427,9 @@ pie showData
 | Split | 0.25% burned at swap time, 0.75% to Holder Credit, 2% to development |
 | Mutability | Tax rates are constants; pairs, exemptions and launch settings freeze when trading opens |
 | Anti-sniper | Optional extra buy tax, capped at 25% and 120 seconds, falling linearly to zero, burned in full |
-| Distribution | Permissionless `distribute()` sells pending tax for USDG and pays the two wallets |
+| Distribution | Permissionless `distribute()` sells pending tax for USDC and pays the two wallets |
 
-**Holder Credit:** every hour the server values the Holder Credit share in USDG and pays it as platform credit to wallets holding about $20 or more of $GLIM, in proportion to their average balance over the hour. Credit is spent automatically on any model.
+**Holder Credit:** every hour the server values the Holder Credit share in USDC and pays it as platform credit to wallets holding about $20 or more of $GLIM, in proportion to their average balance over the hour. Credit is spent automatically on any model.
 
 The code is **unaudited**. Before any real deployment it needs an independent audit and a legal review. Design, assumptions and the audit checklist are in [contracts/README.md](contracts/README.md).
 
@@ -482,7 +483,7 @@ The look is called **Receipt Paper**: thermal-paper ground, carbon ink, one stam
 | Glim Chat, Agent, Studio, Connectors | Done. Real answers with your own key, or through the server |
 | Glim Console and the `/v1` API | Done and tested |
 | Server: auth, billing, gateway, privacy, retention | Done and tested |
-| USDG deposits and Holder Credit sweeps | Done and tested against mocked chains; needs RPC, USDG address and xpub |
+| USDC deposits and Holder Credit sweeps | Done and tested against mocked chains; needs RPC, USDC address and xpub |
 | $GLIM token | Written and tested; **not deployed**, not audited |
 | Hosting and domain | Not deployed yet |
 | Sealed tier | Needs a confidential-computing provider |
@@ -495,11 +496,11 @@ Model names and prices in `data.js` are a sample catalog. Check them against you
 ## Roadmap
 
 - [x] One API key for many models
-- [x] Wallet sign-in and USDG deposits
+- [x] Wallet sign-in and USDC deposits
 - [x] Image, video and music jobs
 - [x] Glim Chat and Glim Console
 - [x] MCP connectors
-- [ ] $GLIM launch on Pons, and paying in $GLIM
+- [ ] $GLIM launch on Montra, and paying in $GLIM
 - [ ] Sealed tier on attested hardware
 - [ ] Code mode in Glim Chat
 - [ ] Glim Code, a terminal agent

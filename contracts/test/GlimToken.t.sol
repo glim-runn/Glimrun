@@ -7,11 +7,11 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {GlimToken} from "../src/GlimToken.sol";
 import {IUniswapV2Router02} from "../src/interfaces/IUniswapV2Router02.sol";
-import {MockUSDG, MockRouter, ReentrantRouter, IDistribute} from "./mocks/Mocks.sol";
+import {MockUSDC, MockRouter, ReentrantRouter, IDistribute} from "./mocks/Mocks.sol";
 
 contract GlimTokenTest is Test {
     GlimToken token;
-    MockUSDG usdg;
+    MockUSDC usdc;
     MockRouter router;
 
     address owner = makeAddr("owner");
@@ -24,12 +24,12 @@ contract GlimTokenTest is Test {
     uint256 constant CAP = 5_000_000 ether;
 
     event TaxCollected(address indexed from, address indexed to, bool isBuy, uint256 burned, uint256 toCredit, uint256 toDev);
-    event Distributed(address indexed caller, uint256 tokensSold, uint256 usdgToHolderCredit, uint256 usdgToDev);
+    event Distributed(address indexed caller, uint256 tokensSold, uint256 usdcToHolderCredit, uint256 usdcToDev);
 
     function setUp() public {
-        usdg = new MockUSDG();
-        router = new MockRouter(usdg, pair);
-        token = new GlimToken(owner, IUniswapV2Router02(address(router)), IERC20(address(usdg)), credit, dev, CAP);
+        usdc = new MockUSDC();
+        router = new MockRouter(usdc, pair);
+        token = new GlimToken(owner, IUniswapV2Router02(address(router)), IERC20(address(usdc)), credit, dev, CAP);
         vm.startPrank(owner);
         token.setPair(pair, true);
         token.transfer(pair, 400_000_000 ether); // seed "liquidity" (owner is exempt: untaxed)
@@ -256,12 +256,12 @@ contract GlimTokenTest is Test {
 
     function test_ConstructorRejectsZeroAddresses() public {
         vm.expectRevert(GlimToken.ZeroAddress.selector);
-        new GlimToken(owner, IUniswapV2Router02(address(router)), IERC20(address(usdg)), address(0), dev, CAP);
+        new GlimToken(owner, IUniswapV2Router02(address(router)), IERC20(address(usdc)), address(0), dev, CAP);
     }
 
     // ------------------------------------------------------------- distribute
 
-    function test_DistributeSendsUsdgToWallets() public {
+    function test_DistributeSendsUsdcToWallets() public {
         _launch();
         _sell(alice, 1_000_000 ether); // pending: 7,500 credit + 20,000 dev tokens
         uint256 cr = token.pendingCredit();
@@ -274,11 +274,11 @@ contract GlimTokenTest is Test {
         vm.prank(bob); // permissionless
         token.distribute(0);
 
-        assertEq(usdg.balanceOf(credit), expCredit);
-        assertEq(usdg.balanceOf(dev), expDev);
+        assertEq(usdc.balanceOf(credit), expCredit);
+        assertEq(usdc.balanceOf(dev), expDev);
         assertEq(token.pendingCredit() + token.pendingDev(), 0);
         assertEq(token.balanceOf(address(token)), 0);
-        assertEq(usdg.balanceOf(address(token)), 0);
+        assertEq(usdc.balanceOf(address(token)), 0);
     }
 
     function test_DistributeSwapIsUntaxed() public {
@@ -318,8 +318,8 @@ contract GlimTokenTest is Test {
     }
 
     function test_DistributeCannotReenter() public {
-        ReentrantRouter evil = new ReentrantRouter(usdg, pair);
-        GlimToken t = new GlimToken(owner, IUniswapV2Router02(address(evil)), IERC20(address(usdg)), credit, dev, CAP);
+        ReentrantRouter evil = new ReentrantRouter(usdc, pair);
+        GlimToken t = new GlimToken(owner, IUniswapV2Router02(address(evil)), IERC20(address(usdc)), credit, dev, CAP);
         evil.setTarget(IDistribute(address(t)));
         vm.startPrank(owner);
         t.setPair(pair, true);

@@ -32,7 +32,7 @@ services:
         sync: false
       - key: RPC_URL
         sync: false
-      - key: USDG_ADDRESS
+      - key: USDC_ADDRESS
         sync: false
       - key: DEPOSIT_XPUB
         sync: false

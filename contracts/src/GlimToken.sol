@@ -26,7 +26,7 @@ contract GlimToken is ERC20, Ownable, ReentrancyGuard {
 
     // ------------------------------------------------------------------ immutables
     IUniswapV2Router02 public immutable router;
-    IERC20 public immutable usdg;
+    IERC20 public immutable usdc;
     address public immutable holderCreditWallet;
     address public immutable devWallet;
     /// @notice Most tokens one `distribute()` call may sell, to limit what a sandwich can extract.
@@ -41,7 +41,7 @@ contract GlimToken is ERC20, Ownable, ReentrancyGuard {
     uint256 public launchedAt; // 0 until trading is enabled
     uint256 public launchBlock;
 
-    /// @notice Tax tokens held by this contract, waiting to be sold for USDG.
+    /// @notice Tax tokens held by this contract, waiting to be sold for USDC.
     uint256 public pendingCredit;
     uint256 public pendingDev;
 
@@ -56,9 +56,9 @@ contract GlimToken is ERC20, Ownable, ReentrancyGuard {
     event TaxCollected(
         address indexed from, address indexed to, bool isBuy, uint256 burned, uint256 toCredit, uint256 toDev
     );
-    /// @notice One per distribute(). USDG amounts use the USDG token's decimals.
+    /// @notice One per distribute(). USDC amounts use the USDC token's decimals.
     event Distributed(
-        address indexed caller, uint256 tokensSold, uint256 usdgToHolderCredit, uint256 usdgToDev
+        address indexed caller, uint256 tokensSold, uint256 usdcToHolderCredit, uint256 usdcToDev
     );
 
     // ------------------------------------------------------------------ errors
@@ -82,17 +82,17 @@ contract GlimToken is ERC20, Ownable, ReentrancyGuard {
     constructor(
         address owner_,
         IUniswapV2Router02 router_,
-        IERC20 usdg_,
+        IERC20 usdc_,
         address holderCreditWallet_,
         address devWallet_,
         uint256 distributeCap_
     ) ERC20("Glim", "GLIM") Ownable(owner_) {
         if (
-            address(router_) == address(0) || address(usdg_) == address(0) || holderCreditWallet_ == address(0)
+            address(router_) == address(0) || address(usdc_) == address(0) || holderCreditWallet_ == address(0)
                 || devWallet_ == address(0)
         ) revert ZeroAddress();
         router = router_;
-        usdg = usdg_;
+        usdc = usdc_;
         holderCreditWallet = holderCreditWallet_;
         devWallet = devWallet_;
         distributeCap = distributeCap_;
@@ -188,12 +188,12 @@ contract GlimToken is ERC20, Ownable, ReentrancyGuard {
 
     // ------------------------------------------------------------------ distribution
 
-    /// @notice Sells pending tax tokens for USDG and pays Holder Credit and development.
+    /// @notice Sells pending tax tokens for USDC and pays Holder Credit and development.
     ///         Anyone may call it. Sells at most `distributeCap` tokens per call.
     /// @dev Each bucket is swapped straight to its wallet: a Uniswap V2 pair refuses to send output
-    ///      to either of its own tokens (`INVALID_TO`), so the token contract cannot receive the USDG.
-    /// @param minUsdgOut Slippage floor for both swaps together; callers should quote it off-chain.
-    function distribute(uint256 minUsdgOut) external nonReentrant lockSwap {
+    ///      to either of its own tokens (`INVALID_TO`), so the token contract cannot receive the USDC.
+    /// @param minUsdcOut Slippage floor for both swaps together; callers should quote it off-chain.
+    function distribute(uint256 minUsdcOut) external nonReentrant lockSwap {
         uint256 credit = pendingCredit;
         uint256 dev = pendingDev;
         uint256 total = credit + dev;
@@ -209,20 +209,20 @@ contract GlimToken is ERC20, Ownable, ReentrancyGuard {
         pendingCredit -= credit;
         pendingDev -= dev;
 
-        uint256 minCredit = (minUsdgOut * credit) / total;
-        uint256 toCredit = credit > 0 ? _swapToUsdg(credit, minCredit, holderCreditWallet) : 0;
-        uint256 toDev = dev > 0 ? _swapToUsdg(dev, minUsdgOut - minCredit, devWallet) : 0;
+        uint256 minCredit = (minUsdcOut * credit) / total;
+        uint256 toCredit = credit > 0 ? _swapToUsdc(credit, minCredit, holderCreditWallet) : 0;
+        uint256 toDev = dev > 0 ? _swapToUsdc(dev, minUsdcOut - minCredit, devWallet) : 0;
 
         emit Distributed(msg.sender, total, toCredit, toDev);
     }
 
-    function _swapToUsdg(uint256 amount, uint256 minOut, address to) private returns (uint256 received) {
+    function _swapToUsdc(uint256 amount, uint256 minOut, address to) private returns (uint256 received) {
         address[] memory path = new address[](2);
         path[0] = address(this);
-        path[1] = address(usdg);
+        path[1] = address(usdc);
         _approve(address(this), address(router), amount);
-        uint256 before = usdg.balanceOf(to);
+        uint256 before = usdc.balanceOf(to);
         router.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, minOut, path, to, block.timestamp);
-        received = usdg.balanceOf(to) - before;
+        received = usdc.balanceOf(to) - before;
     }
 }

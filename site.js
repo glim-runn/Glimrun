@@ -215,8 +215,8 @@ async function finishSignIn(addr, kind, sig) {
 const r6 = v => Math.round(v * 1e6) / 1e6;
 const billing = {
   spendable: () => r6(state.balance + state.credit),
-  deposit(usd, note = 'USDG deposit', walletAddr) {
-    if (LIVE) throw new Error('In live mode, balance only grows from USDG sent to your deposit address.');
+  deposit(usd, note = 'USDC deposit', walletAddr) {
+    if (LIVE) throw new Error('In live mode, balance only grows from USDC sent to your deposit address.');
     store.update(s => { s.balance = r6(s.balance + usd); s.ledger.push({ id: uid('tx_'), t: Date.now(), type: 'deposit', amount: usd, note, wallet: walletAddr || s.wallet?.address }); });
   },
   hold(usd, meta = {}) {
@@ -525,7 +525,7 @@ function navHTML(page) {
   </div>
   <div class="nav-right">
     ${w ? `<div class="nav-item acct"><button class="btn"><span class="sq t-lime" style="width:6px;height:6px"></span><span class="mono">${shortAddr(w.address)}</span><span class="muted mono" data-bal>${D.usd(billing.spendable())}</span></button>
-      <div class="menu acct-menu"><a href="console.html"><b>Glim Console</b><span>Keys, usage and billing</span></a><a href="console.html#billing"><b>Top up</b><span>USDG to your own deposit address</span></a><a href="#" data-disconnect><b>Disconnect</b><span>Sign out of this browser</span></a></div></div>`
+      <div class="menu acct-menu"><a href="console.html"><b>Glim Console</b><span>Keys, usage and billing</span></a><a href="console.html#billing"><b>Top up</b><span>USDC to your own deposit address</span></a><a href="#" data-disconnect><b>Disconnect</b><span>Sign out of this browser</span></a></div></div>`
       : `<a class="btn hide-sm" href="console.html">Console <span class="arr">↗</span></a>`}
     <a class="btn primary" href="chat.html"><svg><use href="#i-chat"/></svg><span class="hide-xs">Open Glim Chat</span></a>
     <button class="icon-btn nav-burger" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
@@ -558,7 +558,7 @@ function footHTML() {
     <div><a class="logo" href="index.html"><svg data-logo></svg>glim</a>
       <p class="about">Glim is private AI inference below list price, where the model sees your question and never you.</p>
       <div class="socials"><a href="${esc(CFG.links.x || 'https://x.com/')}" target="_blank" rel="noopener"><svg style="width:12px;height:12px"><use href="#i-x"/></svg>${esc(X_HANDLE)}</a><a href="${esc(CFG.links.github || 'https://github.com/')}" target="_blank" rel="noopener"><svg style="width:12px;height:12px"><use href="#i-gh"/></svg>GitHub</a><a href="mailto:${esc(CFG.links.email || '')}"><svg style="width:12px;height:12px"><use href="#i-mail"/></svg>${esc(CFG.links.email || '')}</a></div></div>
-    <div class="ident"><div><span>identity</span>glim</div><div><span>category</span>Private AI inference</div><div><span>chain</span>Robinhood Chain</div></div>
+    <div class="ident"><div><span>identity</span>glim</div><div><span>category</span>Private AI inference</div><div><span>chain</span>Elysium</div></div>
     ${FOOT.map(([h, items]) => `<div class="fcol"><h5>${h}</h5>${items.map(([href, t, c, soon]) => `<a href="${href}"><span class="sq ${c}"></span>${t}${soon ? ' <span class="soon">soon</span>' : ''}</a>`).join('')}</div>`).join('')}
   </div>
   <div class="copy">© 2026 Glim</div>`;

@@ -9,7 +9,7 @@ import {IUniswapV2Router02} from "../src/interfaces/IUniswapV2Router02.sol";
 /// @notice Real-network deployment. Deploys the token only; it does NOT add liquidity or enable trading.
 ///         Refuses to run unless CONFIRM_MAINNET=yes is set, so a stray command cannot deploy.
 ///
-///   Required env: OWNER, ROUTER, USDG, HOLDER_CREDIT_WALLET, DEV_WALLET, CONFIRM_MAINNET=yes
+///   Required env: OWNER, ROUTER, USDC, HOLDER_CREDIT_WALLET, DEV_WALLET, CONFIRM_MAINNET=yes
 ///   Optional env: PAIR (registered now if set), DISTRIBUTE_CAP (tokens, default 5,000,000),
 ///                 SNIPER_BPS (default 0), SNIPER_WINDOW (seconds, default 0)
 ///
@@ -24,7 +24,7 @@ contract Deploy is Script {
 
         address owner = vm.envAddress("OWNER");
         address router = vm.envAddress("ROUTER");
-        address usdg = vm.envAddress("USDG");
+        address usdc = vm.envAddress("USDC");
         address holderCredit = vm.envAddress("HOLDER_CREDIT_WALLET");
         address dev = vm.envAddress("DEV_WALLET");
         address pair = vm.envOr("PAIR", address(0));
@@ -35,7 +35,7 @@ contract Deploy is Script {
         console2.log("Chain id", block.chainid);
         vm.startBroadcast();
         GlimToken token =
-            new GlimToken(owner, IUniswapV2Router02(router), IERC20(usdg), holderCredit, dev, cap);
+            new GlimToken(owner, IUniswapV2Router02(router), IERC20(usdc), holderCredit, dev, cap);
         // These calls only work when the broadcaster is OWNER; otherwise run them later from OWNER.
         (, address broadcaster,) = vm.readCallers();
         if (broadcaster == owner) {

@@ -169,7 +169,7 @@ function overview() {
   const recent = s.usage.filter(r => r.t > Date.now() - 30 * 864e5);
   view.innerHTML = `<div class="cv">${head('Overview', `Signed in as <span class="mono">${shortAddr(s.wallet.address)}</span>. Every call holds its worst case and charges only what it used.`, `<a class="btn sm" href="#keys">${icon('i-key')}Create a key</a><a class="btn sm primary" href="#playground">${icon('i-play')}Open Playground</a>`)}
     <div class="kpis">
-      <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-live="bal2">${money(s.balance, 2)}</b><div class="sub">USDG, spendable on any model</div></div>
+      <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-live="bal2">${money(s.balance, 2)}</b><div class="sub">USDC, spendable on any model</div></div>
       <div class="card kpi" style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">next sweep in <span data-sweep>${nextSweep()}</span></div></div>
       <div class="card kpi" style="--k:var(--violet)"><small>Spend this month</small><b>${money(spend, 4)}</b><div class="sub"><s>${money(list, 4)}</s> at list price</div></div>
       <div class="card kpi" style="--k:var(--teal)"><small>Saved this month</small><b class="t-teal">${money(list - spend, 4)}</b><div class="sub">${list ? Math.round((1 - spend / list) * 100) : 0}% below list, ${mrows.length} call${mrows.length === 1 ? '' : 's'}</div></div>
@@ -182,7 +182,7 @@ function overview() {
         ${newestKey() ? '' : `<a class="btn sm primary" href="#keys">${icon('i-key')}Create your first key</a>`}
       </div></div>
       <div class="box" style="margin:0"><div class="panel-h"><span>Quick links</span></div><div class="panel-b" style="display:grid;gap:8px">
-        <a class="agent-step" href="#billing">${icon('i-wallet')}Top up with USDG<span class="p" style="color:var(--text-3)">${money(s.balance, 2)}</span></a>
+        <a class="agent-step" href="#billing">${icon('i-wallet')}Top up with USDC<span class="p" style="color:var(--text-3)">${money(s.balance, 2)}</span></a>
         <a class="agent-step" href="#models">${icon('i-search')}Browse ${D.M.length} models<span class="p" style="color:var(--text-3)">up to 55% below list</span></a>
         <a class="agent-step" href="#credit">${icon('i-coin')}Holder Credit<span class="p">${s.holdings >= 20 ? 'eligible' : 'hold $20+'}</span></a>
         <a class="agent-step" href="chat.html">${icon('i-chat')}Open Glim Chat<span class="p" style="color:var(--text-3)">↗</span></a>
@@ -282,29 +282,29 @@ function drawQR(canvas, text) {
 }
 function billingView() {
   const s = st(), w = s.wallet;
-  view.innerHTML = `<div class="cv">${head('Billing', 'Top up from your own deposit address with USDG on Robinhood Chain. No card, no subscription, no minimum.', `<button class="btn sm" data-csv>${icon('i-download')}Export ledger</button>`)}
+  view.innerHTML = `<div class="cv">${head('Billing', 'Top up from your own deposit address with USDC on Elysium. No card, no subscription, no minimum.', `<button class="btn sm" data-csv>${icon('i-download')}Export ledger</button>`)}
     <div class="kpis">
-      <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-live="b">${money(s.balance, 2)}</b><div class="sub">USDG</div></div>
+      <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-live="b">${money(s.balance, 2)}</b><div class="sub">USDC</div></div>
       <div class="card kpi" style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">spent before your balance</div></div>
       <div class="card kpi" style="--k:var(--warn)"><small>Held right now</small><b>${money(sumBy(Object.values(s.holds), h => h.amount), 4)}</b><div class="sub">${Object.keys(s.holds).length} open hold${Object.keys(s.holds).length === 1 ? '' : 's'}</div></div>
       <div class="card kpi" style="--k:var(--violet)"><small>Deposited</small><b>${money(sumBy(s.ledger.filter(l => l.type === 'deposit'), l => l.amount), 2)}</b><div class="sub">all time</div></div>
     </div>
     <div class="grid-2" style="margin-bottom:10px">
-      <div class="box" style="margin:0"><div class="panel-h"><span>Your deposit address</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Robinhood Chain · USDG</span></div><div class="panel-b dep">
+      <div class="box" style="margin:0"><div class="panel-h"><span>Your deposit address</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium · USDC</span></div><div class="panel-b dep">
         <canvas class="qr" data-qr aria-label="Deposit address code"></canvas>
-        <div><small class="muted">Send USDG on Robinhood Chain to this address. It is yours alone, so a deposit is credited to this wallet.</small>
+        <div><small class="muted">Send USDC on Elysium to this address. It is yours alone, so a deposit is credited to this wallet.</small>
         <code class="addr">${w.deposit || 'Not assigned yet'}</code><button class="btn sm" data-copyaddr>${icon('i-copy')}Copy address</button>
-        <p class="muted" style="font-size:12px;margin-top:12px">Only send USDG on Robinhood Chain. Other tokens or chains are not credited.</p></div>
+        <p class="muted" style="font-size:12px;margin-top:12px">Only send USDC on Elysium. Other tokens or chains are not credited.</p></div>
       </div></div>
       <div style="display:grid;gap:10px">
         ${LIVE ? `<div class="box" style="margin:0"><div class="panel-h"><span>How deposits arrive</span><span class="chip ${LCFG.deposits ? 'c-lime' : ''}">${LCFG.deposits ? 'watching the chain' : 'chain watcher off'}</span></div><div class="panel-b">
-          <p class="muted" style="font-size:13px">${LCFG.deposits ? 'The Glim server watches Robinhood Chain for USDG sent to your address and credits it once the transfer has enough confirmations, usually within a few minutes. It shows up in the ledger below.' : 'This Glim server has no chain watcher set up yet, so deposits are not credited. Ask the operator to set the RPC, USDG and deposit settings.'}</p>
+          <p class="muted" style="font-size:13px">${LCFG.deposits ? 'The Glim server watches Elysium for USDC sent to your address and credits it once the transfer has enough confirmations, usually within a few minutes. It shows up in the ledger below.' : 'This Glim server has no chain watcher set up yet, so deposits are not credited. Ask the operator to set the RPC, USDC and deposit settings.'}</p>
           <button class="btn sm" data-refresh style="margin-top:12px">${icon('i-arrow')}Check for new deposits</button>
         </div></div>
         <div class="box" style="margin:0"><div class="panel-h"><span>Top up with $GLIM</span><span class="muted" style="font-size:12px">at face value</span></div><div class="panel-b">
-          <p class="muted" style="font-size:13px">Paying in $GLIM is not handled by this server yet. Top up with USDG to your deposit address.</p>
+          <p class="muted" style="font-size:13px">Paying in $GLIM is not handled by this server yet. Top up with USDC to your deposit address.</p>
         </div></div>` : `<div class="box" style="margin:0"><div class="panel-h"><span>Simulate a deposit</span><span class="demo-tag">demo</span></div><div class="panel-b">
-          <p class="muted" style="font-size:13px;margin-bottom:12px">This site has no chain listener, so a real transfer is not seen here. Credit your balance as if a USDG deposit had arrived.</p>
+          <p class="muted" style="font-size:13px;margin-bottom:12px">This site has no chain listener, so a real transfer is not seen here. Credit your balance as if a USDC deposit had arrived.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp mono" data-amt type="number" min="0.01" step="0.01" value="10" style="width:120px">${[5, 20, 100].map(v => `<button class="btn sm" data-preset="${v}">$${v}</button>`).join('')}<button class="btn sm primary" data-dep>Deposit</button></div>
         </div></div>
         <div class="box" style="margin:0"><div class="panel-h"><span>Top up with $GLIM</span><span class="muted" style="font-size:12px">at face value</span></div><div class="panel-b">
@@ -323,7 +323,7 @@ function billingView() {
   if ($('[data-dep]', view)) $('[data-dep]', view).onclick = () => {
     const v = Math.round(parseFloat($('[data-amt]', view).value) * 100) / 100;
     if (!(v > 0) || v > 100000) { ui.toast('Enter an amount between $0.01 and $100,000', 'bad'); return; }
-    billing.deposit(v, 'USDG deposit (simulated)'); ui.toast(`Credited <b>${money(v, 2)}</b> USDG`, 'ok'); render();
+    billing.deposit(v, 'USDC deposit (simulated)'); ui.toast(`Credited <b>${money(v, 2)}</b> USDC`, 'ok'); render();
   };
   if ($('[data-gpay]', view)) $('[data-gpay]', view).onclick = () => {
     const v = Math.round(parseFloat($('[data-gamt]', view).value) * 100) / 100;
@@ -498,7 +498,7 @@ function credit() {
     <div class="grid-2" style="margin-bottom:10px">
       ${LIVE ? `<div class="box" style="margin:0"><div class="panel-h"><span>Your $GLIM</span><span class="chip ${LCFG.holderCredit ? 'c-lime' : ''}">${LCFG.holderCredit ? 'read from the chain' : 'sweeps off'}</span></div><div class="panel-b">
         <div class="kv" style="border-top:0">Tokens held <b class="mono">${Math.round(s.glimTokens || 0).toLocaleString()} GLIM</b></div><div class="kv">Value <b>${money(s.holdings, 2)}</b></div><div class="kv">Last sweep <b>${s.lastSweep ? when(s.lastSweep) : 'none yet'}</b></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn sm primary" href="${esc(S.config.links.pons || 'token.html#buy')}" target="_blank" rel="noopener">Trade on Pons ↗</a><a class="btn sm" href="token.html#holder-credit">How it works</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn sm primary" href="${esc(S.config.links.montra || 'https://montramarkets.xyz')}" target="_blank" rel="noopener">Trade on Montra ↗</a><a class="btn sm" href="token.html#holder-credit">How it works</a></div>
         <p class="muted" style="font-size:12px;margin-top:12px">${LCFG.holderCredit ? 'The Glim server reads your $GLIM balance from the chain and pays your share at the top of every hour.' : 'This Glim server has no Holder Credit sweep set up yet.'}</p>
       </div></div>` : `<div class="box" style="margin:0"><div class="panel-h"><span>Your $GLIM</span><span class="demo-tag">demo</span></div><div class="panel-b">
         <p class="muted" style="font-size:13px;margin-bottom:14px">This page cannot read a chain, so holdings are kept in this browser. Buy or sell here to see how Holder Credit follows your balance.</p>
@@ -507,9 +507,9 @@ function credit() {
         <p class="muted" style="font-size:12px;margin-top:12px">Buying here spends nothing from your Glim balance.</p>
       </div></div>`}
       <div class="box" style="margin:0"><div class="panel-h"><span>How each hour is shared</span></div><div class="panel-b">
-        <ol class="steps"><li class="on"><span class="n">1</span><div><b>3% swap tax</b><p>A quarter of it, 0.75% of every swap, goes to the holder pool, valued in USDG.</p></div></li>
+        <ol class="steps"><li class="on"><span class="n">1</span><div><b>3% swap tax</b><p>A quarter of it, 0.75% of every swap, goes to the holder pool, valued in USDC.</p></div></li>
         <li><span class="n">2</span><div><b>Split by average balance</b><p>At the top of the hour the pool is shared across wallets holding about $20 or more, by their average balance over the hour.</p></div></li>
-        <li><span class="n">3</span><div><b>Paid as credit</b><p>It lands on your Glim balance as Holder Credit and is spent before your USDG.</p></div></li></ol>
+        <li><span class="n">3</span><div><b>Paid as credit</b><p>It lands on your Glim balance as Holder Credit and is spent before your USDC.</p></div></li></ol>
       </div></div>
     </div>
     <div class="box"><div class="panel-h"><span>Payouts</span></div><div class="panel-b">${payouts.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Detail</th><th class="num">Credit</th></tr></thead><tbody>${payouts.slice(0, 200).map(l => `<tr><td class="muted">${when(l.t)}</td><td>${esc(l.note)}</td><td class="num t-lime">+${money(l.amount, 6)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty" style="padding:20px">No payouts yet. ${eligible ? 'Your first one lands at the next sweep.' : 'Hold $20 or more of $GLIM to start earning.'}</div>`}</div></div>
