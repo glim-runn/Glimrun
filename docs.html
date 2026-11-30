@@ -106,8 +106,8 @@ const reply = await client.chat.completions.create({
 console.log(reply.choices[0].message.content);</pre>
   </div>
   <p>The response is a standard chat completion. Glim adds a <code>glim</code> object with the price of the call:</p>
-  <pre class="code-block" data-lang="json">"glim": { "held": 0.072018, "charged": 0.000318, "list": 0.000707, "currency": "USD", "privacy": "anonymized" }</pre>
-  <div class="callout" style="--k:var(--accent)"><b>No wallet yet?</b> Glim Chat lets you try every model from the browser with a demo wallet before you write any code. <a href="chat.html">Open Glim Chat</a>.</div>
+  <pre class="code-block" data-lang="json">"glim": { "cost": 0.000778, "list": 0.000707, "held": 0.176031 }</pre>
+  <div class="callout" style="--k:var(--accent)"><b>Try before you code.</b> Glim Chat lets you try every model in the browser with the same wallet and balance, before you write any code. <a href="chat.html">Open Glim Chat</a>.</div>
 </section>
 
 <section class="doc" id="authentication" data-group="Getting started" data-title="Authentication">
@@ -247,7 +247,7 @@ console.log(reply.choices[0].message.content);</pre>
     }
   ],
   "usage": { "prompt_tokens": 31, "completion_tokens": 142, "total_tokens": 173 },
-  "glim": { "held": 0.020536, "charged": 0.001334, "list": 0.002964, "currency": "USD", "privacy": "anonymized" }
+  "glim": { "cost": 0.001631, "list": 0.001482, "held": 0.176069 }
 }</pre>
   <h3 id="streaming">Streaming</h3>
   <p>With <code>"stream": true</code> the reply arrives as server-sent events. Each event is a <code>chat.completion.chunk</code>; the stream ends with <code>data: [DONE]</code>. Ask for <code>stream_options.include_usage</code> to get a last chunk with usage and price.</p>
@@ -255,7 +255,7 @@ console.log(reply.choices[0].message.content);</pre>
 
 data: {"id":"chatcmpl_01J9","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":" key is"}}]}
 
-data: {"id":"chatcmpl_01J9","object":"chat.completion.chunk","choices":[],"usage":{"prompt_tokens":31,"completion_tokens":142},"glim":{"charged":0.001334,"list":0.002964}}
+data: {"id":"chatcmpl_01J9","object":"chat.completion.chunk","choices":[],"usage":{"prompt_tokens":31,"completion_tokens":142},"glim":{"cost":0.001631,"list":0.001482,"held":0.176069}}
 
 data: [DONE]</pre>
   <div class="lang-tabs" data-try>
@@ -314,7 +314,7 @@ const img = await client.images.generate({
 });
 writeFileSync("lighthouse.png", Buffer.from(img.data[0].b64_json, "base64"));</pre>
   </div>
-  <pre class="code-block" data-lang="json">{ "created": 1796032800, "data": [{ "b64_json": "iVBORw0KGgo..." }], "glim": { "held": 0.0471, "charged": 0.0471, "list": 0.067 } }</pre>
+  <pre class="code-block" data-lang="json">{ "created": 1796032800, "data": [{ "b64_json": "iVBORw0KGgo..." }], "glim": { "cost": 0.04257, "list": 0.0387, "held": 0.2178 } }</pre>
 </section>
 
 <section class="doc" id="video" data-group="API reference" data-title="Video">
