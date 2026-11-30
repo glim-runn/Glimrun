@@ -11,7 +11,8 @@ if (ca && !/^0x[0-9a-fA-F]{40}$/.test(ca)) { console.error('--ca must be a 0x...
   await p.goto('file://' + path.join(__dirname, 'posts.html') + '?p=' + post + (ca ? '&ca=' + ca : ''), { waitUntil: 'networkidle' });
   await p.evaluate(() => window.ready);
   const info = await p.evaluate(() => window.POST), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'glim-post-'));
-  const out = path.join(__dirname, post === '11' ? (ca ? 'glim-token-live.mp4' : 'glim-token-live-DRAFT.mp4') : `post-${post}.${info.still ? 'png' : 'mp4'}`);
+  const tok = { 11: 'glim-token-live', 12: 'glim-token-live-15s', 13: 'glim-token-live-15s-simple' }[post];
+  const out = path.join(__dirname, tok ? tok + (ca ? '' : '-DRAFT') + '.mp4' : `post-${post}.${info.still ? 'png' : 'mp4'}`);
   if (info.still) {
     const d = await p.evaluate(() => { render(0); return document.getElementById('c').toDataURL('image/png'); });
     fs.writeFileSync(out, Buffer.from(d.split(',')[1], 'base64'));

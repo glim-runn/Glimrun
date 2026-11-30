@@ -417,11 +417,39 @@ function tok5(t) {
 }
 function tokenVideo(t) { tok1(t); tok2(t); tok3(t); tok4(t); tok5(t); wipes(t, [5.05, 10.1, 14.7, 18.65]); }
 
+
+// 15-second cut of the token video: same scenes, re-timed; the hourly-credit scene is skipped.
+const K15 = [[0, 0], [4.4, 5.05], [7.4, 10.05], [10.6, 14.65], [10.6001, 18.65], [15, 22]];
+function map15(t) { for (let i = 1; i < K15.length; i++) { const [a, A] = K15[i - 1], [b, B] = K15[i]; if (t <= b) return A + (B - A) * (t - a) / (b - a); } return 22; }
+function tokenVideo15(t) { const T = map15(t); tok1(T); tok2(T); tok3(T); tok5(T); wipes(T, [5.05, 10.1, 18.65]); }
+
+
+// Simple 15-second token video: receipt + LIVE NOW, one big line, end card with the contract address.
+function simpleMid(t) {
+  const v = vis(t, 4.9, 9.4, .3, .4); if (v <= 0) return;
+  ctx.save(); ctx.globalAlpha = v;
+  const p1 = eo(seg(t, 5, 5.6)), p2 = eo(seg(t, 5.5, 6.1));
+  txt('$GLIM', W / 2, 520 + (1 - p1) * 40, { size: 330, align: 'center', alpha: p1 });
+  txt('IS LIVE.', W / 2, 760 + (1 - p2) * 40, { size: 200, align: 'center', color: C.red, alpha: p2 });
+  txt('MONTRA  ·  ELYSIUM', W / 2, 880, { font: F.mono, weight: 600, size: 32, ls: 10, color: C.ink2, align: 'center', alpha: seg(t, 6.3, 6.8) });
+  ctx.restore();
+  const fp = eio(seg(t, 5.2, 8.8)), mx = lerp(-200, W + 200, fp), my = 230 + Math.sin(fp * Math.PI * 2) * 40;
+  if (fp > 0 && fp < 1) voxels(GLIM, mx, my, 12, .72 + .28 * Math.cos(t * 10));
+}
+function tokenSimple(t) {
+  if (t < 5.05) tok1(t * 5.1 / 4.8);
+  simpleMid(t);
+  if (t >= 9.2) tok5(18.65 + (t - 9.2) * (3.35 / 5.8));
+  wipes(t, [4.85, 9.25]);
+}
+
 const POSTS = {
   2: { title: 'WHAT THE MODEL SEES', dur: 1, still: true, draw: () => post2() },
   3: { title: 'THREE STEPS', dur: 16, draw: post3, cues: { ticks: [[.4, 2.2], [5.3, 7], [10.3, 11.9]], stamps: [3.2, 8.55], whoosh: [5.05, 10.05, 14.15], pings: [7.4, 7.6, 7.8, 8.0, 8.2], beatFrom: 5.2, end: 14.3 } },
   4: { title: 'PRICED IN THE OPEN', dur: 1, still: true, draw: () => post4() },
   5: { title: 'ONE KEY', dur: 16, draw: post5, cues: { ticks: [[.8, 4.6]], stamps: [], whoosh: [14.1], pings: SWAP.slice(1).map(s => s[2]), beatFrom: 5.2, end: 14.25 } },
+  13: { title: '$GLIM  ·  LIVE', dur: 15, draw: tokenSimple, cues: { ticks: [[.4, 2.1]], stamps: [2.45, 5.5, 10.7], whoosh: [4.85, 9.25], pings: [6.3, 6.45], beatFrom: 2.45, end: 9.25 } },
+  12: { title: '$GLIM  ·  LIVE', dur: 15, draw: tokenVideo15, cues: { ticks: [[.35, 1.9]], stamps: [2.27, 11.85], whoosh: [4.4, 7.4, 10.6], pings: [6.23, 6.38, 6.53, 8.27, 8.58, 8.9], beatFrom: 2.27, end: 10.6 } },
   11: { title: '$GLIM  ·  LIVE', dur: 22, draw: tokenVideo, cues: { ticks: [[.4, 2.2]], stamps: [2.6, 19.6], whoosh: [5.05, 10.1, 14.7, 18.65], pings: [8.1, 8.35, 8.6, 11.3, 11.75, 12.2], beatFrom: 2.6, end: 18.8 } },
   7: { title: 'ARTICLE', dur: 1, still: true, nochrome: true, draw: () => art7() },
   8: { title: 'HOW A REQUEST TRAVELS', dur: 1, still: true, draw: () => art8() },
