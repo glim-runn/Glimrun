@@ -83,7 +83,7 @@ function renderSide() {
   side.innerHTML = `<div class="cside-top">
       <div class="logo" style="font-size:16px"><svg data-logo></svg>glim console</div>
       ${w ? `<div class="lbl" style="margin-top:16px">Signed in</div><div class="addr"><span class="sq t-lime" style="width:6px;height:6px"></span>${shortAddr(w.address)}<span class="pill">${w.kind === 'demo' ? 'demo' : 'wallet'}</span></div>
-      <div class="bal" data-val="bal">${money(s.balance, 2)}</div><div class="cred" data-val="cred">+ ${money(s.credit, 4)} Holder Credit</div>
+      <div class="bal" data-val="bal">${money(s.balance, 2)}</div><div class="cred" data-live data-val="cred">+ ${money(s.credit, 4)} Holder Credit</div>
       <a class="btn sm" href="#billing">${icon('i-plus')}Top up</a>`
       : `<p class="muted" style="font-size:13px;margin-top:14px">Not signed in</p><button class="btn sm primary" data-connect>${icon('i-wallet')}Connect a wallet</button>`}
     </div>
@@ -171,7 +171,7 @@ function overview() {
   view.innerHTML = `<div class="cv">${head('Overview', `Signed in as <span class="mono">${shortAddr(s.wallet.address)}</span>. Every call holds its worst case and charges only what it used.`, `<a class="btn sm" href="#keys">${icon('i-key')}Create a key</a><a class="btn sm primary" href="#playground">${icon('i-play')}Open Playground</a>`)}
     <div class="kpis">
       <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-val="bal2">${money(s.balance, 2)}</b><div class="sub">USDC, spendable on any model</div></div>
-      <div class="card kpi" style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">next sweep in <span data-sweep>${nextSweep()}</span></div></div>
+      <div class="card kpi" data-live style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">next sweep in <span data-sweep>${nextSweep()}</span></div></div>
       <div class="card kpi" style="--k:var(--violet)"><small>Spend this month</small><b>${money(spend, 4)}</b><div class="sub"><s>${money(list, 4)}</s> at list price</div></div>
       <div class="card kpi" style="--k:var(--teal)"><small>Glim fee this month</small><b>${money(spend - list, 4)}</b><div class="sub">+${Math.round((D.GLIM_FEE || .1) * 100)}% over list, ${mrows.length} call${mrows.length === 1 ? '' : 's'}</div></div>
     </div>
@@ -185,7 +185,7 @@ function overview() {
       <div class="box" style="margin:0"><div class="panel-h"><span>Quick links</span></div><div class="panel-b" style="display:grid;gap:8px">
         <a class="agent-step" href="#billing">${icon('i-wallet')}Top up with USDC<span class="p" style="color:var(--text-3)">${money(s.balance, 2)}</span></a>
         <a class="agent-step" href="#models">${icon('i-search')}Browse ${D.M.filter(m => m.available !== false).length} models<span class="p" style="color:var(--text-3)">list price +${Math.round((D.GLIM_FEE || .1) * 100)}%</span></a>
-        <a class="agent-step" href="#credit">${icon('i-coin')}Holder Credit<span class="p">${s.holdings >= 20 ? 'eligible' : 'hold $20+'}</span></a>
+        <a class="agent-step" data-live href="#credit">${icon('i-coin')}Holder Credit<span class="p">${s.holdings >= 20 ? 'eligible' : 'hold $20+'}</span></a>
         <a class="agent-step" href="chat.html">${icon('i-chat')}Open Glim Chat<span class="p" style="color:var(--text-3)">↗</span></a>
       </div></div>
     </div>
@@ -286,7 +286,7 @@ function billingView() {
   view.innerHTML = `<div class="cv">${head('Billing', `Top up from your own deposit address with USDC on ${DEPNET}. No card, no subscription, no minimum.`, `<button class="btn sm" data-csv>${icon('i-download')}Export ledger</button>`)}
     <div class="kpis">
       <div class="card kpi" style="--k:var(--accent)"><small>Balance</small><b data-val="b">${money(s.balance, 2)}</b><div class="sub">USDC</div></div>
-      <div class="card kpi" style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">spent before your balance</div></div>
+      <div class="card kpi" data-live style="--k:var(--blue)"><small>Holder Credit</small><b class="t-blue">${money(s.credit, 4)}</b><div class="sub">spent before your balance</div></div>
       <div class="card kpi" style="--k:var(--warn)"><small>Held right now</small><b>${money(sumBy(Object.values(s.holds), h => h.amount), 4)}</b><div class="sub">${Object.keys(s.holds).length} open hold${Object.keys(s.holds).length === 1 ? '' : 's'}</div></div>
       <div class="card kpi" style="--k:var(--violet)"><small>Deposited</small><b>${money(sumBy(s.ledger.filter(l => l.type === 'deposit'), l => l.amount), 2)}</b><div class="sub">all time</div></div>
     </div>
