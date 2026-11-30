@@ -12,6 +12,14 @@ echo "==> 1/6 System packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq && apt-get install -y -qq git curl openssl ufw >/dev/null
 
+# Small servers (1 GB RAM) get a 2 GB swap file so building and running Glim never runs out of memory.
+if [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1900000 ] && ! swapon --show | grep -q .; then
+  echo "    Adding a 2 GB swap file (this server has less than 2 GB RAM)"
+  fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+  chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 echo "==> 2/6 Docker"
 if ! command -v docker >/dev/null; then curl -fsSL https://get.docker.com | sh >/dev/null; fi
 systemctl enable --now docker >/dev/null

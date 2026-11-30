@@ -79,7 +79,7 @@ The workflow refuses to publish unless `config.js` is in demo mode (`api: ''`), 
 
 ## Option E: A VPS paid with crypto (no card)
 
-Some VPS providers accept USDC, so Glim can run without a bank card. Pick any provider that offers **Ubuntu 24.04 or Debian 12**, **2 GB RAM or more**, a **public IPv4 address** and root access (a browser console or SSH).
+Some VPS providers accept USDC, so Glim can run without a bank card. Pick any provider that offers **Ubuntu 24.04 or Debian 12**, **1 GB RAM or more** (the installer adds a 2 GB swap file on 1 GB servers), a **public IPv4 address** and root access (a browser console or SSH).
 
 On the new server, as root:
 
