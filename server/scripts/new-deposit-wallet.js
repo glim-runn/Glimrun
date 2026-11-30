@@ -4,12 +4,14 @@
 //
 //   node scripts/new-deposit-wallet.js                 make a new seed phrase and print its xpub
 //   MNEMONIC="word1 ..." node scripts/new-deposit-wallet.js   print the xpub of an existing seed phrase
+//   ... --out xpub.txt                                  also save the xpub (only the xpub) to a file, easy to copy
 //
 // Deposit address for user N = m/44'/60'/0'/0/N, the same path wallets such as MetaMask use for account N.
 // Index 0 is never given to a user; sweep-deposits.js uses it as the gas wallet.
 import { generateMnemonic, english, mnemonicToAccount, HDKey } from 'viem/accounts';
 import { mnemonicToSeedSync, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
+import fs from 'node:fs';
 import { deriveDepositAddress } from '../src/auth.js';
 
 const given = process.env.MNEMONIC?.trim().replace(/\s+/g, ' ');
@@ -31,3 +33,8 @@ if (!given) {
 console.log('\nDEPOSIT_XPUB (put this in the server settings):\n\n  ' + xpub);
 console.log('\nGas wallet, index 0 (send a little HYPE here so sweeps can pay gas):\n\n  ' + mnemonicToAccount(mnemonic, { addressIndex: 0 }).address);
 console.log('\nFirst user deposit address, index 1:\n\n  ' + deriveDepositAddress(xpub, 1) + '\n');
+const outArg = process.argv.indexOf('--out');
+if (outArg > 0 && process.argv[outArg + 1]) {
+  fs.writeFileSync(process.argv[outArg + 1], xpub + '\n');
+  console.log(`The xpub (and nothing else) is also saved in ${process.argv[outArg + 1]}: open it, select all, copy.\n`);
+}
