@@ -6,3 +6,4 @@ server/.env
 contracts
 *.log
 .DS_Store
+brand
