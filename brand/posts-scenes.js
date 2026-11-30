@@ -334,7 +334,7 @@ function tok1(t) {
   perf(base + 125, 1, sx + 40, sx + sw - 40);
   txt('$GLIM', cx, base + 420, { size: 300, align: 'center' });
   perf(base + 480, 1, sx + 40, sx + sw - 40);
-  [['PAIR', 'GLIM / USDC'], ['CHAIN', 'Elysium'], ['LAUNCHPAD', 'Montra']].forEach(([k, v2], i) => row(sx + 60, base + 545 + i * 56, sw - 120, k, v2, { alpha: seg(t, 1.6 + i * .2, 1.9 + i * .2) }));
+  [['PAIR', 'GLIM / HYPE'], ['CHAIN', 'Elysium'], ['LAUNCHPAD', 'Montra']].forEach(([k, v2], i) => row(sx + 60, base + 545 + i * 56, sw - 120, k, v2, { alpha: seg(t, 1.6 + i * .2, 1.9 + i * .2) }));
   ctx.restore();
   stamp(cx + 420, sy + 120, 2.6, t, 'LIVE NOW', null, { size: 60, rot: -9 });
   ctx.restore();
