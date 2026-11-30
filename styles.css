@@ -137,6 +137,7 @@ h2 em { font-style: normal; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
 .maker { display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 14px; border: 1px solid var(--edge); background: var(--surface); }
 .maker canvas { width: 28px; height: 28px; position: static; }
+.maker-logo { width: 28px; height: 28px; flex: none; object-fit: contain; }
 .maker b { display: block; font-weight: 500; font-size: 15px; }
 .maker small { font-size: 13px; color: var(--text-3); }
 @keyframes drift { to { transform: translateX(-50%); } }

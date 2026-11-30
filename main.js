@@ -52,7 +52,9 @@ setText('[data-c="checked"]', LIST_CHECKED);
 // ---------- maker ticker ----------
 const MAKERS = D.MAKERS;
 const tk = $('#ticker');
-tk.innerHTML = [...MAKERS, ...MAKERS].map(([n, c]) => `<div class="maker"><canvas data-maker="${n}"></canvas><div><b>${n}</b><small>${c} model${c > 1 ? 's' : ''}</small></div></div>`).join('');
+// Each maker's own logo (makers/<name>.svg); an unknown maker falls back to the dot-matrix glyph.
+const LOGOS = ['Anthropic', 'Google', 'OpenAI', 'xAI', 'DeepSeek', 'Alibaba', 'Moonshot', 'Zhipu', 'Mistral', 'Meta', 'MiniMax'];
+tk.innerHTML = [...MAKERS, ...MAKERS].map(([n, c]) => `<div class="maker">${LOGOS.includes(n) ? `<img class="maker-logo" src="makers/${n.toLowerCase()}.svg" alt="${n} logo" width="28" height="28">` : `<canvas data-maker="${n}"></canvas>`}<div><b>${n}</b><small>${c} model${c > 1 ? 's' : ''}</small></div></div>`).join('');
 $$('[data-maker]', tk).forEach(c => mount(c, MAKER[c.dataset.maker] || MAKER._default, { cell: 2, glow: .5, static: true, bloom: 2 }));
 const DOTS = ['#fb923c', '#2ee6c8', '#f472b6', '#ccff00', '#a78bfa', '#60a5fa'];
 $('#maker-dots').innerHTML = MAKERS.map((_, i) => `<i style="background:${DOTS[i % DOTS.length]}"></i>`).join('');
