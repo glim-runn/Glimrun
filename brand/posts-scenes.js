@@ -249,11 +249,84 @@ function post6(t) {
   wipes(t, [13.9]);
 }
 
+
+// ================= ARTICLE IMAGES =================
+// 7: cover, drawn inside the 5:2 band y 156..924 (cropped after export)
+function art7() {
+  const y0 = 156;
+  ctx.save(); ctx.fillStyle = 'rgba(22,22,19,.06)'; ctx.restore();
+  logo(250, y0 + 150, 13, 0, 99);
+  txt('glim', 400, y0 + 205, { size: 140 });
+  txt('Your question.', 150, y0 + 420, { size: 150 });
+  txt('Never your identity.', 150, y0 + 570, { size: 150, color: C.red });
+  txt('Private AI inference, priced in the open.  ·  glim.run', 156, y0 + 680, { font: F.mono, weight: 600, size: 28, ls: 3, color: C.ink2 });
+  // mascot on a printed moon
+  printDots((c, w, h) => {
+    const mx = w * .79, my = h * .44, R = h * .2;
+    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y) / R; if (d > 1) continue;
+      const n = noise2(x * .16 + 3, y * .16) * .7 + noise2(x * .45, y * .45 + 9) * .3;
+      c.fillStyle = `rgba(90,63,201,${(.18 + n * .4) * (1 - d * .3)})`; c.fillRect((mx + x) | 0, (my + y) | 0, 1, 1); }
+  });
+  voxels(GLIM, 1500, 470, 17, .9);
+  stamp(1530, 760, 0, 99, 'IDENTITY REMOVED', 'NO COPY KEPT', { size: 30, rot: -8 });
+}
+// 8: how a request travels
+function art8() {
+  caption([['How a request travels.']], 150, 220, 0, 99, { size: 100 });
+  txt('Left to right: what each step holds. Your identity stops at Glim.', 156, 290, { font: F.sans, weight: 500, size: 32, color: C.ink2 });
+  const B = [
+    ['YOU', ['prompt', 'wallet', 'IP address', 'device'], [0, 1, 1, 1]],
+    ['GLIM', ['checks your balance', 'holds the worst case', 'strips identity', 'pooled provider key'], [0, 0, 1, 0]],
+    ['PROVIDER', ['OpenRouter', 'or Anthropic', 'sees: prompt only', 'caller: Glim'], [0, 0, 0, 0]],
+    ['MODEL', ['Claude · GPT', 'Gemini · Grok', 'DeepSeek · Qwen', '39 models in all'], [0, 0, 0, 0]],
+  ];
+  const bw = 360, gap = 80, x0 = (W - (4 * bw + 3 * gap)) / 2, y = 400, bh = 380;
+  B.forEach(([h, lines, red], i) => {
+    const x = x0 + i * (bw + gap);
+    slip(x, y, bw, bh);
+    txt(h, x + 36, y + 64, { font: F.mono, weight: 600, size: 30, ls: 6, color: i === 1 ? C.red : C.ink });
+    perf(y + 92, 1, x + 26, x + bw - 26);
+    lines.forEach((l, k) => txt(l, x + 36, y + 150 + k * 56, { font: F.mono, weight: red[k] ? 600 : 500, size: 24, color: red[k] ? C.red : C.ink2 }));
+    if (i < 3) { const ax = x + bw + 14, ay = y + bh / 2; ctx.fillStyle = C.red; ctx.beginPath(); ctx.moveTo(ax, ay - 18); ctx.lineTo(ax + 44, ay); ctx.lineTo(ax, ay + 18); ctx.closePath(); ctx.fill(); }
+  });
+  // return path
+  const ry = y + bh + 90, xa = x0 + bw / 2, xb = x0 + 3 * (bw + gap) + bw / 2;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+  ctx.beginPath(); ctx.moveTo(xb, y + bh + 20); ctx.lineTo(xb, ry); ctx.lineTo(xa, ry); ctx.lineTo(xa, y + bh + 30); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(xa - 16, y + bh + 44); ctx.lineTo(xa, y + bh + 16); ctx.lineTo(xa + 16, y + bh + 44); ctx.closePath(); ctx.fill();
+  const lab = 'ANSWER + RECEIPT  ·  settled to the micro-dollar  ·  nothing kept';
+  const lw = measure(lab, { font: F.mono, weight: 600, size: 22, ls: 3 }) + 40;
+  ctx.fillStyle = C.paper; ctx.fillRect(W / 2 - lw / 2, ry - 22, lw, 44);
+  txt(lab, W / 2, ry + 8, { font: F.mono, weight: 600, size: 22, ls: 3, align: 'center' });
+}
+// 10: what we keep
+function art10() {
+  caption([['What we keep.'], [['What we never keep.', C.red]]], 150, 200, 0, 99, { size: 96 });
+  const y0 = 330, w = 780, h = 590, xa = 150, xb = W - 150 - w;
+  slip(xa, y0, w, h); slip(xb, y0, w, h);
+  slipHead(xa + 46, y0 + 66, 'KEPT', 'the minimum to run your account');
+  slipHead(xb + 46, y0 + 66, 'NEVER STORED', 'not on disk, not in logs');
+  perf(y0 + 122, 1, xa + 36, xa + w - 36); perf(y0 + 122, 1, xb + 36, xb + w - 36);
+  const K = [['Wallet address', 'as a SHA-256 hash'], ['Deposits', 'tx hash, amount, block'], ['API keys', 'hash only, until revoked'], ['Usage rows', '90 days, then daily totals'], ['Error logs', 'no content, 7 days']];
+  const N = [['Your prompts', 'sent to the model, then gone'], ['Model replies', 'streamed to you, not saved'], ['Generated images', 'held 1 hour for download'], ['IP address', 'rate limits, in memory only'], ['Name, email, card', 'never asked for']];
+  [[K, xa, C.ink], [N, xb, C.red]].forEach(([L, x, col]) => L.forEach(([a, b2], i) => {
+    const y = y0 + 186 + i * 86;
+    txt(a, x + 46, y, { font: F.mono, weight: 600, size: 27, color: col });
+    txt(b2, x + 46, y + 34, { font: F.mono, weight: 500, size: 20, ls: 1, color: C.ink3 });
+    if (i < L.length - 1) perf(y + 54, .55, x + 36, x + w - 36);
+  }));
+  txt('Your chat history lives in your browser. Export or wipe it any time.', W / 2, y0 + h + 58, { font: F.sans, weight: 500, size: 28, color: C.ink2, align: 'center' });
+}
+
 const POSTS = {
   2: { title: 'WHAT THE MODEL SEES', dur: 1, still: true, draw: () => post2() },
   3: { title: 'THREE STEPS', dur: 16, draw: post3, cues: { ticks: [[.4, 2.2], [5.3, 7], [10.3, 11.9]], stamps: [3.2, 8.55], whoosh: [5.05, 10.05, 14.15], pings: [7.4, 7.6, 7.8, 8.0, 8.2], beatFrom: 5.2, end: 14.3 } },
   4: { title: 'PRICED IN THE OPEN', dur: 1, still: true, draw: () => post4() },
   5: { title: 'ONE KEY', dur: 16, draw: post5, cues: { ticks: [[.8, 4.6]], stamps: [], whoosh: [14.1], pings: SWAP.slice(1).map(s => s[2]), beatFrom: 5.2, end: 14.25 } },
+  7: { title: 'ARTICLE', dur: 1, still: true, nochrome: true, draw: () => art7() },
+  8: { title: 'HOW A REQUEST TRAVELS', dur: 1, still: true, draw: () => art8() },
+  9: { title: 'HOLD · CHARGE · RELEASE', dur: 1, still: true, draw: () => post6(12.5) },
+  10: { title: 'WHAT WE KEEP', dur: 1, still: true, draw: () => art10() },
   6: { title: 'HOLD · CHARGE · RELEASE', dur: 16, draw: post6, cues: { ticks: [[.6, 2]], stamps: [10.6], whoosh: [13.9], pings: [2.2, 6.6, 8.6, 10], beatFrom: 2.2, end: 14 } },
 };
 const P = POSTS[PN];
@@ -263,7 +336,7 @@ function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.drawImage(paper, 0, 0);
   P.draw(t);
-  chromeP(t, P.title, P.dur, P.still);
+  if (!P.nochrome) chromeP(t, P.title, P.dur, P.still);
   if (!P.still) {
     const fin = seg(t, 0, .35); if (fin < 1) { ctx.fillStyle = `rgba(241,241,236,${1 - fin})`; ctx.fillRect(0, 0, W, H); }
     const fo = seg(t, DUR - .5, DUR); if (fo > 0) { ctx.fillStyle = `rgba(241,241,236,${fo * .0})`; ctx.fillRect(0, 0, W, H); }
