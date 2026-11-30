@@ -318,11 +318,111 @@ function art10() {
   txt('Your chat history lives in your browser. Export or wipe it any time.', W / 2, y0 + h + 58, { font: F.sans, weight: 500, size: 28, color: C.ink2, align: 'center' });
 }
 
+
+// ================= TOKEN LAUNCH VIDEO (22 s). Contract address via ?ca=0x... =================
+const CA = (Q.get('ca') || '').trim();
+const fmtInt = n => Math.round(n).toLocaleString('en-US');
+function tok1(t) {
+  const v = vis(t, .3, 5.1); if (v <= 0) return;
+  ctx.save(); ctx.globalAlpha = v;
+  const cx = W / 2, sw = 1000, sx = cx - sw / 2, sy = 150, feed = eo(seg(t, .4, 2.2)), sh = 100 + feed * 640;
+  slip(sx, sy, sw, sh);
+  ctx.fillStyle = C.ink; ctx.fillRect(sx - 30, sy - 30, sw + 60, 34); ctx.fillStyle = '#2c2c28'; ctx.fillRect(sx - 30, sy, sw + 60, 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(sx, sy + 6, sw, sh); ctx.clip();
+  const base = sy + sh - 740;
+  txt('GLIM  ·  TOKEN LAUNCH', cx, base + 90, { font: F.mono, weight: 600, size: 28, ls: 8, align: 'center' });
+  perf(base + 125, 1, sx + 40, sx + sw - 40);
+  txt('$GLIM', cx, base + 420, { size: 300, align: 'center' });
+  perf(base + 480, 1, sx + 40, sx + sw - 40);
+  [['PAIR', 'GLIM / USDC'], ['CHAIN', 'Elysium'], ['LAUNCHPAD', 'Montra']].forEach(([k, v2], i) => row(sx + 60, base + 545 + i * 56, sw - 120, k, v2, { alpha: seg(t, 1.6 + i * .2, 1.9 + i * .2) }));
+  ctx.restore();
+  stamp(cx + 420, sy + 120, 2.6, t, 'LIVE NOW', null, { size: 60, rot: -9 });
+  ctx.restore();
+  const fp = eio(seg(t, 2.8, 4.8)), mx = lerp(-200, W + 200, fp), my = 900 - Math.sin(fp * Math.PI) * 120;
+  if (fp > 0 && fp < 1) voxels(GLIM, mx, my, 11, .72 + .28 * Math.cos(t * 10));
+}
+function tok2(t) {
+  const v = vis(t, 5.2, 10.05); if (v <= 0) return;
+  ctx.save(); ctx.globalAlpha = v;
+  caption([['The token'], [['behind the meter.', C.red]]], 150, 330, 5.35, t, { size: 120, out: 9.6 });
+  txt('Every model on Glim, one token behind it.', 156, 530, { font: F.sans, weight: 500, size: 34, color: C.ink2, alpha: seg(t, 6, 6.4) * (1 - seg(t, 9.6, 10)) });
+  const n = 1e9 * eo(seg(t, 5.8, 8));
+  txt('SUPPLY', 156, 680, { font: F.mono, weight: 600, size: 26, ls: 6, color: C.ink2, alpha: seg(t, 5.7, 6) });
+  txt(fmtInt(n), 150, 820, { font: F.mono, weight: 600, size: 120, alpha: seg(t, 5.7, 6) });
+  const chips = ['FIXED SUPPLY', 'NO MINTING', 'LIQUIDITY LOCKED AT LAUNCH'];
+  let x = 156; chips.forEach((c, i) => { const p = seg(t, 8.1 + i * .25, 8.4 + i * .25); if (p <= 0) return; const w = measure(c, { font: F.mono, weight: 600, size: 22, ls: 4 }) + 36;
+    ctx.save(); ctx.globalAlpha *= p; ctx.strokeStyle = i === 2 ? C.red : C.ink; ctx.lineWidth = 2; ctx.strokeRect(x, 880, w, 52); txt(c, x + 18, 915, { font: F.mono, weight: 600, size: 22, ls: 4, color: i === 2 ? C.red : C.ink }); ctx.restore(); x += w + 16; });
+  // right: printed coin of dots
+  printDots((c, w, h) => { const mx = w * .76, my = h * .5, R = h * .26, sp = t * .6;
+    for (let y = -R; y <= R; y++) for (let x2 = -R; x2 <= R; x2++) { const d = Math.hypot(x2, y) / R; if (d > 1) continue;
+      const ring = d > .86 ? .9 : .35 + noise2(x2 * .2 + sp, y * .2) * .35; c.fillStyle = `rgba(90,63,201,${ring})`; c.fillRect((mx + x2) | 0, (my + y) | 0, 1, 1); } }, seg(t, 5.4, 6));
+  txt('$', W * .76, H * .5 + 90, { size: 300, align: 'center', color: C.slip, alpha: seg(t, 5.8, 6.3) });
+  ctx.restore();
+}
+function tok3(t) {
+  const v = vis(t, 10.25, 14.65); if (v <= 0) return;
+  ctx.save(); ctx.globalAlpha = v;
+  caption([[['3% ', C.red], ['on every swap.', C.ink]]], 150, 300, 10.4, t, { size: 130, out: 14.2 });
+  txt('Fixed in the contract. Nobody can change the rate or the split.', 156, 390, { font: F.sans, weight: 500, size: 34, color: C.ink2, alpha: seg(t, 11, 11.4) * (1 - seg(t, 14.2, 14.6)) });
+  const parts = [[.25, 'BURNED', 'supply only goes down', C.ink], [.75, 'HOLDER CREDIT', 'paid every hour', C.red], [2, 'DEVELOPMENT', 'servers, models, team', C.violet]];
+  const bx = 150, bw = W - 300, by = 520, bh = 110, gap = 10, tot = 3, usable = bw - gap * 2;
+  let x = bx;
+  parts.forEach(([pct, lab, sub, col], i) => {
+    const w = usable * pct / tot, p = eo(seg(t, 11.3 + i * .45, 11.9 + i * .45));
+    ctx.fillStyle = 'rgba(22,22,19,.08)'; ctx.fillRect(x, by, w, bh);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, by, w * p, bh); ctx.clip();
+    ctx.fillStyle = col; for (let k = 0; k < w; k += 6) ctx.fillRect(x + k, by, 4, bh);
+    ctx.restore();
+    const lp = seg(t, 11.7 + i * .45, 12 + i * .45), lx = bx + i * (bw / 3);
+    ctx.save(); ctx.globalAlpha *= lp; ctx.fillStyle = col; ctx.fillRect(lx, by + bh + 46, 22, 22); ctx.restore();
+    txt(pct + '%', lx + 40, by + bh + 70, { font: F.mono, weight: 600, size: 56, color: col, alpha: lp });
+    txt(lab, lx, by + bh + 130, { font: F.mono, weight: 600, size: 24, ls: 4, alpha: lp });
+    txt(sub, lx, by + bh + 166, { font: F.mono, weight: 500, size: 20, ls: 1, color: C.ink3, alpha: lp });
+    x += w + gap;
+  });
+  ctx.restore();
+}
+function tok4(t) {
+  const v = vis(t, 14.85, 18.65); if (v <= 0) return;
+  ctx.save(); ctx.globalAlpha = v;
+  caption([['Hold $GLIM.'], [['Earn credit every hour.', C.red]]], 150, 300, 15, t, { size: 110, out: 18.2 });
+  txt('Wallets holding about $20 or more share 0.75% of every swap.', 156, 495, { font: F.sans, weight: 500, size: 32, color: C.ink2, alpha: seg(t, 15.6, 16) * (1 - seg(t, 18.2, 18.6)) });
+  txt('Paid each hour as platform credit, spendable on any model.', 156, 541, { font: F.sans, weight: 500, size: 32, color: C.ink2, alpha: seg(t, 15.8, 16.2) * (1 - seg(t, 18.2, 18.6)) });
+  // 24 hour cells lighting up
+  const cx0 = 156, cy = 640, cw = 60, cg = 10, lit = Math.floor(seg(t, 15.6, 18) * 24);
+  for (let i = 0; i < 24; i++) {
+    const x = cx0 + (i % 12) * (cw + cg), y = cy + Math.floor(i / 12) * (cw + cg);
+    ctx.fillStyle = i < lit ? C.red : 'rgba(22,22,19,.08)'; ctx.fillRect(x, y, cw, cw);
+  }
+  txt('SWEEP', 1120, 700, { font: F.mono, weight: 600, size: 22, ls: 6, color: C.ink2 });
+  txt('EVERY HOUR', 1120, 790, { font: F.mono, weight: 600, size: 64 });
+  txt('top of the hour, on Glim', 1120, 835, { font: F.mono, weight: 500, size: 22, color: C.ink3 });
+  ctx.restore();
+}
+function tok5(t) {
+  const t0 = 18.8, a = seg(t, t0, t0 + .45); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  logo(W / 2 - 30, 250, 12, t0 - .2, Math.max(t, t0 + .6));
+  txt('$GLIM is live.', W / 2, 470, { size: 140, align: 'center', alpha: eo(seg(t, t0 + .2, t0 + .7)) });
+  txt('On Montra, on Elysium.', W / 2, 590, { size: 100, align: 'center', color: C.red, alpha: eo(seg(t, t0 + .4, t0 + .9)) });
+  const label = CA ? 'CA  ' + CA : 'CA  ·  POSTED ON @glimrun';
+  const fs = CA ? 30 : 32, lw = measure(label, { font: F.mono, weight: 600, size: fs, ls: CA ? 2 : 6 }) + 70, hp = seg(t, t0 + .8, t0 + 1.2);
+  ctx.globalAlpha *= hp;
+  ctx.fillStyle = C.ink; ctx.fillRect(W / 2 - lw / 2, 680, lw, 76);
+  txt(label, W / 2, 730, { font: F.mono, weight: 600, size: fs, ls: CA ? 2 : 6, color: C.paper, align: 'center' });
+  txt('Only trust the contract posted by @glimrun and on glim.run/token.  Not financial advice.', W / 2, 830, { font: F.mono, weight: 500, size: 22, ls: 1, color: C.ink2, align: 'center' });
+  txt('glim.run', W / 2, 900, { font: F.mono, weight: 600, size: 30, ls: 6, align: 'center' });
+  ctx.restore();
+  stamp(W / 2 + 560, 330, 19.6, t, 'LIVE', null, { size: 56, rot: -10 });
+}
+function tokenVideo(t) { tok1(t); tok2(t); tok3(t); tok4(t); tok5(t); wipes(t, [5.05, 10.1, 14.7, 18.65]); }
+
 const POSTS = {
   2: { title: 'WHAT THE MODEL SEES', dur: 1, still: true, draw: () => post2() },
   3: { title: 'THREE STEPS', dur: 16, draw: post3, cues: { ticks: [[.4, 2.2], [5.3, 7], [10.3, 11.9]], stamps: [3.2, 8.55], whoosh: [5.05, 10.05, 14.15], pings: [7.4, 7.6, 7.8, 8.0, 8.2], beatFrom: 5.2, end: 14.3 } },
   4: { title: 'PRICED IN THE OPEN', dur: 1, still: true, draw: () => post4() },
   5: { title: 'ONE KEY', dur: 16, draw: post5, cues: { ticks: [[.8, 4.6]], stamps: [], whoosh: [14.1], pings: SWAP.slice(1).map(s => s[2]), beatFrom: 5.2, end: 14.25 } },
+  11: { title: '$GLIM  ·  LIVE', dur: 22, draw: tokenVideo, cues: { ticks: [[.4, 2.2]], stamps: [2.6, 19.6], whoosh: [5.05, 10.1, 14.7, 18.65], pings: [8.1, 8.35, 8.6, 11.3, 11.75, 12.2], beatFrom: 2.6, end: 18.8 } },
   7: { title: 'ARTICLE', dur: 1, still: true, nochrome: true, draw: () => art7() },
   8: { title: 'HOW A REQUEST TRAVELS', dur: 1, still: true, draw: () => art8() },
   9: { title: 'HOLD · CHARGE · RELEASE', dur: 1, still: true, draw: () => post6(12.5) },
