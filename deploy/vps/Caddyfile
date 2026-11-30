@@ -1,0 +1,10 @@
+# HTTPS certificates are issued automatically once the domain's DNS points at this server.
+{$GLIM_DOMAIN}, www.{$GLIM_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy glim:8787
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

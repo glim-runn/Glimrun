@@ -1,0 +1,35 @@
+# Glim on a single VPS: the Glim server plus Caddy for HTTPS on glim.run.
+# Started by install.sh; the server reads its settings from /opt/glim/server/.env.
+services:
+  glim:
+    build: ../..
+    env_file:
+      - ../../server/.env
+    environment:
+      DATABASE_PATH: /data/glim.db
+      STATIC_DIR: /app
+    volumes:
+      - glim-data:/data
+    expose:
+      - "8787"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.8.4
+    depends_on:
+      - glim
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      GLIM_DOMAIN: ${GLIM_DOMAIN:-glim.run}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  glim-data:
+  caddy-data:
+  caddy-config:

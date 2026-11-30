@@ -77,6 +77,20 @@ fly deploy
 
 The workflow refuses to publish unless `config.js` is in demo mode (`api: ''`), because Pages cannot run the server.
 
+## Option E: A VPS paid with crypto (no card)
+
+Some VPS providers accept USDC, so Glim can run without a bank card. Pick any provider that offers **Ubuntu 24.04 or Debian 12**, **2 GB RAM or more**, a **public IPv4 address** and root access (a browser console or SSH).
+
+On the new server, as root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/glim-runn/Glimrun/main/deploy/vps/install.sh -o install.sh && bash install.sh
+```
+
+The script installs Docker, downloads Glim to `/opt/glim`, asks for your OpenRouter key and `DEPOSIT_XPUB` (typed input is hidden), writes `/opt/glim/server/.env` readable by root only, opens ports 22/80/443, starts Glim behind Caddy and adds a daily database backup to `/opt/glim-backups`. Then point glim.run at the server's IP (`A @ <ip>`, `CNAME www glim.run`); Caddy issues the HTTPS certificate on its own.
+
+Update later with `bash /opt/glim/deploy/vps/update.sh`. Logs: `cd /opt/glim/deploy/vps && docker compose logs -f glim`.
+
 ## Connecting glim.run (DNS)
 
 Glim's domain is **glim.run**. Where you add the records depends on where the site runs. Add them at your domain registrar or DNS provider (for example Cloudflare, Namecheap or Porkbun). DNS changes usually take a few minutes, sometimes up to 48 hours.
