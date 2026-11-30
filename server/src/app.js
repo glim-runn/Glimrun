@@ -298,6 +298,8 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
     else if (/\.(png|jpe?g|gif|svg|webp|ico|woff2?|mp4|webm)$/i.test(p)) c.res.headers.set('Cache-Control', 'public, max-age=86400');
   });
   app.use('/*', serveStatic({ root: rel }));
+  // Clean URLs: /pricing serves pricing.html (only for paths without an extension).
+  app.use('/*', serveStatic({ root: rel, rewriteRequestPath: p => (p === '/' || /\.[a-z0-9]+$/i.test(p) ? p : p.replace(/\/$/, '') + '.html') }));
   app.get('/', serveStatic({ root: rel, path: 'index.html' }));
 
   return { app, billing, auth, chat };

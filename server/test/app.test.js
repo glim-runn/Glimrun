@@ -15,3 +15,13 @@ test('static files: html/js/css revalidate, images cache for a day, API untouche
   const api = await app.request('/api/config');
   assert.notEqual(api.headers.get('cache-control'), 'no-cache');
 });
+
+test('clean URLs: /pricing serves pricing.html, unknown pages still 404, blocked paths stay blocked', async () => {
+  const { app } = makeApp();
+  const r = await app.request('/pricing');
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /<title>[^<]*Pric/i);
+  assert.equal((await app.request('/no-such-page')).status, 404);
+  assert.equal((await app.request('/server/package')).status, 404);
+  assert.equal((await app.request('/README')).status, 404);
+});

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glim X posts</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #222; }
+  canvas { display: block; width: 960px; height: 540px; }
+  #ui { color: #ddd; font: 13px system-ui; padding: 10px; display: flex; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+/* Shared engine from launch-video.html. Post scenes live in posts-scenes.js; pick one with ?p=2..6. */
+const W = 1920, H = 1080; let DUR = 25;
+const C = { paper: '#f1f1ec', slip: '#fbfbf7', ink: '#161613', ink2: '#4b4b45', ink3: '#8a8a82', line: '#c4c4bb', red: '#d23f27', violet: '#5a3fc9' };
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const hash2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const lerp = (a, b, t) => a + (b - a) * t;
+function noise1(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash(i), hash(i + 1), u); }
+function fbm1(x) { return noise1(x) * .55 + noise1(x * 2.1 + 9) * .28 + noise1(x * 4.3 + 3) * .17; }
+function noise2(x, y) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(hash2(ix, iy), hash2(ix + 1, iy), ux), lerp(hash2(ix, iy + 1), hash2(ix + 1, iy + 1), ux), uy); }
+
+// ---------- text ----------
+const F = { disp: '"Archivo Narrow", "Arial Narrow", sans-serif', mono: '"IBM Plex Mono", monospace', sans: '"IBM Plex Sans", sans-serif' };
+function txt(s, x, y, o = {}) {
+  ctx.save();
+  ctx.globalAlpha *= o.alpha ?? 1;
+  ctx.font = `${o.weight || 700} ${o.size || 40}px ${o.font || F.disp}`;
+  ctx.letterSpacing = (o.ls || 0) + 'px';
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
+  ctx.fillStyle = o.color || C.ink;
+  ctx.fillText(s, x, y);
+  const w = ctx.measureText(s).width;
+  ctx.restore();
+  return w;
+}
+function measure(s, o = {}) { ctx.save(); ctx.font = `${o.weight || 700} ${o.size || 40}px ${o.font || F.disp}`; ctx.letterSpacing = (o.ls || 0) + 'px'; const w = ctx.measureText(s).width; ctx.restore(); return w; }
+// caption lines that rise in one after another
+function caption(lines, x, y, t0, t, o = {}) {
+  const size = o.size || 112, gap = o.gap || size * 1.02, out = o.out ?? 99;
+  lines.forEach((ln, i) => {
+    const p = eo(seg(t, t0 + i * .14, t0 + i * .14 + .6)), q = eio(seg(t, out, out + .45));
+    if (p <= 0) return;
+    let x0 = x;
+    const yy = y + i * gap + (1 - p) * 38 - q * 30;
+    (typeof ln === 'string' ? [[ln, C.ink]] : typeof ln[0] === 'string' ? [[ln[0], C.ink]] : ln).forEach(([s, col]) => { x0 += txt(s, x0, yy, { size, color: col, alpha: p * (1 - q) }); });
+  });
+}
+
+// ---------- paper ----------
+const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
+(() => {
+  const p = paper.getContext('2d'); p.fillStyle = C.paper; p.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) { const a = .035 + hash2(x, y) * .03; p.fillStyle = `rgba(22,22,19,${a})`; p.fillRect(x, y, 1.1, 1.1); }
+  const v = p.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * 1.05); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(60,50,30,.10)');
+  p.fillStyle = v; p.fillRect(0, 0, W, H);
+})();
+function perf(y, alpha = 1, x0 = 0, x1 = W) { ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = C.line; for (let x = x0; x < x1; x += 16) ctx.fillRect(x, y, 8, 2); ctx.restore(); }
+
+// ---------- dot-matrix printer (per frame) ----------
+const CELL = 5, LW = Math.ceil(W / CELL), LH = Math.ceil(H / CELL);
+const low = document.createElement('canvas'); low.width = LW; low.height = LH; const lc = low.getContext('2d');
+const dots = document.createElement('canvas'); dots.width = LW * CELL; dots.height = LH * CELL; const dc = dots.getContext('2d');
+const pat = (() => { const p = document.createElement('canvas'); p.width = p.height = CELL; const c = p.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 3, 3); return dc.createPattern(p, 'repeat'); })();
+function printDots(draw, alpha = 1) {
+  lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'source-over'; lc.globalAlpha = 1; lc.clearRect(0, 0, LW, LH);
+  draw(lc, LW, LH);
+  dc.globalCompositeOperation = 'source-over'; dc.clearRect(0, 0, dots.width, dots.height); dc.imageSmoothingEnabled = false;
+  dc.drawImage(low, 0, 0, dots.width, dots.height);
+  dc.globalCompositeOperation = 'destination-in'; dc.fillStyle = pat; dc.fillRect(0, 0, dots.width, dots.height);
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(dots, 0, 0); ctx.restore();
+}
+
+// ---------- voxel firefly ----------
+const mirror = half => half.map(r => r + [...r.slice(0, -1)].reverse().join(''));
+const GLIM = mirror(['....a.........', '.....a........', '......a.......', '.......a..bbbb', 'wwww....abbbbb', 'wwwwww...beeeb', 'wwwwwwww.beeeb',
+  '.wwwwwwwwdbbbb', '..wwwwwwwwdbbb', '...wwwwwwwdbbb', '....wwwwwwwdbb', '.....dwwwwwdbb', '......ddwwwdgg', '........ddwdgg', '...........ggg', '............gg', '.............g']);
+const PAL = { w: '#1d1d1a', d: '#55554e', b: '#9a9a91', e: C.red, g: C.red, a: '#2a2a26' };
+function voxels(rows, cx, cy, s, flap) {
+  const n = rows[0].length, mid = (n - 1) / 2, depth = s * .34, cells = [];
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (ch === '.') return;
+    const wing = ch === 'w' || ch === 'd';
+    cells.push([cx + (x - mid) * (wing ? flap : 1) * s - s / 2, cy + (y - rows.length / 2) * s - (wing ? Math.abs(x - mid) * (1 - flap) * .35 * s : 0), ch]);
+  }));
+  ctx.save();
+  for (const [px, py, ch] of cells) { ctx.globalAlpha = .2; ctx.fillStyle = '#000'; ctx.fillRect(px + depth, py + depth, s - 1, s - 1); }
+  ctx.globalAlpha = 1;
+  for (const [px, py, ch] of cells) {
+    ctx.fillStyle = PAL[ch]; ctx.fillRect(px, py, s - 1, s - 1);
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(px, py, s - 1, Math.max(1, s * .14));
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(px + s - 1 - Math.max(1, s * .16), py, Math.max(1, s * .16), s - 1);
+  }
+  ctx.restore();
+}
+
+// ---------- receipt slip ----------
+function slip(x, y, w, h, o = {}) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(60,50,30,.16)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = C.slip; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
+  const z = 14; for (let i = w; i >= 0; i -= z) ctx.lineTo(x + i - z / 2, y + h + ((i / z) % 2 ? 0 : 0) + (Math.round(i / z) % 2 ? 9 : 0)), ctx.lineTo(x + i - z, y + h);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function stamp(cx, cy, t0, t, label, sub, o = {}) {
+  const p = seg(t, t0, t0 + .32); if (p <= 0) return;
+  const k = 1 + (1 - back(p)) * 1.6, rot = (o.rot ?? -8) * Math.PI / 180, size = o.size || 46;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(k, k); ctx.globalAlpha *= clamp(p * 2.5) * (o.alpha ?? .92);
+  const w = measure(label, { font: F.mono, weight: 600, size, ls: size * .14 }) + size * 1.1, h = size * (sub ? 2.35 : 1.7);
+  ctx.strokeStyle = C.red; ctx.lineWidth = size * .14; ctx.strokeRect(-w / 2, -h / 2, w, h);
+  txt(label, 0, sub ? -size * .08 : size * .34, { font: F.mono, weight: 600, size, ls: size * .14, color: C.red, align: 'center' });
+  if (sub) txt(sub, 0, size * .78, { font: F.mono, weight: 600, size: size * .5, ls: size * .22, color: C.red, align: 'center' });
+  // worn ink: paper-coloured speckles
+  ctx.fillStyle = C.slip;
+  for (let i = 0; i < 140; i++) { const sx = (hash(i * 3.1 + label.length) - .5) * w, sy = (hash(i * 7.7) - .5) * h, r = .6 + hash(i * 1.3) * 2.6; ctx.globalAlpha = .55; ctx.fillRect(sx, sy, r, r); }
+  ctx.restore();
+}
+
+const LOGO = ['.x.....x.', 'x.xxxxx.x', 'xxx.x.xxx', '.xxxxxxx.', '..xxlxx..', '....l....'];
+const LOGO_PX = []; LOGO.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') LOGO_PX.push([x, y, c]); }));
+function logo(cx, cy, s, t0, t, alpha = 1) {
+  LOGO_PX.forEach(([x, y, c], i) => {
+    const d = hash(i * 9.1) * .5, p = eio(seg(t, t0 + d, t0 + d + .7));
+    if (p <= 0) return;
+    const tx = cx + (x - 4) * s * 2, ty = cy + (y - 3) * s * 2;
+    const sx = W * hash(i * 3.7), sy = H * hash(i * 5.3);
+    const px = lerp(sx, tx, p), py = lerp(sy, ty, p) - Math.sin(p * Math.PI) * 120;
+    ctx.save(); ctx.globalAlpha *= alpha * clamp(p * 3);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(px + s * .3, py + s * .3, s * 1.7, s * 1.7);
+    ctx.fillStyle = c === 'l' ? C.red : C.ink; ctx.fillRect(px, py, s * 1.7, s * 1.7);
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(px, py, s * 1.7, s * .25);
+    ctx.restore();
+  });
+}
+</script>
+<script src="posts-scenes.js"></script>
+</body>
+</html>
