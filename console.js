@@ -291,7 +291,7 @@ function billingView() {
       <div class="card kpi" style="--k:var(--violet)"><small>Deposited</small><b>${money(sumBy(s.ledger.filter(l => l.type === 'deposit'), l => l.amount), 2)}</b><div class="sub">all time</div></div>
     </div>
     <div class="grid-2" style="margin-bottom:10px">
-      <div class="box" style="margin:0"><div class="panel-h"><span>Your deposit address</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium · USDC</span></div><div class="panel-b dep">
+      <div class="box" style="margin:0"><div class="panel-h"><span>Your deposit address</span><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>${DEPNET} · USDC</span></div><div class="panel-b dep">
         <canvas class="qr" data-qr aria-label="Deposit address code"></canvas>
         <div><small class="muted">Send USDC on ${DEPNET} to this address. It is yours alone, so a deposit is credited to this wallet.</small>
         <code class="addr">${w.deposit || 'Not assigned yet'}</code><button class="btn sm" data-copyaddr>${icon('i-copy')}Copy address</button>
@@ -299,7 +299,7 @@ function billingView() {
       </div></div>
       <div style="display:grid;gap:10px">
         ${LIVE ? `<div class="box" style="margin:0"><div class="panel-h"><span>How deposits arrive</span><span class="chip ${LCFG.deposits ? 'c-lime' : ''}">${LCFG.deposits ? 'watching the chain' : 'chain watcher off'}</span></div><div class="panel-b">
-          <p class="muted" style="font-size:13px">${LCFG.deposits ? 'The Glim server watches Elysium for USDC sent to your address and credits it once the transfer has enough confirmations, usually within a few minutes. It shows up in the ledger below.' : 'This Glim server has no chain watcher set up yet, so deposits are not credited. Ask the operator to set the RPC, USDC and deposit settings.'}</p>
+          <p class="muted" style="font-size:13px">${LCFG.deposits ? 'The Glim server watches ${DEPNET} for USDC sent to your address and credits it once the transfer has enough confirmations, usually within a few minutes. It shows up in the ledger below.' : 'This Glim server has no chain watcher set up yet, so deposits are not credited. Ask the operator to set the RPC, USDC and deposit settings.'}</p>
           <button class="btn sm" data-refresh style="margin-top:12px">${icon('i-arrow')}Check for new deposits</button>
         </div></div>
         <div class="box" style="margin:0"><div class="panel-h"><span>Top up with $GLIM</span><span class="muted" style="font-size:12px">at face value</span></div><div class="panel-b">
