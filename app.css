@@ -195,7 +195,9 @@ footer { border-top: 0; background-image: repeating-linear-gradient(90deg, var(-
 @media (prefers-reduced-motion: reduce) { .hero .stamp { animation: none; } }
 
 /* demo / live mode badge in the nav */
-.mode-badge { font: 600 10px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: 4px 6px; border: 1px dashed var(--edge-3); color: var(--text-3); margin-left: -14px; }
+.mode-badge { font: 600 10px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: 4px 6px; border: 1px dashed var(--edge-3); color: var(--text-3); margin-left: -16px; flex: none; }
+@media (max-width: 720px) { .mode-badge { margin-left: -2px; } }
+.nav-social { align-self: center; }
 .mode-badge.live { border-style: solid; color: var(--ok, #2f7d3a); border-color: color-mix(in srgb, #2f7d3a 55%, transparent); }
 .live-note { font-size: 13px; color: var(--text-2); border: 1px dashed var(--line-2); padding: 12px 14px; background: var(--surface); }
 

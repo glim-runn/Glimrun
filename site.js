@@ -529,6 +529,8 @@ function navHTML(page) {
     ${w ? `<div class="nav-item acct"><button class="btn"><span class="sq t-lime" style="width:6px;height:6px"></span><span class="mono">${shortAddr(w.address)}</span><span class="muted mono" data-bal>${D.usd(billing.spendable())}</span></button>
       <div class="menu acct-menu"><a href="console.html"><b>Glim Console</b><span>Keys, usage and billing</span></a><a href="console.html#billing"><b>Top up</b><span>USDC to your own deposit address</span></a><a href="#" data-disconnect><b>Disconnect</b><span>Sign out of this browser</span></a></div></div>`
       : `<a class="btn hide-sm" href="console.html">Console <span class="arr">↗</span></a>`}
+    <a class="icon-btn nav-social" href="${esc(CFG.links.x || 'https://x.com/glimrun')}" target="_blank" rel="noopener" aria-label="Glim on X" title="${esc(X_HANDLE)} on X"><svg><use href="#i-x"/></svg></a>
+    <a class="icon-btn nav-social" href="${esc(CFG.links.github || 'https://github.com/')}" target="_blank" rel="noopener" aria-label="Glim on GitHub" title="Glim on GitHub"><svg><use href="#i-gh"/></svg></a>
     <a class="btn primary" href="chat.html"><svg><use href="#i-chat"/></svg><span class="hide-xs">Open Glim Chat</span></a>
     <button class="icon-btn nav-burger" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
   </div>`;
