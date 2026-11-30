@@ -659,7 +659,247 @@ function v29(t) {
   wipes(t, [12.3]);
 }
 
+
+// ================= BATCH 3: token-live posts 30-33 (contract via ?ca=) =================
+const CAx = CA || '0x0000000000000000000000000000000000000000';
+const caShort = CAx.slice(0, 8) + '…' + CAx.slice(-6);
+function caLine(x, y, size, alpha = 1, color = C.ink) { txt(CAx, x, y, { font: F.mono, weight: 600, size, color, alpha }); }
+
+// 30: only one $GLIM
+function v30(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    caption([['Only one'], [['$GLIM.', C.red]]], 150, 260, .3, t, { size: 130, out: 11.9 });
+    sub('Fake tokens copy names, not addresses.', 156, 470, seg(t, 1, 1.4) * (1 - seg(t, 11.9, 12.3)));
+    sub('Check the contract before you buy.', 156, 516, seg(t, 1.2, 1.6) * (1 - seg(t, 11.9, 12.3)));
+    const sx = 980, sy = 170, sw = 800, feed = eo(seg(t, .6, 2.2)), sh = 120 + feed * 620;
+    slip(sx, sy, sw, sh); ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+    slipHead(sx + 46, sy + 66, 'OFFICIAL CONTRACT', '$GLIM on Elysium');
+    perf(sy + 120, 1, sx + 36, sx + sw - 36);
+    const n = Math.floor(seg(t, 2, 4.2) * CAx.length);
+    txt(CAx.slice(0, 21), sx + 46, sy + 190, { font: F.mono, weight: 600, size: 34 }); txt(CAx.slice(21, 42), sx + 46, sy + 236, { font: F.mono, weight: 600, size: 34 });
+    ctx.fillStyle = C.slip; const cut = n < 21 ? [sx + 46 + measure(CAx.slice(0, n), { font: F.mono, weight: 600, size: 34 }), sy + 160, 900, 90] : [sx + 46 + measure(CAx.slice(21, n), { font: F.mono, weight: 600, size: 34 }), sy + 206, 900, 44];
+    ctx.fillRect(...cut); if (n < 21) ctx.fillRect(sx + 40, sy + 206, 760, 44);
+    perf(sy + 280, 1, sx + 36, sx + sw - 36);
+    [['Shown on glim.run/token', 4.6], ['Pinned on @glimrun', 5.4], ['Chain: Elysium 99901', 6.2], ['Pair: GLIM / HYPE on Montra', 7.0]].forEach(([l, t0], i) => { const p = seg(t, t0, t0 + .3); const y = sy + 350 + i * 66;
+      txt('✓', sx + 46, y, { font: F.mono, weight: 600, size: 30, color: C.red, alpha: p }); txt(l, sx + 96, y, { font: F.mono, weight: 500, size: 26, alpha: p }); });
+    ctx.restore();
+    stamp(sx + sw - 200, sy + sh - 70, 8.2, t, 'OFFICIAL', null, { size: 40, rot: -8 });
+    txt('Any other "$GLIM" is not ours.', 156, 700, { font: F.disp, weight: 700, size: 56, color: C.red, alpha: seg(t, 8.8, 9.3) * (1 - seg(t, 11.9, 12.3)) });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Copy it from', 'glim.run/token.', caShort, 'never from a DM or a reply');
+  wipes(t, [12.3]);
+}
+
+// 31: where the fee goes
+function v31(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    caption([['Where the'], [['swap fee goes.', C.red]]], 150, 230, .3, t, { size: 120, out: 11.9 });
+    sub('Every $GLIM swap on Montra pays a fee: 3% today, never below 1.3%.', 156, 400, seg(t, 1, 1.4) * (1 - seg(t, 11.9, 12.3)));
+    const parts = [[.5, 'LIQUIDITY', 'paid to the pool', C.ink2], [.4, 'MONTRA', 'protocol fee', C.ink], [2.1, 'GLIM', 'servers, models, team', C.red]];
+    const bx = 150, bw = W - 300, by = 500, bh = 120, gap = 10, usable = bw - gap * 2;
+    let x = bx;
+    parts.forEach(([pct, lab, s2, col], i) => {
+      const w = usable * pct / 3, p = eo(seg(t, 1.8 + i * .6, 2.6 + i * .6));
+      ctx.fillStyle = 'rgba(22,22,19,.08)'; ctx.fillRect(x, by, w, bh);
+      ctx.save(); ctx.beginPath(); ctx.rect(x, by, w * p, bh); ctx.clip(); ctx.fillStyle = col; for (let k = 0; k < w; k += 6) ctx.fillRect(x + k, by, 4, bh); ctx.restore();
+      const lp = seg(t, 2.3 + i * .6, 2.6 + i * .6), lx = bx + i * (bw / 3);
+      ctx.save(); ctx.globalAlpha *= lp; ctx.fillStyle = col; ctx.fillRect(lx, by + bh + 50, 22, 22); ctx.restore();
+      txt(pct + '%', lx + 40, by + bh + 76, { font: F.mono, weight: 600, size: 60, color: col, alpha: lp });
+      txt(lab, lx, by + bh + 140, { font: F.mono, weight: 600, size: 26, ls: 5, alpha: lp });
+      txt(s2, lx, by + bh + 178, { font: F.mono, weight: 500, size: 22, color: C.ink3, alpha: lp });
+      x += w + gap;
+    });
+    txt('The Glim share keeps private AI running: servers, model providers and the people who build it.', 156, 960, { font: F.sans, weight: 500, size: 30, color: C.ink2, alpha: seg(t, 5, 5.5) * (1 - seg(t, 11.9, 12.3)) });
+    ctx.restore();
+    stamp(1600, 330, 6, t, '3% TODAY', 'MINIMUM 1.3%', { size: 40, rot: -8 });
+  }
+  endCard(t, 12.4, 'Every swap', 'funds private AI.', 'glim.run/token', 'split as reported by Montra');
+  wipes(t, [12.3]);
+}
+
+// 32: Glim in 15 seconds
+function v32(t) {
+  const beats = [[.3, 3.1, '01', 'Sign in with', 'a wallet.'], [3.2, 6.1, '02', 'Ask any of', '39 models.'], [6.2, 9.1, '03', 'Your identity', 'stays with us.'], [9.2, 12.2, '04', 'Pay list price', '+ 10%.']];
+  beats.forEach(([a, b, n, l1, l2], i) => {
+    const v = vis(t, a, b, .3, .3); if (v <= 0) return;
+    ctx.save(); ctx.globalAlpha = v;
+    txt(n, 154, 300, { font: F.mono, weight: 600, size: 40, ls: 8, color: C.red });
+    caption([[l1], [[l2, C.red]]], 150, 440, a + .1, t, { size: 120, out: b - .35 });
+    const SX = 1010, SY = 200, SW = 760;
+    if (i === 0) { slip(SX, SY, SW, 520); slipHead(SX + 46, SY + 66, 'SIGNATURE REQUEST', 'no email · no password · no card'); perf(SY + 120, 1, SX + 36, SX + SW - 36);
+      ['Sign in to Glim', 'This signature proves you own', 'this wallet. It costs nothing.'].forEach((l, k) => txt(l, SX + 46, SY + 200 + k * 50, { font: F.mono, weight: k ? 500 : 600, size: k ? 26 : 30, alpha: seg(t, a + .4 + k * .3, a + .7 + k * .3) }));
+      stamp(SX + SW - 180, SY + 430, a + 1.6, t, 'SIGNED', null, { size: 44, rot: -8 }); }
+    if (i === 1) { const names = MAKER_ROWS.map(r => r[0]); names.forEach((m, k) => { const col = k % 3, rw = Math.floor(k / 3), x = SX + col * 260, y = SY + rw * 130, p = eo(seg(t, a + .3 + k * .1, a + .6 + k * .1)); if (p <= 0) return;
+        ctx.save(); ctx.globalAlpha *= p; box(x, y, 240, 110); mlogo(m, x + 20, y + 30, 48); txt(m, x + 84, y + 64, { font: F.sans, weight: 500, size: 24 }); ctx.restore(); }); }
+    if (i === 2) { slip(SX, SY, SW, 520); slipHead(SX + 46, SY + 66, 'WHAT THE MODEL SEES', 'after Glim'); perf(SY + 120, 1, SX + 36, SX + SW - 36);
+      [['PROMPT', 'your question', 0], ['WALLET', 'NOT SENT', 1], ['IP ADDRESS', 'NOT SENT', 1], ['DEVICE', 'NOT SENT', 1]].forEach(([k, val, red], j) => row(SX + 46, SY + 200 + j * 70, SW - 92, k, val, { color: red ? C.red : C.ink, alpha: seg(t, a + .4 + j * .3, a + .7 + j * .3) }));
+      stamp(SX + SW - 230, SY + 470, a + 1.8, t, 'IDENTITY REMOVED', null, { size: 32, rot: -7 }); }
+    if (i === 3) { slip(SX, SY, SW, 520); slipHead(SX + 46, SY + 66, 'RECEIPT', 'claude-sonnet-5.5'); perf(SY + 120, 1, SX + 36, SX + SW - 36);
+      [['LIST PRICE', '$0.006280'], ['GLIM FEE', '+10%'], ['YOU PAID', '$0.006908']].forEach(([k, val], j) => row(SX + 46, SY + 200 + j * 80, SW - 92, k, val, { vs: j === 2 ? 44 : 28, color: j === 1 ? C.red : C.ink, alpha: seg(t, a + .4 + j * .35, a + .7 + j * .35) }));
+      txt('no subscription · no minimum · USDC', SX + 46, SY + 470, { font: F.mono, weight: 500, size: 22, color: C.ink3, alpha: seg(t, a + 1.6, a + 2) }); }
+    ctx.restore();
+  });
+  endCard(t, 12.4, 'Private AI,', 'priced in the open.', 'glim.run', '$GLIM live on Montra  ·  ' + caShort);
+  wipes(t, [3.15, 6.15, 9.15, 12.3]);
+}
+
+// 33: how to buy $GLIM
+function v33(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    caption([['How to get'], [['$GLIM.', C.red]]], 150, 230, .3, t, { size: 120, out: 11.9 });
+    const steps = [['01', 'Have HYPE on Elysium', 'for the swap and for gas'], ['02', 'Open Montra', 'montramarkets.xyz'], ['03', 'Paste the official contract', caShort + '  ·  from glim.run/token'], ['04', 'Swap HYPE for GLIM', 'check the amount, then confirm']];
+    steps.forEach(([n, a, b2], i) => { const y = 400 + i * 140, p = eo(seg(t, 1.2 + i * 1.6, 1.7 + i * 1.6)); if (p <= 0) return;
+      ctx.save(); ctx.globalAlpha *= p; box(150, y, W - 300, 116); txt(n, 190, y + 72, { font: F.mono, weight: 600, size: 40, color: C.red }); txt(a, 300, y + 56, { font: F.sans, weight: 500, size: 38 }); txt(b2, 300, y + 94, { font: F.mono, weight: 500, size: 22, color: C.ink3 });
+      if (seg(t, 1.9 + i * 1.6, 2.1 + i * 1.6) > 0) txt('✓', W - 200, y + 74, { font: F.mono, weight: 600, size: 44, color: C.red, alpha: seg(t, 1.9 + i * 1.6, 2.1 + i * 1.6) });
+      ctx.restore(); });
+    txt('Not financial advice. Crypto can lose all of its value.', 156, 990, { font: F.mono, weight: 500, size: 22, color: C.ink2, alpha: seg(t, 8, 8.5) * (1 - seg(t, 11.9, 12.3)) });
+    ctx.restore();
+  }
+  endCard(t, 12.4, '$GLIM on Montra.', 'Pair: GLIM / HYPE.', caShort, 'only the contract on glim.run/token is ours');
+  wipes(t, [12.3]);
+}
+
+
+// ================= BATCH 4: website features, posts 40-44 =================
+function win(x, y, w, h, url, o = {}) {
+  box(x, y, w, h, { shadow: 30 });
+  ctx.fillStyle = '#e4e4dc'; ctx.fillRect(x, y, w, 50);
+  [0, 1, 2].forEach(i => { ctx.fillStyle = i ? '#b9b9b0' : C.red; ctx.fillRect(x + 20 + i * 24, y + 19, 12, 12); });
+  ctx.fillStyle = C.slip; ctx.fillRect(x + 110, y + 11, Math.min(560, w - 140), 28);
+  txt(url, x + 126, y + 31, { font: F.mono, weight: 500, size: 17, color: C.ink2 });
+}
+function navCol(x, y, items, on, alpha = 1) { items.forEach((it, i) => { const yy = y + i * 54; if (i === on) { ctx.fillStyle = 'rgba(210,63,39,.10)'; ctx.fillRect(x, yy - 34, 230, 46); ctx.fillStyle = C.red; ctx.fillRect(x, yy - 34, 4, 46); }
+  txt(it, x + 22, yy - 4, { font: F.sans, weight: 500, size: 22, color: i === on ? C.red : C.ink2, alpha }); }); }
+const headline = (t, a, l1, l2, out = 11.9) => caption([[l1], [[l2, C.red]]], 150, 200, a, t, { size: 96, out });
+
+// 40: Glim Console tour
+function v40(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    headline(t, .3, 'Glim Console.', 'Your control room.');
+    const X = 150, Y = 330, Wd = W - 300, Hd = 680;
+    win(X, Y, Wd, Hd, 'glim.run/console');
+    const tabs = ['Overview', 'API keys', 'Usage', 'Billing', 'Models', 'Playground'], on = Math.min(5, Math.floor(seg(t, 1.2, 11) * 6));
+    navCol(X + 30, Y + 120, tabs, on);
+    const cx = X + 300, cy = Y + 90, cw = Wd - 340;
+    const panels = [
+      () => { [['Balance', '$1.99'], ['Spend this month', '$0.0123'], ['Glim fee this month', '$0.001118']].forEach(([k, val], i) => { box(cx + i * (cw / 3), cy, cw / 3 - 16, 150); txt(k, cx + i * (cw / 3) + 24, cy + 46, { font: F.sans, weight: 500, size: 20, color: C.ink3 }); txt(val, cx + i * (cw / 3) + 24, cy + 116, { font: F.disp, size: 60 }); }); },
+      () => { ['production  ·  glim_7f3a…  ·  last used 2 min ago', 'laptop  ·  glim_e4d2…  ·  last used yesterday'].forEach((k, i) => { box(cx, cy + i * 90, cw, 72); txt(k, cx + 24, cy + i * 90 + 46, { font: F.mono, weight: 500, size: 22 }); txt('Revoke', cx + cw - 24, cy + i * 90 + 46, { font: F.mono, weight: 600, size: 20, color: C.red, align: 'right' }); }); },
+      () => { [['claude-sonnet-5.5', '1,240 / 380', '$0.006908'], ['deepseek-v4-pro', '31 / 142', '$0.000266'], ['gpt-6.2-sol', '410 / 220', '$0.003322']].forEach(([m, tk, c], i) => { const y = cy + 40 + i * 64; txt(m, cx, y, { font: F.mono, weight: 600, size: 24 }); txt(tk, cx + cw * .55, y, { font: F.mono, weight: 500, size: 22, color: C.ink2 }); txt(c, cx + cw, y, { font: F.mono, weight: 600, size: 24, align: 'right' }); perf(y + 22, .5, cx, cx + cw); }); },
+      () => { [['deposit', '+2.000000'], ['hold', '0.707098'], ['charge', '−0.007762'], ['release', '+0.699336']].forEach(([k, a2], i) => { const y = cy + 40 + i * 64; txt(k.toUpperCase(), cx, y, { font: F.mono, weight: 600, size: 22, ls: 3, color: k === 'charge' ? C.red : C.ink2 }); txt(a2, cx + cw, y, { font: F.mono, weight: 600, size: 24, align: 'right' }); perf(y + 22, .5, cx, cx + cw); }); },
+      () => { ['Claude Sonnet 5.5  $2.20 / $11.00', 'GPT-6.2 Sol  $2.20 / $11.00', 'Gemini 4 Hydrogen  $1.65 / $8.25', 'DeepSeek V4 Pro  $0.977 / $1.66'].forEach((m, i) => { box(cx + (i % 2) * (cw / 2), cy + Math.floor(i / 2) * 100, cw / 2 - 16, 82); txt(m, cx + (i % 2) * (cw / 2) + 22, cy + Math.floor(i / 2) * 100 + 50, { font: F.mono, weight: 500, size: 20 }); }); },
+      () => { box(cx, cy, cw, 90, { stroke: 'rgba(22,22,19,.2)' }); txt('Write a haiku about receipts.', cx + 24, cy + 56, { font: F.sans, weight: 500, size: 26 }); box(cx, cy + 110, cw, 170); ['Paper slips at dusk,', 'every cent in quiet ink,', 'nothing kept of me.'].forEach((l, i) => txt(l, cx + 24, cy + 160 + i * 40, { font: F.sans, weight: 500, size: 24, alpha: seg(t, 9.8 + i * .3, 10.1 + i * .3) })); },
+    ];
+    ctx.save(); ctx.globalAlpha *= clamp((seg(t, 1.2, 11) * 6 - on) * 4); panels[on](); ctx.restore();
+    txt(tabs[on].toUpperCase(), cx, Y + Hd - 40, { font: F.mono, weight: 600, size: 20, ls: 5, color: C.ink3 });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Keys, usage, billing.', 'One console.', 'glim.run/console', 'sign in with your wallet');
+  wipes(t, [12.3]);
+}
+
+// 41: API keys
+function v41(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    headline(t, .3, 'One key.', 'Shown once.');
+    sub('Glim stores keys only as a hash. Revoke one any time.', 156, 400, seg(t, 1, 1.4) * (1 - seg(t, 11.9, 12.3)), 32);
+    const X = 150, Y = 470, Wd = W - 300;
+    const key = 'glim_7f3a9c21e4d0b8a6f5c3d2e1a0b9c8d7e6f5a4b3c2d1e0f9', n = Math.floor(seg(t, 1.8, 3.6) * key.length);
+    if (t < 7.4) { box(X, Y, Wd, 230, { stroke: 'rgba(210,63,39,.5)' }); txt('NEW KEY  ·  production', X + 36, Y + 56, { font: F.mono, weight: 600, size: 22, ls: 4, color: C.red });
+      txt(key.slice(0, n), X + 36, Y + 130, { font: F.mono, weight: 600, size: 34 });
+      txt('Copy it now. You won’t see it again.', X + 36, Y + 192, { font: F.sans, weight: 500, size: 26, color: C.ink2, alpha: seg(t, 3.8, 4.2) });
+      stamp(X + Wd - 200, Y + 60, 4.4, t, 'SHOWN ONCE', null, { size: 34, rot: -8 }); }
+    const hp = seg(t, 7.4, 7.8); if (hp > 0) { ctx.save(); ctx.globalAlpha *= hp; slip(X, Y, Wd, 470); slipHead(X + 46, Y + 66, 'WHAT GLIM STORES', 'for this key'); perf(Y + 120, 1, X + 36, X + Wd - 36);
+      [['NAME', 'production'], ['PREFIX', 'glim_7f3a'], ['LAST 4', '…e0f9'], ['SECRET', 'SHA-256 hash only']].forEach(([k, val], i) => row(X + 46, Y + 190 + i * 64, Wd - 92, k, val, { color: i === 3 ? C.red : C.ink, alpha: seg(t, 7.8 + i * .3, 8.1 + i * .3) }));
+      ctx.restore(); stamp(X + Wd / 2, Y + 440, 9.6, t, 'REVOKE ANY TIME', null, { size: 28, rot: -5 }); }
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'One key for', 'every model.', 'glim.run/console', 'OpenAI-compatible  ·  glim.run/v1');
+  wipes(t, [12.3]);
+}
+
+// 42: Usage
+function v42(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    headline(t, .3, 'Every call,', 'on the record.');
+    sub('Tokens, cost and the list price beside it. Never the prompt, never the reply.', 156, 400, seg(t, 1, 1.4) * (1 - seg(t, 11.9, 12.3)), 30);
+    const X = 150, Y = 470, Wd = W - 300; box(X, Y, Wd, 520);
+    const cols = [['TIME', 0], ['MODEL', 150], ['TOKENS IN / OUT', 640], ['LIST', 1080], ['YOU PAID', Wd - 72]];
+    cols.forEach(([h, dx], i) => txt(h, X + 36 + dx, Y + 56, { font: F.mono, weight: 500, size: 18, ls: 3, color: C.ink3, align: i === 4 ? 'right' : 'left' }));
+    perf(Y + 80, 1, X + 24, X + Wd - 24);
+    const R = [['16:26', 'claude-fable-5.2', '352 / 106', '$0.007056', '$0.007762'], ['16:24', 'claude-sonnet-5.5', '1,240 / 380', '$0.006280', '$0.006908'], ['16:21', 'deepseek-v4-pro', '31 / 142', '$0.000242', '$0.000266'], ['16:18', 'gpt-6.2-sol', '410 / 220', '$0.003020', '$0.003322'], ['16:12', 'glm-5.3-flash', '500 / 500', '$0.000059', '$0.000065']];
+    R.forEach((r, i) => { const y = Y + 140 + i * 72, p = seg(t, 1.6 + i * .6, 1.9 + i * .6); if (p <= 0) return;
+      cols.forEach(([, dx], j) => txt(r[j], X + 36 + dx, y, { font: F.mono, weight: j === 4 ? 600 : 500, size: 24, color: j === 3 ? C.ink3 : C.ink, alpha: p, align: j === 4 ? 'right' : 'left' }));
+      if (i < R.length - 1) perf(y + 26, .45 * p, X + 24, X + Wd - 24); });
+    const fp = seg(t, 5.4, 5.8); txt('PROMPT: not stored   ·   REPLY: not stored   ·   rows kept 90 days, then daily totals', X + 36, Y + 500, { font: F.mono, weight: 600, size: 20, color: C.red, alpha: fp });
+    ctx.restore();
+    stamp(1640, 330, 6.2, t, 'NO CONTENT KEPT', null, { size: 32, rot: -8 });
+  }
+  endCard(t, 12.4, 'See every cent.', 'Export it any time.', 'glim.run/console', 'usage · billing ledger · CSV export');
+  wipes(t, [12.3]);
+}
+
+// 43: Status
+function v43(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    headline(t, .3, 'Is Glim up?', 'Check it yourself.');
+    sub('Live checks run from your own browser. Nothing on the page is simulated.', 156, 400, seg(t, 1, 1.4) * (1 - seg(t, 11.9, 12.3)), 30);
+    const X = 150, Y = 470, Wd = W - 300, ok = seg(t, 2, 2.4);
+    ctx.save(); ctx.globalAlpha *= ok; ctx.fillStyle = 'rgba(47,125,58,.08)'; ctx.fillRect(X, Y, Wd, 100); ctx.strokeStyle = 'rgba(47,125,58,.45)'; ctx.lineWidth = 2; ctx.strokeRect(X + 1, Y + 1, Wd - 2, 98);
+    ctx.fillStyle = '#2f7d3a'; ctx.beginPath(); ctx.arc(X + 50, Y + 50, 10 + Math.sin(t * 5) * 2, 0, 7); ctx.fill();
+    txt('All systems answering', X + 84, Y + 62, { font: F.sans, weight: 500, size: 34 }); txt('refreshes every 60 s', X + Wd - 30, Y + 60, { font: F.mono, weight: 500, size: 20, color: C.ink3, align: 'right' }); ctx.restore();
+    const R = [['Gateway', 'ok · 1 ms'], ['Database', 'ok · 1 ms'], ['Upstream models', 'ok · 1,342 ms'], ['This site · round trip, from your browser', `${Math.round(40 + 20 * noise1(t * 2))} ms`], ['SDK CDN · round trip, from your browser', `${Math.round(70 + 30 * noise1(t * 2 + 9))} ms`]];
+    R.forEach(([k, s2], i) => { const y = Y + 170 + i * 66, p = seg(t, 3 + i * .5, 3.3 + i * .5); if (p <= 0) return;
+      txt(k, X + 36, y, { font: F.mono, weight: 500, size: 24, alpha: p }); txt(s2, X + Wd - 36, y, { font: F.mono, weight: 600, size: 24, color: i < 3 ? '#2f7d3a' : C.ink, align: 'right', alpha: p }); perf(y + 24, .45 * p, X + 24, X + Wd - 24); });
+    txt('uptime history starts at launch, 29 November 2026', X + 36, Y + 520, { font: F.mono, weight: 500, size: 20, color: C.ink3, alpha: seg(t, 6, 6.4) });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Open status,', 'no guessing.', 'glim.run/status', 'checked from your browser and from our server');
+  wipes(t, [12.3]);
+}
+
+// 44: Stats
+function v44(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    headline(t, .3, 'Glim in numbers.', 'Real ones only.');
+    sub('Straight from the live price list and the server. Nothing modelled.', 156, 400, seg(t, 1, 1.4) * (1 - seg(t, 11.9, 12.3)), 30);
+    const K = [['Models you can use', 39, ''], ['Makers', 11, ''], ['Glim fee', 10, '%'], ['Coming soon', 3, '']];
+    const X = 150, Y = 470, cw = (W - 300) / 4;
+    K.forEach(([k, n, suf], i) => { const x = X + i * cw, p = seg(t, 1.4 + i * .3, 1.7 + i * .3); box(x, Y, cw - 14, 190, { alpha: p });
+      ctx.save(); ctx.globalAlpha *= p; ctx.fillStyle = [C.red, C.violet, C.ink, C.ink3][i]; ctx.fillRect(x, Y, cw - 14, 4); ctx.restore();
+      txt(k, x + 26, Y + 50, { font: F.sans, weight: 500, size: 22, color: C.ink3, alpha: p }); txt(Math.round(n * eo(seg(t, 1.6 + i * .3, 3 + i * .3))) + suf, x + 26, Y + 150, { font: F.disp, size: 96, alpha: p }); });
+    // price scatter: provider list vs Glim price (+10%), log scale
+    const gx = X, gy = 700, gw = W - 300, gh = 290; box(gx, gy, gw, gh);
+    const pts = [0.0356, 0.051, 0.1, 0.15, 0.192, 0.253, 0.3, 0.35, 0.7, 0.825, 0.888, 1.25, 1.425, 1.5, 1.68, 2, 3, 4, 5, 8, 10];
+    const lx = v2 => gx + 60 + (Math.log10(v2) - Math.log10(.03)) / (Math.log10(12) - Math.log10(.03)) * (gw - 120);
+    const ly = v2 => gy + gh - 40 - (Math.log10(v2) - Math.log10(.03)) / (Math.log10(14) - Math.log10(.03)) * (gh - 80);
+    const lp = seg(t, 4, 5.2); ctx.save(); ctx.strokeStyle = 'rgba(22,22,19,.35)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx(.03), ly(.033)); ctx.lineTo(lx(.03) + (lx(12) - lx(.03)) * lp, ly(.033) + (ly(13.2) - ly(.033)) * lp); ctx.stroke(); ctx.restore();
+    pts.forEach((p2, i) => { const a = seg(t, 5 + i * .12, 5.2 + i * .12); if (a <= 0) return; ctx.fillStyle = `rgba(210,63,39,${a})`; ctx.fillRect(lx(p2) - 6, ly(p2 * 1.1) - 6, 12, 12); });
+    txt('every chat model sits on the line: list price + 10%', gx + 30, gy + 40, { font: F.mono, weight: 500, size: 20, color: C.ink2, alpha: seg(t, 5, 5.4) });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Open numbers.', 'Open prices.', 'glim.run/stats', 'catalog · network · your own usage');
+  wipes(t, [12.3]);
+}
+
 const POSTS = {
+  40: { title: 'GLIM CONSOLE', dur: 15, draw: v40, cues: { ticks: [[.6, 1.6]], stamps: [], whoosh: [12.3], pings: [2.8, 4.4, 6.0, 7.6, 9.3], beatFrom: 1.6, end: 12.4 } },
+  41: { title: 'API KEYS', dur: 15, draw: v41, cues: { ticks: [[.6, 1.6], [1.8, 3.6]], stamps: [4.4, 9.6], whoosh: [12.3], pings: [7.8, 8.1, 8.4, 8.7], beatFrom: 1.6, end: 12.4 } },
+  42: { title: 'USAGE', dur: 15, draw: v42, cues: { ticks: [[.6, 1.6]], stamps: [6.2], whoosh: [12.3], pings: [1.6, 2.2, 2.8, 3.4, 4.0], beatFrom: 1.6, end: 12.4 } },
+  43: { title: 'STATUS', dur: 15, draw: v43, cues: { ticks: [[.6, 1.6]], stamps: [], whoosh: [12.3], pings: [3.0, 3.5, 4.0, 4.5, 5.0], beatFrom: 1.6, end: 12.4 } },
+  44: { title: 'STATS', dur: 15, draw: v44, cues: { ticks: [[.6, 1.6]], stamps: [], whoosh: [12.3], pings: [1.4, 1.7, 2.0, 2.3], beatFrom: 1.6, end: 12.4 } },
+  30: { title: 'OFFICIAL CONTRACT', dur: 15, draw: v30, cues: { ticks: [[.6, 2.2], [2, 4.2]], stamps: [8.2], whoosh: [12.3], pings: [4.6, 5.4, 6.2, 7.0], beatFrom: 2.2, end: 12.4 } },
+  31: { title: 'WHERE THE FEE GOES', dur: 15, draw: v31, cues: { ticks: [[.6, 1.8]], stamps: [6], whoosh: [12.3], pings: [2.3, 2.9, 3.5], beatFrom: 1.8, end: 12.4 } },
+  32: { title: 'GLIM IN 15 SECONDS', dur: 15, draw: v32, cues: { ticks: [[.6, 1.6]], stamps: [1.9, 8.0], whoosh: [3.15, 6.15, 9.15, 12.3], pings: [3.5, 3.7, 3.9, 4.1, 9.6, 9.95, 10.3], beatFrom: 1.9, end: 12.4 } },
+  33: { title: 'HOW TO GET $GLIM', dur: 15, draw: v33, cues: { ticks: [[.6, 1.2]], stamps: [], whoosh: [12.3], pings: [1.9, 3.5, 5.1, 6.7], beatFrom: 1.2, end: 12.4 } },
   20: { title: '39 MODELS  ·  11 MAKERS', dur: 1, still: true, draw: () => p20() },
   21: { title: 'NO SIGN-UP', dur: 1, still: true, draw: () => p21() },
   22: { title: 'YOUR CHATS, YOUR DEVICE', dur: 1, still: true, draw: () => p22() },
