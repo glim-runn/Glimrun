@@ -1,0 +1,37 @@
+# Daily: compare data.js with OpenRouter's current prices and commit any change.
+# The VPS pulls main every night (deploy/vps/enable-auto-update.sh), so glim.run is never more than a day behind.
+# Between refreshes the server also charges at least the provider's reported cost + the Glim fee.
+name: Refresh model prices
+on:
+  schedule:
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prices
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh prices from OpenRouter
+        id: refresh
+        run: |
+          set +e
+          node server/scripts/refresh-prices.js --write | tee refresh.log
+          code=${PIPESTATUS[0]}
+          set -e
+          [ "$code" = 0 ] || [ "$code" = 2 ] || exit "$code"
+          if grep -q "no longer listed" refresh.log; then echo "::warning::Some catalog models are no longer on OpenRouter; see the log and mark them route: 'soon' in data.js."; fi
+      - name: Commit changes
+        run: |
+          if git diff --quiet data.js; then echo "No price changes."; exit 0; fi
+          git config user.name "glim-prices[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js
+          git commit -m "Refresh model prices from OpenRouter"
+          git push

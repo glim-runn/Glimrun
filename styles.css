@@ -479,3 +479,4 @@ footer { position: relative; padding: 70px var(--x) 30px; border-top: 1px solid 
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+.copy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

@@ -11,6 +11,32 @@ async function withKey(ctx, usd = 5) {
   return { ...s, secret, auth: { authorization: 'Bearer ' + secret } };
 }
 
+test('a provider cost above the catalog price is charged at that cost plus the Glim fee (never below cost)', async () => {
+  // Catalog says $0.022 at list for this call; the provider reports $0.05 (its price rose since data.js was refreshed).
+  const up = await mockUpstream({ reply: 'Pricier now.', usage: { prompt_tokens: 1000, completion_tokens: 2000, cost: 0.05 } });
+  try {
+    const ctx = makeApp({ providers: { upstream: createUpstreamProvider({ base: up.base, key: 'pooled-key' }) } });
+    const k = await withKey(ctx);
+    const res = await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.2-sol', stream: true, messages: [{ role: 'user', content: 'hi' }] }, k.auth));
+    const last = (await readSSE(res)).filter(e => e.json?.usage).at(-1).json;
+    assert.equal(last.glim.list, 0.05);
+    assert.equal(last.glim.cost, 0.055);
+    assert.deepEqual(up.seen[0].body.usage, { include: true });
+  } finally { await up.close(); }
+});
+
+test('a provider cost below the catalog price keeps the catalog price', async () => {
+  const up = await mockUpstream({ reply: 'Cheaper now.', usage: { prompt_tokens: 1000, completion_tokens: 2000, cost: 0.01 } });
+  try {
+    const ctx = makeApp({ providers: { upstream: createUpstreamProvider({ base: up.base, key: 'pooled-key' }) } });
+    const k = await withKey(ctx);
+    const res = await ctx.app.request('/v1/chat/completions', json('POST', { model: 'gpt-6.2-sol', stream: true, messages: [{ role: 'user', content: 'hi' }] }, k.auth));
+    const last = (await readSSE(res)).filter(e => e.json?.usage).at(-1).json;
+    assert.equal(last.glim.cost, 0.0242);
+    assert.equal(last.glim.list, 0.022);
+  } finally { await up.close(); }
+});
+
 test('/v1/chat/completions streams OpenAI chunks from the upstream and bills by usage', async () => {
   const up = await mockUpstream({ reply: 'One two three.', usage: { prompt_tokens: 1000, completion_tokens: 2000 } });
   try {
@@ -63,7 +89,8 @@ test('privacy: no client IP, user agent, cookie, wallet or Glim key reaches the 
       const all = JSON.stringify(s).toLowerCase();
       for (const leak of ['203.0.113.7', 'secretbrowser', 'glim_session', k.secret, k.account.address.toLowerCase(), k.account.address.slice(2).toLowerCase()]) assert.ok(!all.includes(leak.toLowerCase()), `leaked ${leak}`);
       assert.equal(s.headers.authorization, 'Bearer pooled-key');
-      assert.deepEqual(Object.keys(s.body).sort(), ['messages', 'model', 'stream', 'stream_options']);
+      assert.deepEqual(Object.keys(s.body).sort(), ['messages', 'model', 'stream', 'stream_options', 'usage']);
+      assert.deepEqual(s.body.usage, { include: true }); // asks the provider for its cost; carries nothing about the user
     }
   } finally { await up.close(); }
 });

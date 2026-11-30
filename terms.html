@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Service · Glim</title>
+<link rel="canonical" href="https://glim.run/terms.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f1f1ec">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glim">
+<meta property="og:title" content="Terms of Service · Glim">
+<meta property="og:description" content="The terms for using Glim: prices and holds, deposits in USDC on HyperEVM, acceptable use and liability.">
+<meta property="og:url" content="https://glim.run/terms.html">
+<meta property="og:image" content="https://glim.run/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@glimrun">
+<meta name="twitter:image" content="https://glim.run/og.png">
+<meta name="description" content="The terms for using Glim: prices and holds, deposits in USDC on HyperEVM, acceptable use and liability.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="longform.css">
+</head>
+<body data-page="terms">
+<nav data-site-nav></nav>
+<div class="read-progress" id="progress"></div>
+<main>
+  <header class="page-hero lf-hero">
+    <canvas class="scene bg" id="lg-canvas"></canvas>
+    <div class="eyebrow"><svg class="t-violet"><use href="#i-doc"/></svg>Terms of Service<span class="sep"></span><span class="sub">last updated 30 November 2026</span></div>
+    <h1>Terms of <em class="t-violet">Service</em></h1>
+    <p>Plain terms for using Glim: what you pay, how deposits work, what you may not do, and what we are not responsible for.</p>
+  </header>
+  <section class="essay">
+    <div class="prose narrow">
+      <p>These terms cover your use of Glim: the website at glim.run, Glim Chat, Glim Console and the Glim API (together, "Glim"). By connecting a wallet or using an API key you agree to them. If you do not agree, do not use Glim.</p>
+
+      <h2 id="service">1. What Glim is</h2>
+      <p>Glim lets you use AI models from several makers with one wallet sign-in, one prepaid balance and one API key. Requests are sent to the model providers (today OpenRouter and Anthropic) under Glim's own pooled account, with your wallet, IP address and device details removed first. Glim does not make the models and does not control what they answer.</p>
+
+      <h2 id="eligibility">2. Who can use Glim</h2>
+      <p>You must be old enough to enter a binding agreement where you live (at least 18 in most places) and allowed to use services like Glim under the laws that apply to you. You are responsible for your wallet, your API keys and anything done with them. Keep keys secret and revoke any key you think is exposed in Glim Console.</p>
+
+      <h2 id="pricing">3. Prices, holds and your balance</h2>
+      <ul>
+        <li><b>Prices.</b> Each model costs its provider's list price plus a 10% Glim fee. Both numbers are shown before you send and on every receipt. Provider prices change; Glim updates its prices to follow them, and a call is never charged less than the provider's reported cost plus the fee.</li>
+        <li><b>Holds.</b> Each call first holds its worst-case cost from your balance, then charges what it actually used and releases the rest. A call that fails before any output releases its hold in full.</li>
+        <li><b>Balance.</b> Your balance is prepaid credit for using Glim. It is not a bank account or a deposit, earns no interest, cannot be transferred to another wallet and has no value outside Glim. Unused credit is refunded only where the law requires it or where we choose to; write to us if you need help.</li>
+      </ul>
+
+      <h2 id="deposits">4. Deposits</h2>
+      <p>You top up by sending <b>USDC on HyperEVM</b> to the deposit address shown in Glim Console. That address belongs to your Glim account only. Deposits are credited after network confirmations.</p>
+      <ul>
+        <li><b>Send only USDC, only on HyperEVM.</b> Other tokens, or USDC sent on another network, cannot be credited and may be lost permanently.</li>
+        <li>Blockchain transfers are final. We cannot reverse a transfer sent to a wrong address.</li>
+        <li>The deposit network may move to Elysium in the future; Glim Console always shows the network to use.</li>
+      </ul>
+
+      <h2 id="use">5. Acceptable use</h2>
+      <p>You may not use Glim to break the law, to harm others, to create or spread sexual content involving minors, to attack or disrupt Glim or other systems, to resell access in a way that hides abuse, or to get around the usage policies of the model providers. Each model keeps its maker's own usage policy, and providers may refuse requests. We may suspend or close access that breaks these rules, and a balance on such an account may be withheld where the law allows.</p>
+
+      <h2 id="output">6. AI output</h2>
+      <p>AI models make mistakes. Answers can be wrong, out of date, offensive or made up. Do not rely on them as medical, legal, financial or other professional advice, and check anything important. You are responsible for how you use the output.</p>
+
+      <h2 id="token">7. $GLIM</h2>
+      <p>$GLIM is not live. Nothing on Glim is an offer to sell, or advice to buy, any token or financial product. Until a contract address is announced at launch by the official account <a href="https://x.com/glimrun" target="_blank" rel="noopener">@glimrun</a>, any token claiming to be $GLIM is not ours. Features tied to the token, such as Holder Credit and paying in $GLIM, start only if and when it launches and will come with their own terms.</p>
+
+      <h2 id="availability">8. Availability and changes</h2>
+      <p>Glim is provided "as is" and "as available". Models, prices and features can change or stop, and providers can be unavailable. We may change these terms; the date at the top shows the latest version, and continued use after a change means you accept it.</p>
+
+      <h2 id="liability">9. Liability</h2>
+      <p>To the extent the law allows, Glim is not liable for indirect or consequential losses, lost profits or data, or losses caused by model output, provider outages, blockchain networks or your own wallet and keys. Our total liability for any claim is limited to the amount you paid Glim in the three months before the claim.</p>
+
+      <h2 id="ending">10. Ending your use</h2>
+      <p>You can stop using Glim at any time and revoke your keys in Glim Console. We may suspend or end access for breaking these terms or where the law requires.</p>
+
+      <h2 id="contact">11. Contact</h2>
+      <p>Questions about these terms: <a data-email href="#"></a>. See also the <a href="privacy.html">Privacy Policy</a>.</p>
+    </div>
+  </section>
+</main>
+<footer data-site-footer></footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="longform.js"></script>
+<script>
+  GlimPage.hero(document.getElementById('lg-canvas'), 'about');
+  GlimPage.progress(document.getElementById('progress'));
+  // Contact email from config.js
+  document.querySelectorAll('[data-email]').forEach(a => { const e = (window.GLIM_CONFIG && GLIM_CONFIG.links && GLIM_CONFIG.links.email) || ''; a.textContent = e; a.href = 'mailto:' + e; });
+  if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 80);
+</script>
+</body>
+</html>

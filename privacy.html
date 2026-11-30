@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Glim</title>
+<link rel="canonical" href="https://glim.run/privacy.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f1f1ec">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glim">
+<meta property="og:title" content="Privacy Policy · Glim">
+<meta property="og:description" content="What Glim collects, what it never stores, how long it keeps data and who else sees your requests.">
+<meta property="og:url" content="https://glim.run/privacy.html">
+<meta property="og:image" content="https://glim.run/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@glimrun">
+<meta name="twitter:image" content="https://glim.run/og.png">
+<meta name="description" content="What Glim collects, what it never stores, how long it keeps data and who else sees your requests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="longform.css">
+</head>
+<body data-page="privacy">
+<nav data-site-nav></nav>
+<div class="read-progress" id="progress"></div>
+<main>
+  <header class="page-hero lf-hero">
+    <canvas class="scene bg" id="lg-canvas"></canvas>
+    <div class="eyebrow"><svg class="t-violet"><use href="#i-doc"/></svg>Privacy Policy<span class="sep"></span><span class="sub">last updated 30 November 2026</span></div>
+    <h1>Privacy <em class="t-violet">Policy</em></h1>
+    <p>What we collect, what we never store, how long we keep it, and who else sees your requests.</p>
+  </header>
+  <section class="essay">
+    <div class="prose narrow">
+      <p>Glim is built to know as little about you as possible. This policy says exactly what we collect, why, how long we keep it and who else sees it. It covers glim.run, Glim Chat, Glim Console and the Glim API.</p>
+
+      <h2 id="collect">1. What we collect</h2>
+      <table>
+        <tr><th>Data</th><th>Why</th><th>Kept</th></tr>
+        <tr><td>Your wallet address, stored as a SHA-256 hash</td><td>Your account: sign-in, balance, keys</td><td>While your account exists</td></tr>
+        <tr><td>Your deposit address and credited deposits (transaction hash, amount, block)</td><td>Crediting your balance</td><td>While your account exists</td></tr>
+        <tr><td>API keys, stored as SHA-256 hashes, with name, prefix and last four characters</td><td>Authenticating API calls</td><td>Until you revoke them</td></tr>
+        <tr><td>Usage and billing rows: time, model, token or image counts, cost, list price, key</td><td>Billing, receipts, your usage page</td><td>90 days, then only daily totals</td></tr>
+        <tr><td>Content-free error logs</td><td>Keeping Glim working</td><td>7 days</td></tr>
+        <tr><td>IP address</td><td>Rate limiting, in memory only</td><td>Not stored</td></tr>
+      </table>
+      <p><b>What we never store:</b> your prompts, the model's replies, or the images you generate (a generated image is held in memory for up to one hour so you can download it, then discarded). We do not ask for your name, email, phone number or card.</p>
+
+      <h2 id="browser">2. What stays in your browser</h2>
+      <p>Your chat history, generated media you saved, and your settings live in your browser's own storage on your device. We cannot see them. You can export or wipe them in Glim Chat at any time, and clearing your browser data removes them.</p>
+
+      <h2 id="providers">3. Who sees your requests</h2>
+      <p>To answer you, the content of each request (your messages and any files you include) is sent to the model provider: <b>OpenRouter</b>, which routes it to the model's maker, or <b>Anthropic</b> for Claude models. It is sent under Glim's pooled account, with your wallet, IP address, user agent and device details removed. The provider can read the content and handles it under its own privacy policy and retention rules, which may include keeping it for a limited time. Do not send information you are not willing to share with the model's provider.</p>
+      <p>The Sealed tier, where the provider could not read the content, is on our roadmap and is not running yet.</p>
+
+      <h2 id="chain">4. Blockchain data</h2>
+      <p>Deposits are USDC transfers on HyperEVM, a public blockchain. Anyone can see a transfer from your wallet to your deposit address, and later movements of funds from deposit addresses. This is a property of the blockchain, not something Glim controls. If you want to keep your main wallet separate, send deposits from a different wallet.</p>
+
+      <h2 id="infrastructure">5. Hosting and other processors</h2>
+      <ul>
+        <li><b>Cherry Servers</b> hosts the Glim server in the European Union.</li>
+        <li><b>Let's Encrypt</b> issues the HTTPS certificate; it does not receive your data.</li>
+        <li>The site loads fonts from <b>Google Fonts</b>, which receives your IP address when your browser fetches them.</li>
+        <li>Glim does not use advertising trackers or analytics cookies. The only cookie is the sign-in session cookie, which is required for Glim to work.</li>
+      </ul>
+
+      <h2 id="rights">6. Your choices and rights</h2>
+      <p>You can revoke API keys and wipe your browser history yourself. You can ask us to delete your account data; we will delete or anonymise it, except billing records we must keep for legal or accounting reasons. Depending on where you live, you may have further rights such as access, correction and objection. Write to us to use them.</p>
+
+      <h2 id="security">7. Security</h2>
+      <p>Traffic is encrypted with HTTPS. Keys and wallet addresses are stored as hashes. The server holds only a public key for deposit addresses; the private keys that control deposited funds are kept offline. No system is perfectly secure; if we learn of a breach affecting you we will say so on glim.run and <a href="https://x.com/glimrun" target="_blank" rel="noopener">@glimrun</a>.</p>
+
+      <h2 id="changes">8. Changes and contact</h2>
+      <p>If this policy changes, the date at the top changes too. Questions or requests: <a data-email href="#"></a>. See also the <a href="terms.html">Terms of Service</a>.</p>
+    </div>
+  </section>
+</main>
+<footer data-site-footer></footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="site.js"></script>
+<script src="media.js"></script>
+<script src="longform.js"></script>
+<script>
+  GlimPage.hero(document.getElementById('lg-canvas'), 'thesis');
+  GlimPage.progress(document.getElementById('progress'));
+  // Contact email from config.js
+  document.querySelectorAll('[data-email]').forEach(a => { const e = (window.GLIM_CONFIG && GLIM_CONFIG.links && GLIM_CONFIG.links.email) || ''; a.textContent = e; a.href = 'mailto:' + e; });
+  if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 80);
+</script>
+</body>
+</html>

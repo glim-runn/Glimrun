@@ -56,7 +56,10 @@ export function createChat({ catalog, billing, providers, cfg }) {
       throw new ApiError(rate ? 429 : 502, rate ? 'rate_limited' : 'upstream_error', (e.message || 'The model provider failed.').slice(0, 300), 'server_error');
     }
     usage = usage || { in: inEst, out: Math.max(1, Math.ceil(outChars / 4)) };
-    const { cost, list } = catalog.estimate(m, usage.in, usage.out);
+    let { cost, list } = catalog.estimate(m, usage.in, usage.out);
+    // Never sell below cost: if the provider reports a higher real cost than the catalog price (prices changed since
+    // data.js was refreshed), charge that cost plus the Glim fee instead.
+    if (typeof usage.cost === 'number' && usage.cost > list) { list = usage.cost; cost = Math.max(cost, catalog.withFee(usage.cost)); }
     const s = billing.settle(hold.id, cost, list, { model: m.name, kind: 'chat', in: usage.in, out: usage.out, via, keyId, source: p.name });
     const glim = { cost: s.charged, list: Math.round(list * 1e6) / 1e6, held: hold.amount, usage, source: p.name, servedBy: servedBy || m.id };
     onChunk(chunk({}, finish, { usage: { prompt_tokens: usage.in, completion_tokens: usage.out, total_tokens: usage.in + usage.out }, glim }));

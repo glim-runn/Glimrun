@@ -157,7 +157,8 @@ const wallet = {
           <div class="wallet-opts">
             <button class="wallet-opt" data-w="injected" ${has ? '' : 'disabled'}><svg><use href="#i-wallet"/></svg><span><b>Browser wallet</b><small>${has ? 'MetaMask, Rabby, Coinbase Wallet or any injected wallet' : 'No browser wallet found. Install MetaMask or Rabby, then reload this page.'}</small></span></button>
             ${LIVE ? '' : `<button class="wallet-opt" data-w="demo"><svg><use href="#i-key"/></svg><span><b>Demo wallet</b><small>A throwaway wallet made in this browser, with $5.00 of demo credit</small></span></button>`}
-          </div><p class="err" id="wallet-err"></p>`,
+          </div><p class="err" id="wallet-err"></p>
+          <p class="muted" style="margin-top:14px;font-size:12px">By connecting you agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</p>`,
       });
       m.el.addEventListener('click', async e => {
         const b = e.target.closest('[data-w]'); if (!b) return;
@@ -562,7 +563,7 @@ function footHTML() {
     <div class="ident"><div><span>identity</span>glim</div><div><span>category</span>Private AI inference</div><div><span>chain</span>Elysium</div></div>
     ${FOOT.map(([h, items]) => `<div class="fcol"><h5>${h}</h5>${items.map(([href, t, c, soon]) => `<a href="${href}"><span class="sq ${c}"></span>${t}${soon ? ' <span class="soon">soon</span>' : ''}</a>`).join('')}</div>`).join('')}
   </div>
-  <div class="copy">© 2026 Glim</div>`;
+  <div class="copy">© 2026 Glim · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></div>`;
 }
 function renderChrome() {
   const page = document.body.dataset.page || '';

@@ -19,7 +19,7 @@ export function createUpstreamProvider({ base, key, prefix = '', fetchImpl = fet
     modelId,
     async *stream({ model, messages, system, signal }) {
       const body = {
-        model: modelId(model), stream: true, stream_options: { include_usage: true },
+        model: modelId(model), stream: true, stream_options: { include_usage: true }, usage: { include: true }, // OpenRouter adds usage.cost (USD)
         messages: [...(system ? [{ role: 'system', content: system }] : []), ...messages.map(m => ({ role: m.role, content: m.content }))],
       };
       const res = await fetchImpl(`${base}/chat/completions`, { method: 'POST', headers: headers(), body: JSON.stringify(body), signal });
@@ -39,7 +39,7 @@ export function createUpstreamProvider({ base, key, prefix = '', fetchImpl = fet
           const ch = j.choices?.[0];
           if (ch?.delta?.content) yield { type: 'text', text: ch.delta.content };
           if (ch?.finish_reason) finish = ch.finish_reason;
-          if (j.usage) usage = { in: j.usage.prompt_tokens || 0, out: j.usage.completion_tokens || 0 };
+          if (j.usage) usage = { in: j.usage.prompt_tokens || 0, out: j.usage.completion_tokens || 0, cost: typeof j.usage.cost === 'number' ? j.usage.cost : null };
         }
       }
       yield { type: 'done', usage, servedBy, finish };
