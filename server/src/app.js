@@ -288,6 +288,15 @@ export function createApp({ cfg, db, catalog, providers = {}, holders = null, ch
   const BLOCK = /(^|\/)(server|contracts|node_modules)(\/|$)|(^|\/)\.|\.(md|db|sqlite|env|lock|toml|ya?ml)$/i;
   const rel = path.relative(process.cwd(), cfg.staticDir) || '.';
   app.use('/*', async (c, next) => { if (BLOCK.test(decodeURIComponent(c.req.path).replace(/^\/+/, ''))) return c.text('Not found', 404); await next(); });
+  // Pages, scripts and styles change with every deploy: browsers must revalidate (Last-Modified makes that cheap),
+  // otherwise an in-wallet browser keeps running an old console.js. Images and fonts may be cached for a day.
+  app.use('/*', async (c, next) => {
+    await next();
+    if (c.req.path.startsWith('/api/') || c.res.headers.get('cache-control')) return;
+    const p = c.req.path;
+    if (p === '/' || /\.(html|js|css|json|webmanifest)$/i.test(p)) c.res.headers.set('Cache-Control', 'no-cache');
+    else if (/\.(png|jpe?g|gif|svg|webp|ico|woff2?|mp4|webm)$/i.test(p)) c.res.headers.set('Cache-Control', 'public, max-age=86400');
+  });
   app.use('/*', serveStatic({ root: rel }));
   app.get('/', serveStatic({ root: rel, path: 'index.html' }));
 
