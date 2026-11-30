@@ -121,6 +121,7 @@ const POSTS = [
  { slug: 'holder-credit-math', tag: 'Token', scene: 'hourglass', date: '2026-11-29', author: 'The Glim team', title: 'How Holder Credit will work, step by step', dek: 'Where the hourly pool will come from, how it will be split, and why buying a minute before the sweep earns almost nothing.', body: `
 <p>$GLIM has not launched yet. It will launch on Montra, on Elysium, and Holder Credit starts with the first swaps. This post explains the design so the numbers are clear before anything is live.</p>
 <h2>The pool</h2>
+<p class="note"><b>Update, 30 November 2026:</b> $GLIM launched on Montra with Montra's own fee (3% today), not the design below, and Holder Credit is not running yet. This post describes the original plan.</p>
 <p>Every $GLIM swap will pay a fixed 3% tax. A quarter of it, 0.75% of the swap's value, goes into the Holder Credit pool. At the top of each hour that pool is valued in USDC and paid out as platform credit. If, for example, $400,000 of $GLIM changed hands in a day, the hourly pool would average <code>400,000 × 0.0075 ÷ 24 = $125</code>. The pool is whatever that hour's swaps produce, nothing more.</p>
 <h2>Who qualifies</h2>
 <p>Any wallet holding about $20 of $GLIM or more. The floor keeps dust wallets from splitting the pool into fractions too small to spend.</p>

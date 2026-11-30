@@ -150,26 +150,26 @@
 <section class="band" id="credit">
   <div class="seam" data-seam="blue" data-side="l"></div>
   <div class="head reveal">
-    <div class="eyebrow"><svg class="t-blue"><use href="#i-coin"/></svg>Holder Credit<span class="sep"></span><span class="sub">every hour</span></div>
-    <h2><em class="t-blue">Hold $GLIM,</em> and a share of the swap tax is set aside for you every hour, paid as platform credit</h2>
-    <p>By default, each swap has a quarter of its 3% tax set aside and turned into USDC, and at the top of every hour that pool is shared out across wallets holding about $20 or more, in step with what each one held.</p>
+    <div class="eyebrow"><svg class="t-blue"><use href="#i-coin"/></svg>Holder Credit<span class="sep"></span><span class="sub">planned</span></div>
+    <h2><em class="t-blue">Holder Credit</em> for $GLIM holders is planned, and not running yet</h2>
+    <p>We plan to give $GLIM holders platform credit to spend on any model. Nothing is paid until it is announced on @glimrun and on the token page.</p>
   </div>
   <div class="credit-grid reveal">
     <div class="credit-art"><canvas class="scene" data-scene="credit"></canvas></div>
     <div>
       <ol class="steps" id="credit-steps">
         <li class="on"><span class="n">1</span><div><b>Hold $GLIM</b><p>Your wallet is your account. Hold about $20 or more, with nothing to sign up for.</p></div></li>
-        <li><span class="n">2</span><div><b>Your share, every hour</b><p>Each hour's Holder Credit, held in USDC, is split by each wallet's average balance over the hour.</p></div></li>
-        <li><span class="n">3</span><div><b>Paid as credit</b><p>It is paid hourly as platform credit for any model in Glim Chat or through the API.</p></div></li>
+        <li><span class="n">2</span><div><b>Your share, every hour</b><p>The planned design shares credit by each wallet's average balance, so last-minute buys earn almost nothing.</p></div></li>
+        <li><span class="n">3</span><div><b>Paid as credit</b><p>Credit would be spendable on any model in Glim Chat or through the API.</p></div></li>
       </ol>
       <div class="buys">
         <div class="buys-h">What Holder Credit buys <div class="seg" id="buy-seg"><button data-v="1">$1</button><button class="on" data-v="10">$10</button><button data-v="50">$50</button></div></div>
         <div class="buys-g" id="buys"></div>
       </div>
-      <a class="more" href="token.html#holder-credit" style="margin-left:0">How Holder Credit works</a>
+      <a class="more" href="token.html" style="margin-left:0">Token page</a>
     </div>
   </div>
-  <div class="credit-foot">Holder Credit is paid hourly as platform credit, and it is added to your balance by itself.</div>
+  <div class="credit-foot">Holder Credit is not running yet. It starts only when announced on @glimrun.</div>
 </section>
 
 <!-- ================= FEATURES ================= -->
@@ -258,35 +258,35 @@
   <div class="seam" data-seam="blue" data-side="r"></div>
   <div class="head reveal">
     <div class="eyebrow"><svg class="t-blue"><use href="#i-flame"/></svg>Token<span class="sep"></span><span class="sub">$GLIM</span></div>
-    <h2><em class="t-blue">$GLIM</em> sets aside a share of its swap tax for holders every hour</h2>
-    <p>$GLIM is the token behind the meter, a fixed supply launching on Montra, on Elysium, with a 3% tax on every swap split three ways.</p>
+    <h2><em class="t-blue">$GLIM</em> is live on Montra</h2>
+    <p>$GLIM is the token behind Glim, trading on Montra, on Elysium, paired with HYPE.</p>
   </div>
   <div class="reveal">
-    <div data-live style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip c-lime"><span class="sq" style="width:6px;height:6px"></span>Live</span><span style="color:var(--text-2)">The token is live, and Holder Credit is paid every hour.</span></div><div data-soon style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span style="color:var(--text-2)">$GLIM launches on Montra, on Elysium, soon. The contract address is announced at launch, and Holder Credit starts with the first swaps.</span></div>
-    <div class="contract"><span>$GLIM contract</span><code id="contract">0x0000000000000000000000000000000000000000</code><button class="btn" id="copy">Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium 99901</span><a class="btn" href="token.html#chart">Chart ↗</a><a class="btn" href="token.html#buy">Buy on Montra ↗</a><a class="btn" href="token.html#explorer">Explorer ↗</a></div>
+    <div data-live style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip c-lime"><span class="sq" style="width:6px;height:6px"></span>Live</span><span style="color:var(--text-2)">The token is live on Montra, on Elysium.</span></div><div data-soon style="display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:13px"><span class="chip soon"><span class="sq" style="width:6px;height:6px"></span>Coming soon</span><span style="color:var(--text-2)">$GLIM launches on Montra, on Elysium, soon. The contract address is announced at launch, and Holder Credit starts with the first swaps.</span></div>
+    <div class="contract"><span>$GLIM contract</span><code id="contract">0x0000000000000000000000000000000000000000</code><button class="btn" id="copy">Copy</button><span class="chip"><span class="sq" style="width:6px;height:6px;color:var(--blue)"></span>Elysium 99901</span><a class="btn" href="https://montramarkets.xyz/token/0x31b4edb749cd4694c66c10bb133cdce6c14a80f4" target="_blank" rel="noopener">Trade on Montra ↗</a><a class="btn" href="token.html">Token page</a></div>
     <div class="tok-grid">
       <div class="tax">
-        <h4>Every swap pays a fixed 3% tax, split three ways by default</h4>
-        <p class="sub">Montra charges its own trading fee on every swap, and buys in the first seconds after launch pay a falling anti-sniper tax.</p>
-        <div class="pct">3%<small>fixed for good at launch</small></div>
-        <div class="segbar"><i style="flex:.25;--k:var(--text-2);--d:.1s"></i><i style="flex:.75;--k:var(--blue);--d:.3s"></i><i style="flex:2;--k:var(--text);--d:.5s"></i></div>
+        <h4>Every swap pays a fee set on Montra</h4>
+        <p class="sub">It is 3% today and can be lowered, to no less than 1.3%. Today's split, as reported by Montra:</p>
+        <div class="pct">3%<small>today, minimum 1.3%</small></div>
+        <div class="segbar"><i style="flex:.5;--k:var(--text-2);--d:.1s"></i><i style="flex:.4;--k:var(--text);--d:.3s"></i><i style="flex:2.1;--k:var(--blue);--d:.5s"></i></div>
         <div class="splits">
-          <div style="--k:var(--text)"><b>0.25%</b><span>Burned</span><small>burned at swap time</small></div>
-          <div style="--k:var(--blue)"><b>0.75%</b><span>Holder Credit</span><small>valued in USDC each hour and paid as platform credit</small></div>
-          <div style="--k:var(--text)"><b>2%</b><span>Development</span><small>development and operations</small></div>
+          <div style="--k:var(--text)"><b>0.5%</b><span>Liquidity</span><small>paid to the pool's liquidity</small></div>
+          <div style="--k:var(--text)"><b>0.4%</b><span>Montra</span><small>Montra's protocol fee</small></div>
+          <div style="--k:var(--blue)"><b>2.1%</b><span>Glim</span><small>funds servers, models and the team</small></div>
         </div>
       </div>
       <div class="tok-side">
-        <div><small>Supply</small><b>1,000,000,000</b><small>fixed at launch, with no minting</small></div>
-        <div><small>Next sweep</small><b class="lime" data-sweep>--:--</b><div class="hourdots" id="hourdots"></div><small>Holder Credit is set aside at the top of every hour</small></div>
-        <div><small>Chain</small><b>Elysium</b><small>launching on Montra, liquidity locked at launch</small></div>
+        <div><small>Supply</small><b>1,000,000,000</b><small>read from the contract</small></div>
+        <div><small>Pair</small><b>GLIM / HYPE</b><small>Montra pool</small></div>
+        <div><small>Chain</small><b>Elysium</b><small>chain ID 99901, gas in HYPE</small></div>
       </div>
     </div>
     <div class="tok-cards">
-      <div class="tcard"><div class="art"><canvas class="scene" data-scene="hourglass"></canvas><div class="lab"><i class="t-blue">⧗</i>Holder Credit</div><div class="rt"><span class="chip c-lime">next sweep <span data-sweep>--:--</span></span></div></div>
-        <div class="txt"><p>Each hour the holder share is valued in USDC and set aside for wallets holding about $20 or more, by their average balance over the hour.</p><a class="more" href="token.html#holder-credit">How Holder Credit works</a></div></div>
-      <div class="tcard"><div class="art"><canvas class="scene" data-scene="fan"></canvas><div class="lab"><i class="t-blue">$</i>Pay with $GLIM</div><div class="rt">At face value</div></div>
-        <div class="txt"><p>A top-up in it is credited at face value, with no bonus. A large top-up in $GLIM is checked by hand before it is credited. All of the tokens received are sold, and none of them are burned.</p><a class="more" href="token.html">Token details</a></div></div>
+      <div class="tcard"><div class="art"><canvas class="scene" data-scene="hourglass"></canvas><div class="lab"><i class="t-blue">⧗</i>Holder Credit</div><div class="rt"><span class="chip">planned</span></div></div>
+        <div class="txt"><p>Planned: platform credit for $GLIM holders, to spend on any model. Not running yet; it starts only when announced on @glimrun.</p><a class="more" href="token.html">Token page</a></div></div>
+      <div class="tcard"><div class="art"><canvas class="scene" data-scene="fan"></canvas><div class="lab"><i class="t-blue">$</i>Pay with $GLIM</div><div class="rt">Coming later</div></div>
+        <div class="txt"><p>Today every model is paid with USDC on HyperEVM. Topping up with $GLIM is planned and will be announced when it opens.</p><a class="more" href="token.html">Token details</a></div></div>
     </div>
   </div>
 </section>
@@ -297,7 +297,7 @@
   <div class="head reveal">
     <div class="eyebrow"><svg class="t-orange"><use href="#i-bolt"/></svg>Roadmap<span class="sep"></span><span class="sub">what comes next</span></div>
     <h2 data-live>Live now, with the token</h2><h2 data-soon>Live now, the token next</h2>
-    <p data-live>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM has launched on Montra, and paying in $GLIM is open.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM launches on Montra next, and paying in $GLIM opens with it.</p>
+    <p data-live>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM has launched on Montra; paying in $GLIM comes next.</p><p data-soon>The API, Glim Chat and Glim Console are live and paid in USDC. $GLIM launches on Montra next, and paying in $GLIM opens with it.</p>
   </div>
   <div class="road reveal">
     <ol>
@@ -309,7 +309,7 @@
       <li><span class="n">6</span><span class="sq t-orange"></span>MCP connectors in Glim Chat<span class="st">Live</span></li>
       <li><span class="n">7</span><span style="display:flex;gap:2px"><i class="sq t-teal" style="width:4px"></i><i class="sq t-orange" style="width:4px"></i></span>Video and music jobs<span class="st later">Next</span></li>
       <li class="div">Token launch</li>
-      <li><span class="n">8</span><span class="sq t-blue"></span>$GLIM launch on Montra, and paying in $GLIM<span class="st" data-live>Live</span><span class="st later" data-soon>Next</span></li>
+      <li><span class="n">8</span><span class="sq t-blue"></span>$GLIM launch on Montra<span class="st" data-live>Live</span><span class="st later" data-soon>Next</span></li>
       <li><span class="n">9</span><span class="sq t-violet"></span>Sealed tier on attested hardware<span class="st later">Later</span></li>
       <li><span class="n">10</span><span class="sq t-pink"></span>Glim Code, a terminal agent<span class="st later">Later</span></li>
       <li><span class="n">11</span><span class="sq t-blue"></span>Glim Browser, a browser of our own<span class="st later">Later</span></li>
@@ -336,7 +336,7 @@
       <details><summary>Where is my history kept?</summary><p>In your browser. Chats and images stay on your device, where you can export or wipe them at any time. We keep no copy of prompts or outputs.</p></details>
       <details><summary>Is anything filtered?</summary><p>Each model keeps its maker's own usage policy. Glim adds no extra content filter of its own, and nothing you send is logged to check it later.</p></details>
       <details><summary>Will my tools work with it?</summary><p>Yes. Point the base URL of the SDK you already use at the Glimpoint and use your Glim key. Glim Chat can also call your own MCP servers, and an MCP server for other AI apps is next.</p></details>
-      <details><summary>What does $GLIM do?</summary><p>Once $GLIM launches on Montra, a quarter of every swap's 3% tax is set aside each hour as Holder Credit for wallets holding about $20 or more, paid as platform credit you can spend on any model, and you will be able to pay for usage in $GLIM. The token is not live yet; its address is announced on @glimrun at launch.</p></details>
+      <details><summary>What does $GLIM do?</summary><p>$GLIM is the token behind Glim, live on Montra, on Elysium. Its swap fee funds Glim. Holder Credit for holders and paying for usage in $GLIM are planned and not running yet. The official contract is on the token page and on @glimrun.</p></details>
     </div>
   </div>
 </section>

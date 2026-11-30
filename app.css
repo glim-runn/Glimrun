@@ -207,3 +207,6 @@ html.token-soon [data-live], html.token-live [data-soon] { display: none !import
 
 /* List prices are shown beside the Glim price, not struck through: Glim charges list price + a 10% fee, so nothing is discounted. */
 s { text-decoration: none; color: var(--text-3); }
+
+/* Holder Credit UI stays hidden until the hourly sweep is actually running (html.hc-live). */
+html:not(.hc-live) [data-hc] { display: none !important; }

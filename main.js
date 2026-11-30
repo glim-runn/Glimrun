@@ -237,7 +237,7 @@ $('#how-pause').onclick = e => { hp = !hp; e.target.textContent = hp ? '▶ Play
 setInterval(() => { if (!hp) setHow((hs + 1) % 4); }, 3000);
 
 // ---------- token: countdown + copy ----------
-$('#hourdots').innerHTML = Array.from({ length: 30 }, () => '<i></i>').join('');
+{ const hd = $('#hourdots'); if (hd) hd.innerHTML = Array.from({ length: 30 }, () => '<i></i>').join(''); }
 function sweep() {
   const d = new Date(), left = 3600 - (d.getMinutes() * 60 + d.getSeconds());
   const s = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
