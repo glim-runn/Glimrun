@@ -1,9 +1,8 @@
 # Static, demo-only hosting on GitHub Pages: everything runs in the visitor's browser.
 # Settings > Pages > Source: GitHub Actions. The server and contracts are not published.
 name: Deploy demo site to GitHub Pages
+# Manual only: glim.run now runs the full Glim server on a VPS. Run this to publish a demo copy to github.io.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
