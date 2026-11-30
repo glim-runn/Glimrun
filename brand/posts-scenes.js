@@ -443,7 +443,233 @@ function tokenSimple(t) {
   wipes(t, [4.85, 9.25]);
 }
 
+
+// ================= BATCH 2: posts 20-29 =================
+const MLOGO = {};
+const logosReady = Promise.all(Object.entries(typeof MAKER_SVG === 'object' ? MAKER_SVG : {}).map(([k, src]) => new Promise(r => { const im = new Image(); im.onload = () => { MLOGO[k] = im; r(); }; im.onerror = r; im.src = src; })));
+function mlogo(name, x, y, s, alpha = 1) { const im = MLOGO[name.toLowerCase()]; if (!im) return; ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(im, x, y, s, s); ctx.restore(); }
+function box(x, y, w, h, o = {}) { ctx.save(); ctx.globalAlpha *= o.alpha ?? 1; ctx.fillStyle = o.fill || C.slip; ctx.shadowColor = 'rgba(60,50,30,.12)'; ctx.shadowBlur = o.shadow ?? 24; ctx.shadowOffsetY = 10; ctx.fillRect(x, y, w, h); ctx.restore(); if (o.stroke) { ctx.save(); ctx.globalAlpha *= o.alpha ?? 1; ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2); ctx.restore(); } }
+function strike(x, y, w, p) { if (p <= 0) return; ctx.save(); ctx.strokeStyle = C.red; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * p, y); ctx.stroke(); ctx.restore(); }
+function sub(s, x, y, a = 1, size = 34) { txt(s, x, y, { font: F.sans, weight: 500, size, color: C.ink2, alpha: a }); }
+
+// 20 (image): makers wall
+const MAKER_ROWS = [['Anthropic', 11, 'Fable · Opus · Sonnet · Haiku'], ['Google', 7, 'Gemini 4 · Nano Banana'], ['OpenAI', 5, 'GPT-6.2 · GPT-6 · GPT Image'], ['xAI', 2, 'Grok 4.7 · Grok 4.20'], ['DeepSeek', 2, 'V4 Pro · V4.1 Flash'], ['Alibaba', 2, 'Qwen4 Max · Qwen3.8 Flash'], ['Moonshot', 2, 'Kimi K3.1 Pro · Kimi K3'], ['Zhipu', 2, 'GLM 5.3 Prime · Flash'], ['Mistral', 2, 'Large 4 · Small 4'], ['Meta', 2, 'Llama 4 Maverick · Scout'], ['MiniMax', 2, 'M3 · M3.1 Flash']];
+function p20() {
+  caption([[['39 ', C.red], ['models.', C.ink]], ['11 makers.'], [['One key.', C.red]]], 150, 250, 0, 99, { size: 110 });
+  sub('Chat and image models from every major lab,', 156, 610); sub('behind one wallet sign-in and one balance.', 156, 656);
+  txt('glim.run', 156, 760, { font: F.mono, weight: 600, size: 30, ls: 6 });
+  const gx = 930, gy = 150, cw = 410, ch = 112, g = 16;
+  MAKER_ROWS.forEach(([n, c, d], i) => {
+    const col = i % 2, rowi = Math.floor(i / 2), x = gx + col * (cw + g), y = gy + rowi * (ch + g);
+    box(x, y, cw, ch);
+    mlogo(n, x + 26, y + 30, 52);
+    txt(n, x + 100, y + 52, { font: F.sans, weight: 500, size: 30 });
+    txt(`${c} model${c > 1 ? 's' : ''}`, x + cw - 24, y + 52, { font: F.mono, weight: 600, size: 20, color: C.red, align: 'right' });
+    txt(d, x + 100, y + 86, { font: F.mono, weight: 500, size: 16, color: C.ink3 });
+  });
+}
+
+// 21 (image): no sign-up
+function p21() {
+  caption([['No email.'], ['No password.'], [['No card.', C.red]]], 150, 230, 0, 99, { size: 110 });
+  sub('Sign in by signing one message', 156, 590); sub('with your wallet. It costs nothing', 156, 636); sub('and sends no transaction.', 156, 682);
+  const sx = 1010, sy = 120, sw = 760, sh = 420;
+  slip(sx, sy, sw, sh); slipHead(sx + 46, sy + 64, 'A TYPICAL SIGN-UP', 'what most AI apps ask for');
+  perf(sy + 118, 1, sx + 36, sx + sw - 36);
+  ['Full name', 'Email address', 'Phone number', 'Password', 'Credit card'].forEach((f, i) => { const y = sy + 170 + i * 50; txt(f, sx + 46, y, { font: F.mono, weight: 500, size: 24, color: C.ink2 }); ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.strokeRect(sx + 330, y - 28, 384, 38); strike(sx + 40, y - 8, sw - 80, 1); });
+  const ty = 590; slip(sx, ty, sw, 380); slipHead(sx + 46, ty + 64, 'GLIM SIGN-IN', 'the whole form');
+  perf(ty + 118, 1, sx + 36, sx + sw - 36);
+  ['Sign in to Glim', 'This signature proves you own this wallet.', 'It costs nothing and sends no transaction.'].forEach((l, i) => txt(l, sx + 46, ty + 172 + i * 44, { font: F.mono, weight: i ? 500 : 600, size: i ? 22 : 26 }));
+  stamp(sx + sw - 160, ty + 330, 0, 99, 'SIGNED', null, { size: 36, rot: -8 });
+}
+
+// 22 (image): history on your device
+function p22() {
+  caption([['Your chats live'], [['on your device.', C.red]]], 150, 230, 0, 99, { size: 110 });
+  sub('Glim Chat keeps your history in your own browser.', 156, 430); sub('Export it or wipe it whenever you want.', 156, 476);
+  // browser window
+  const bx = 150, by = 560, bw = 820, bh = 400;
+  box(bx, by, bw, bh); ctx.fillStyle = '#e4e4dc'; ctx.fillRect(bx, by, bw, 44);
+  [0, 1, 2].forEach(i => { ctx.fillStyle = i ? '#b9b9b0' : C.red; ctx.fillRect(bx + 18 + i * 22, by + 16, 12, 12); });
+  txt('YOUR BROWSER  ·  this device only', bx + 110, by + 29, { font: F.mono, weight: 600, size: 16, ls: 3, color: C.ink2 });
+  ['Pitch deck outline', 'Contract summary', 'Trip to Lisbon', 'SQL for monthly report', 'Birthday poem'].forEach((c, i) => { const y = by + 100 + i * 52; ctx.fillStyle = i ? 'rgba(22,22,19,.05)' : 'rgba(210,63,39,.10)'; ctx.fillRect(bx + 24, y - 30, 470, 42); txt(c, bx + 44, y - 2, { font: F.sans, weight: 500, size: 22, color: C.ink }); });
+  [['Export', C.ink], ['Wipe', C.red]].forEach(([l, col], i) => { const x = bx + 540, y = by + 90 + i * 70; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(x, y, 240, 50); txt(l, x + 120, y + 33, { font: F.mono, weight: 600, size: 22, ls: 4, color: col, align: 'center' }); });
+  txt('stored in localStorage', bx + 540, by + 300, { font: F.mono, weight: 500, size: 18, color: C.ink3 });
+  // server slip
+  const sx = 1100, sy = 300, sw = 670, sh = 560;
+  slip(sx, sy, sw, sh); slipHead(sx + 46, sy + 64, 'GLIM SERVER', 'what it keeps of your chats');
+  perf(sy + 118, 1, sx + 36, sx + sw - 36);
+  [['Prompts', 'NOT STORED'], ['Replies', 'NOT STORED'], ['Chat history', 'NOT STORED'], ['Usage row', 'model, tokens, cost']].forEach(([k, v], i) => { const y = sy + 180 + i * 70; row(sx + 46, y, sw - 92, k, v, { vs: i < 3 ? 26 : 22, color: i < 3 ? C.red : C.ink2 }); if (i < 3) perf(y + 26, .55, sx + 36, sx + sw - 36); });
+  txt('usage rows: 90 days, then daily totals', sx + 46, sy + sh - 40, { font: F.mono, weight: 500, size: 18, color: C.ink3 });
+}
+
+// 23 (image): image models
+const IMG_ROWS = [['Nano Banana Pro', 'Google', '0.155', '0.170'], ['Nano Banana 2', 'Google', '0.077', '0.085'], ['Nano Banana 2.1', 'Google', '0.039', '0.043'], ['Nano Banana 2 Lite', 'Google', '0.039', '0.043'], ['GPT-5.4 Image 2', 'OpenAI', '0.039', '0.043'], ['GPT-5 Image Mini', 'OpenAI', '0.010', '0.011']];
+function p23() {
+  caption([['Images too.'], [['From $0.011', C.red]], [['a picture.', C.red]]], 150, 210, 0, 99, { size: 96 });
+  sub('Six image models, same wallet,', 156, 450, 1, 30); sub('same balance, same +10% receipt.', 156, 492, 1, 30);
+  // printed picture
+  printDots((c, w, h) => { const x0 = Math.floor(w * .08), y0 = Math.floor(h * .5), pw = Math.floor(w * .38), ph = Math.floor(h * .38);
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const u = x / pw, v = y / ph, hill = .62 + Math.sin(u * 7) * .05 + noise2(u * 6, 3) * .12, sun = Math.hypot(u - .72, v - .3) < .12;
+      let a = 0, col = '22,22,19'; if (sun) { a = .8; col = '210,63,39'; } else if (v > hill) { a = .35 + (v - hill) * 1.2; } else { a = .06 + noise2(u * 12, v * 12) * .12; col = '90,63,201'; }
+      c.fillStyle = `rgba(${col},${Math.min(.9, a)})`; c.fillRect(x0 + x, y0 + y, 1, 1); } });
+  ctx.strokeStyle = 'rgba(22,22,19,.25)'; ctx.lineWidth = 2; ctx.strokeRect(W * .08, H * .5, W * .38, H * .38);
+  txt('"sunset over the hills, risograph print"', 156, H * .5 + H * .38 + 40, { font: F.mono, weight: 500, size: 20, color: C.ink3 });
+  const sx = 1010, sy = 140, sw = 760, sh = 800;
+  slip(sx, sy, sw, sh); slipHead(sx + 46, sy + 64, 'IMAGE MODELS', 'USD per image, estimate');
+  txt('LIST', sx + 520, sy + 150, { font: F.mono, weight: 500, size: 17, ls: 3, color: C.ink3, align: 'right' });
+  txt('ON GLIM', sx + sw - 46, sy + 150, { font: F.mono, weight: 500, size: 17, ls: 3, color: C.ink3, align: 'right' });
+  perf(sy + 172, 1, sx + 36, sx + sw - 36);
+  IMG_ROWS.forEach(([n, mk, l, g], i) => { const y = sy + 240 + i * 86; mlogo(mk, sx + 46, y - 32, 40); txt(n, sx + 104, y - 4, { font: F.mono, weight: 600, size: 25 }); txt(mk.toUpperCase(), sx + 104, y + 22, { font: F.mono, weight: 500, size: 14, ls: 3, color: C.ink3 });
+    txt('$' + l, sx + 520, y, { font: F.mono, weight: 500, size: 24, color: C.ink2, align: 'right' }); txt('$' + g, sx + sw - 46, y, { font: F.mono, weight: 600, size: 28, align: 'right' }); if (i < 5) perf(y + 42, .5, sx + 36, sx + sw - 36); });
+  txt('billed from the provider’s reported usage, +10%', sx + 46, sy + sh - 34, { font: F.mono, weight: 500, size: 18, color: C.ink3 });
+}
+
+// 24 (image): anatomy of a receipt
+function p24() {
+  caption([['Every reply'], [['comes with a receipt.', C.red]]], 150, 200, 0, 99, { size: 100 });
+  const sx = 1060, sy = 110, sw = 700, sh = 860;
+  slip(sx, sy, sw, sh); slipHead(sx + 46, sy + 64, 'RECEIPT', '#000231  ·  30.11.2026 16:26');
+  perf(sy + 118, 1, sx + 36, sx + sw - 36);
+  const R = [['MODEL', 'claude-fable-5.2'], ['SERVED BY', 'anthropic/claude-fable-5.2'], ['TOKENS', '352 in · 106 out'], ['HELD', '$0.707098'], ['LIST PRICE', '$0.007056'], ['GLIM FEE', '+10%'], ['YOU PAID', '$0.007762'], ['RELEASED', '$0.699336'], ['IDENTITY', 'REMOVED']];
+  const ys = R.map((_, i) => sy + 180 + i * 72);
+  R.forEach(([k, v], i) => { const big = k === 'YOU PAID'; row(sx + 46, ys[i], sw - 92, k, v, { vs: big ? 36 : 24, color: k === 'IDENTITY' || k === 'GLIM FEE' ? C.red : C.ink }); if (i < R.length - 1) perf(ys[i] + 28, .5, sx + 36, sx + sw - 36); });
+  const notes = [[2, 'Exact token counts, from the provider.'], [3, 'The worst case, held before the model starts.'], [4, 'What the maker charges.'], [6, 'List plus 10%. Nothing hidden.'], [7, 'Returned the moment the reply ends.'], [8, 'The model never saw who asked.']];
+  notes.forEach(([i, n], k) => { const y = 400 + k * 92, ty = ys[i] - 8;
+    txt(n, 156, y, { font: F.sans, weight: 500, size: 30, color: C.ink }); ctx.fillStyle = C.red; ctx.fillRect(140, y - 26, 6, 32);
+    ctx.save(); ctx.strokeStyle = 'rgba(210,63,39,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(156 + measure(n, { font: F.sans, weight: 500, size: 30 }) + 20, y - 10); ctx.lineTo(sx + 30, ty); ctx.stroke(); ctx.restore(); });
+}
+
+// 25 (video 15s): same question, five models
+const FIVE = [['Claude Sonnet 5.5', 'Anthropic', '$0.003740'], ['GPT-6.2 Sol', 'OpenAI', '$0.003740'], ['Gemini 4 Hydrogen', 'Google', '$0.002805'], ['Grok 4.7', 'xAI', '$0.002420'], ['DeepSeek V4 Pro', 'DeepSeek', '$0.000693']];
+function v25(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    caption([['Same question.'], [['Five models.', C.red]]], 150, 180, .3, t, { size: 92, out: 11.9 });
+    const q = 'Explain a pooled API key in one line.', n = Math.floor(seg(t, 1, 2.6) * q.length);
+    box(150, 340, W - 300, 84, { stroke: 'rgba(22,22,19,.25)' }); txt('YOU', 180, 393, { font: F.mono, weight: 600, size: 22, ls: 4, color: C.red }); txt(q.slice(0, n), 270, 395, { font: F.sans, weight: 500, size: 34 });
+    FIVE.forEach(([m, mk, c], i) => { const y = 470 + i * 102, p = eo(seg(t, 3 + i * .9, 3.5 + i * .9)); if (p <= 0) return;
+      ctx.save(); ctx.globalAlpha *= p; box(150, y, W - 300, 86); mlogo(mk, 180, y + 21, 44); txt(m, 250, y + 54, { font: F.sans, weight: 500, size: 30 });
+      const bw = 640 * eo(seg(t, 3.3 + i * .9, 4.6 + i * .9)); for (let k = 0; k < 3; k++) { ctx.fillStyle = 'rgba(22,22,19,.14)'; ctx.fillRect(640, y + 24 + k * 16, Math.max(0, bw - k * 120), 8); }
+      const cp = seg(t, 4.4 + i * .9, 4.7 + i * .9); txt(c, W - 180, y + 56, { font: F.mono, weight: 600, size: 32, align: 'right', alpha: cp, color: i === 4 ? C.red : C.ink }); ctx.restore(); });
+    txt('200 tokens in · 300 out · list price + 10% · identity removed every time', 156, 1000, { font: F.mono, weight: 500, size: 20, color: C.ink3, alpha: seg(t, 8.5, 9) });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Every model.', 'One balance.', 'glim.run/chat', 'switch models mid-conversation');
+  wipes(t, [12.3]);
+}
+
+// 26 (video 15s): from $0.000064 a message
+const CHEAP = [['Claude Fable 5', 0.033], ['GPT-6.2 Astra', 0.0264], ['Claude Sonnet 5.5', 0.0066], ['Gemini 4 Hydrogen', 0.00495], ['Grok 4.7', 0.0044], ['DeepSeek V4 Pro', 0.001317], ['Claude Haiku 5.5', 0.00033], ['GLM 5.3 Flash', 0.0000644]];
+function v26(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    txt('ONE MESSAGE  ·  500 TOKENS IN, 500 OUT', 156, 170, { font: F.mono, weight: 600, size: 24, ls: 5, color: C.ink2, alpha: seg(t, .3, .7) });
+    const k = Math.min(CHEAP.length - 1, Math.floor(seg(t, .8, 7.5) * CHEAP.length)), cur = CHEAP[k];
+    const big = cur[1] < .001 ? '$' + cur[1].toFixed(6) : '$' + cur[1].toFixed(4);
+    txt(big, 150, 380, { font: F.mono, weight: 600, size: 130, color: k === CHEAP.length - 1 ? C.red : C.ink, alpha: seg(t, .6, 1) });
+    txt(cur[0], 156, 470, { font: F.sans, weight: 500, size: 40, color: C.ink2, alpha: seg(t, .6, 1) });
+    const bx = 156, by = 560, bw = W - 312, mx = Math.log10(0.05), mn = Math.log10(0.00003);
+    CHEAP.forEach(([n, c], i) => { const y = by + i * 52, p = seg(t, .8 + i * (6.7 / CHEAP.length), 1.4 + i * (6.7 / CHEAP.length)); if (p <= 0) return;
+      const w = bw * .62 * (Math.log10(c) - mn) / (mx - mn) * eo(p); ctx.fillStyle = i === CHEAP.length - 1 ? C.red : i === k ? C.ink : 'rgba(22,22,19,.25)'; ctx.fillRect(bx + 330, y - 22, w, 26);
+      txt(n, bx, y, { font: F.mono, weight: 500, size: 22, color: C.ink2, alpha: p }); txt(c < .001 ? '$' + c.toFixed(6) : '$' + c.toFixed(4), bx + 340 + w, y, { font: F.mono, weight: 600, size: 20, alpha: p }); });
+    txt('Glim prices, list + 10%, 30 Nov 2026 (log scale)', 156, 1000, { font: F.mono, weight: 500, size: 18, color: C.ink3, alpha: seg(t, 7.5, 8) });
+    caption([[['From $0.000064', C.red]], ['a message.']], 1110, 300, 8.3, t, { size: 88, out: 11.9 });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Pay per message.', 'No subscription.', 'glim.run', 'top up with USDC · no minimum');
+  wipes(t, [12.3]);
+}
+
+// 27 (video 15s): prices follow providers daily
+const DAILY = [['Claude Sonnet 5.5', '2.00 / 10.00', '2.20 / 11.00'], ['GPT-6.2 Sol', '2.00 / 10.00', '2.20 / 11.00'], ['Gemini 4 Hydrogen', '1.50 / 7.50', '1.65 / 8.25'], ['DeepSeek V4 Pro', '0.888 / 1.51', '0.977 / 1.66'], ['MiniMax M3.1 Flash', '0.15 / 0.60', '0.165 / 0.66'], ['GLM 5.3 Flash', '0.036 / 0.082', '0.039 / 0.090']];
+function v27(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    caption([['Providers change'], ['their prices.'], [['We follow, daily.', C.red]]], 150, 250, .3, t, { size: 96, out: 11.9 });
+    sub('Every night Glim checks each model', 156, 540, seg(t, 1.2, 1.6), 30); sub('against the provider’s list price.', 156, 582, seg(t, 1.3, 1.7), 30); sub('A higher real cost? You pay that + 10%.', 156, 624, seg(t, 1.4, 1.8), 30);
+    const hh = Math.floor(seg(t, 1, 3.4) * 41), clock = `01:${String(hh).padStart(2, '0')} UTC`;
+    txt('PRICE CHECK', 156, 760, { font: F.mono, weight: 600, size: 22, ls: 6, color: C.ink2, alpha: seg(t, 1, 1.4) });
+    txt(clock, 150, 860, { font: F.mono, weight: 600, size: 96, alpha: seg(t, 1, 1.4) });
+    const sx = 1000, sy = 150, sw = 780, sh = 760; slip(sx, sy, sw, sh); slipHead(sx + 46, sy + 64, 'NIGHTLY PRICE CHECK', 'list → on Glim, USD per 1M tokens');
+    perf(sy + 118, 1, sx + 36, sx + sw - 36);
+    DAILY.forEach(([n, l, g], i) => { const y = sy + 190 + i * 92, p = seg(t, 3.5 + i * .55, 3.8 + i * .55); if (p <= 0) return;
+      const upd = i === 4, flash = upd ? seg(t, 7.2, 7.5) * (1 - seg(t, 8.6, 9.4)) : 0;
+      if (flash > 0) { ctx.fillStyle = `rgba(210,63,39,${.12 * flash})`; ctx.fillRect(sx + 20, y - 40, sw - 40, 78); }
+      txt(n, sx + 46, y, { font: F.mono, weight: 600, size: 24, alpha: p }); txt(l + '  →  ' + g, sx + 46, y + 30, { font: F.mono, weight: 500, size: 19, color: C.ink2, alpha: p });
+      const ok = seg(t, 3.9 + i * .55, 4.1 + i * .55); txt(upd && t > 7.2 ? 'UPDATED' : '✓ MATCHES', sx + sw - 46, y + 14, { font: F.mono, weight: 600, size: 20, ls: 3, color: upd && t > 7.2 ? C.red : C.ink3, align: 'right', alpha: ok });
+      if (i < DAILY.length - 1) perf(y + 50, .5 * p, sx + 36, sx + sw - 36); });
+    ctx.restore();
+    stamp(1640, 870, 9.4, t, 'NEVER BELOW COST', null, { size: 32, rot: -7 });
+  }
+  endCard(t, 12.4, 'Priced in the open.', 'Checked every night.', 'glim.run/pricing', 'list price + 10% · on every receipt');
+  wipes(t, [12.3]);
+}
+
+// 28 (video 15s): image generation
+function v28(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    const q = 'a lighthouse at dusk, risograph print', n = Math.floor(seg(t, .6, 2.4) * q.length);
+    caption([['Ask for'], [['a picture.', C.red]]], 150, 190, .3, t, { size: 96, out: 11.9 });
+    box(150, 360, 780, 84, { stroke: 'rgba(22,22,19,.25)' }); txt('PROMPT', 180, 412, { font: F.mono, weight: 600, size: 20, ls: 4, color: C.red }); txt(q.slice(0, n), 300, 414, { font: F.sans, weight: 500, size: 30 });
+    // print the image line by line
+    const pr = seg(t, 2.8, 7.2);
+    printDots((c, w, h) => { const x0 = Math.floor(w * .54), y0 = Math.floor(h * .14), pw = Math.floor(w * .38), ph = Math.floor(h * .56), rows = Math.floor(ph * pr);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < pw; x++) { const u = x / pw, vv = y / ph, horizon = .66, sea = vv > horizon, tower = Math.abs(u - .3) < .035 && vv > .3 && vv < horizon, lamp = Math.hypot(u - .3, vv - .28) < .045, beam = vv > .22 && vv < .34 && u > .3 && Math.abs(vv - .28) < (u - .3) * .25;
+        let a = .05 + noise2(u * 10, vv * 10) * .1, col = '90,63,201';
+        if (sea) { a = .25 + Math.sin(u * 40 + vv * 30) * .1 + (vv - horizon) * .8; col = '90,63,201'; }
+        if (beam) { a = .35; col = '210,63,39'; } if (tower) { a = .85; col = '22,22,19'; } if (lamp) { a = .9; col = '210,63,39'; }
+        c.fillStyle = `rgba(${col},${Math.min(.9, a)})`; c.fillRect(x0 + x, y0 + y, 1, 1); } }, 1);
+    ctx.strokeStyle = 'rgba(22,22,19,.25)'; ctx.lineWidth = 2; ctx.strokeRect(W * .54, H * .14, W * .38, H * .56);
+    if (pr > 0 && pr < 1) { ctx.fillStyle = C.red; ctx.fillRect(W * .54, H * .14 + H * .56 * pr - 2, W * .38, 4); }
+    // receipt
+    const ry = 520, rp = seg(t, 7.4, 7.8); if (rp > 0) { ctx.save(); ctx.globalAlpha *= rp; slip(150, ry, 780, 380); slipHead(196, ry + 64, 'RECEIPT', 'nano-banana-2.1 · 1 image');
+      perf(ry + 118, 1, 186, 894);
+      [['HELD', '$0.216975'], ['LIST (ESTIMATE)', '$0.0387'], ['YOU PAID (ESTIMATE)', '$0.04257']].forEach(([k, vv], i) => row(196, ry + 180 + i * 62, 688, k, vv, { vs: i === 2 ? 32 : 26, alpha: seg(t, 7.8 + i * .3, 8.1 + i * .3), color: i === 2 ? C.red : C.ink }));
+      txt('final cost comes from the provider’s reported usage, +10%', 196, ry + 352, { font: F.mono, weight: 500, size: 17, color: C.ink3 }); ctx.restore(); }
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'Images too.', 'Six models, one balance.', 'glim.run/chat', 'Nano Banana · GPT Image · from $0.011');
+  wipes(t, [12.3]);
+}
+
+// 29 (video 15s): curl and go
+const CURL = ['curl https://glim.run/v1/chat/completions \\', '  -H "Authorization: Bearer $GLIM_API_KEY" \\', '  -H "Content-Type: application/json" \\', '  -d \'{"model": "deepseek-v4-pro",', '       "messages": [{"role": "user", "content": "Hi"}]}\''];
+const RESP = ['{', '  "model": "deepseek-v4-pro",', '  "choices": [{ "message": { "content": "Hi! How can I help?" } }],', '  "usage": { "prompt_tokens": 31, "completion_tokens": 142 },', '  "glim": { "cost": 0.000266, "list": 0.000242, "held": 0.026552 }', '}'];
+function v29(t) {
+  const v = vis(t, .2, 12.3); if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v;
+    caption([['One request.'], [['One receipt.', C.red]]], 150, 150, .3, t, { size: 80, out: 11.9 });
+    const px = 150, py = 300, pw = W - 300, ph = 690;
+    ctx.save(); ctx.shadowColor = 'rgba(60,50,30,.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18; ctx.fillStyle = '#1b1b18'; ctx.fillRect(px, py, pw, ph); ctx.restore();
+    ctx.fillStyle = '#2a2a26'; ctx.fillRect(px, py, pw, 46); [0, 1, 2].forEach(i => { ctx.fillStyle = i ? '#8a8a82' : C.red; ctx.fillRect(px + 22 + i * 24, py + 17, 12, 12); });
+    txt('terminal', px + pw / 2, py + 30, { font: F.mono, weight: 500, size: 17, ls: 2, color: '#aaa9a0', align: 'center' });
+    const total = CURL.reduce((a, l) => a + l.length + 1, 0); let budget = Math.floor(seg(t, .9, 4.8) * total);
+    CURL.forEach((l, i) => { const n = Math.max(0, Math.min(l.length, budget)); budget -= l.length + 1; const y = py + 100 + i * 40;
+      txt((i ? '' : '$ ') + l.slice(0, n), px + 36, y, { font: F.mono, weight: 500, size: 25, color: i === 0 ? '#ecebe4' : '#cfcdc4' }); });
+    RESP.forEach((l, i) => { const p = seg(t, 5.4 + i * .3, 5.6 + i * .3); if (p <= 0) return; const y = py + 340 + i * 44, g = l.includes('"glim"');
+      if (g) { ctx.fillStyle = `rgba(210,63,39,${.3 * seg(t, 7.4, 7.8)})`; ctx.fillRect(px + 24, y - 32, pw - 48, 44); }
+      txt(l, px + 36, y, { font: F.mono, weight: g ? 600 : 500, size: 25, color: g ? '#ffb4a3' : '#ecebe4', alpha: p }); });
+    const lp = seg(t, 8, 8.4);
+    txt('cost = list + 10%   ·   held = worst case, released after the reply', px + 36, py + ph - 30, { font: F.mono, weight: 500, size: 20, color: '#aaa9a0', alpha: lp });
+    ctx.restore();
+  }
+  endCard(t, 12.4, 'OpenAI-compatible.', 'Receipts built in.', 'glim.run/v1', 'docs: glim.run/docs');
+  wipes(t, [12.3]);
+}
+
 const POSTS = {
+  20: { title: '39 MODELS  ·  11 MAKERS', dur: 1, still: true, draw: () => p20() },
+  21: { title: 'NO SIGN-UP', dur: 1, still: true, draw: () => p21() },
+  22: { title: 'YOUR CHATS, YOUR DEVICE', dur: 1, still: true, draw: () => p22() },
+  23: { title: 'IMAGE MODELS', dur: 1, still: true, draw: () => p23() },
+  24: { title: 'ANATOMY OF A RECEIPT', dur: 1, still: true, draw: () => p24() },
+  25: { title: 'SAME QUESTION, FIVE MODELS', dur: 15, draw: v25, cues: { ticks: [[.6, 2.4]], stamps: [], whoosh: [12.3], pings: [4.4, 5.3, 6.2, 7.1, 8.0], beatFrom: 2.8, end: 12.4 } },
+  26: { title: 'COST PER MESSAGE', dur: 15, draw: v26, cues: { ticks: [[.6, 2.4]], stamps: [8.3], whoosh: [12.3], pings: [1.6, 2.4, 3.3, 4.1, 5.0, 5.8, 6.6, 7.4], beatFrom: 2.8, end: 12.4 } },
+  27: { title: 'NIGHTLY PRICE CHECK', dur: 15, draw: v27, cues: { ticks: [[.6, 2.4]], stamps: [9.4], whoosh: [12.3], pings: [3.9, 4.45, 5.0, 5.55, 6.1, 6.65, 7.2], beatFrom: 2.8, end: 12.4 } },
+  28: { title: 'IMAGE MODELS', dur: 15, draw: v28, cues: { ticks: [[.6, 2.4], [2.8, 7.2]], stamps: [], whoosh: [12.3], pings: [7.8, 8.1, 8.4], beatFrom: 2.8, end: 12.4 } },
+  29: { title: 'API', dur: 15, draw: v29, cues: { ticks: [[.9, 4.8]], stamps: [], whoosh: [12.3], pings: [5.4, 7.4], beatFrom: 4.8, end: 12.4 } },
   2: { title: 'WHAT THE MODEL SEES', dur: 1, still: true, draw: () => post2() },
   3: { title: 'THREE STEPS', dur: 16, draw: post3, cues: { ticks: [[.4, 2.2], [5.3, 7], [10.3, 11.9]], stamps: [3.2, 8.55], whoosh: [5.05, 10.05, 14.15], pings: [7.4, 7.6, 7.8, 8.0, 8.2], beatFrom: 5.2, end: 14.3 } },
   4: { title: 'PRICED IN THE OPEN', dur: 1, still: true, draw: () => post4() },
@@ -524,6 +750,7 @@ async function soundtrack() {
 }
 
 window.ready = (async () => {
+  await logosReady;
   await Promise.all(['700 100px "Archivo Narrow"', '600 30px "IBM Plex Mono"', '500 30px "IBM Plex Mono"', '500 30px "IBM Plex Sans"'].map(f => document.fonts.load(f)));
   render(0);
 })();
