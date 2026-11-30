@@ -1,9 +1,11 @@
 // Deposit network configuration: separate from the token chain, falling back to it when unset.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { HDKey } from 'viem/accounts';
+import { mnemonicToSeedSync } from '@scure/bip39';
 import { loadConfig } from '../src/config.js';
 
-const XPUB = 'xpub-placeholder';
+const XPUB = HDKey.fromMasterSeed(mnemonicToSeedSync('test test test test test test test test test test test junk')).derive("m/44'/60'/0'").publicExtendedKey;
 
 test('deposits fall back to the main chain settings', () => {
   const cfg = loadConfig({ SESSION_SECRET: 's', RPC_URL: 'https://rpc.elysium.example', USDC_ADDRESS: '0x1111111111111111111111111111111111111111', DEPOSIT_XPUB: XPUB });

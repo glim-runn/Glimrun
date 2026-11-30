@@ -1,12 +1,30 @@
 // Runtime configuration from the environment. Anything not set is reported as disabled; nothing is faked.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HDKey } from 'viem/accounts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SERVER_ROOT = path.resolve(here, '..');
 
 const num = (v, d) => (v === undefined || v === '' ? d : Number(v));
 const str = v => (v === undefined || v === '' ? null : String(v));
+
+// DEPOSIT_XPUB pasted from a phone often picks up spaces, line breaks or quotes. Base58 has none of those, so strip
+// them, then make sure it really is a public extended key. A private key (xprv) or a broken value turns deposits
+// off with a clear log line instead of failing every sign-in.
+export function cleanXpub(v, warn = msg => console.error(msg)) {
+  if (v === undefined || v === null || v === '') return null;
+  const x = String(v).replace(/[\s"'`]/g, '');
+  if (/^[xtyzuv]prv/i.test(x)) { warn('DEPOSIT_XPUB is a PRIVATE key (xprv). Never put it on the server. Deposits are OFF until it is replaced with the xpub.'); return null; }
+  try {
+    const k = HDKey.fromExtendedKey(x);
+    if (k.privateKey) throw new Error('private key');
+    return x;
+  } catch (e) {
+    warn(`DEPOSIT_XPUB is not a valid xpub (${e.message}). Deposits are OFF until it is fixed in server/.env.`);
+    return null;
+  }
+}
 
 export function loadConfig(env = process.env) {
   const cfg = {
@@ -23,7 +41,7 @@ export function loadConfig(env = process.env) {
       rpcUrl: str(env.RPC_URL),
       usdc: str(env.USDC_ADDRESS),
       usdcDecimals: num(env.USDC_DECIMALS, 6),
-      depositXpub: str(env.DEPOSIT_XPUB),
+      depositXpub: cleanXpub(env.DEPOSIT_XPUB),
       confirmations: num(env.DEPOSIT_CONFIRMATIONS, 12),
       startBlock: str(env.CHAIN_START_BLOCK) ? BigInt(env.CHAIN_START_BLOCK) : null,
       glimToken: str(env.GLIM_TOKEN_ADDRESS),

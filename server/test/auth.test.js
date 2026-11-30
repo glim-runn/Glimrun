@@ -57,3 +57,21 @@ test('API keys: create shows the secret once, verify works, revoke stops it', as
   assert.equal((await ctx.app.request('/api/keys/' + created.key.id, { method: 'DELETE', headers: { cookie } })).status, 200);
   assert.equal((await ctx.app.request('/v1/balance', { headers: { authorization: 'Bearer ' + created.secret } })).status, 401);
 });
+
+test('DEPOSIT_XPUB pasted with spaces, newlines or quotes still works; broken or private keys turn deposits off', async () => {
+  const { cleanXpub } = await import('../src/config.js');
+  const seed = mnemonicToSeedSync('test test test test test test test test test test test junk');
+  const node = HDKey.fromMasterSeed(seed).derive("m/44'/60'/0'");
+  const xpub = node.publicExtendedKey;
+  const messy = `"${xpub.slice(0, 40)} \n ${xpub.slice(40)}"`;
+  const warns = [];
+  assert.equal(cleanXpub(messy, w => warns.push(w)), xpub);
+  assert.equal(cleanXpub('xpub123 not valid', w => warns.push(w)), null);
+  assert.equal(cleanXpub(node.privateExtendedKey, w => warns.push(w)), null);
+  assert.equal(warns.length, 2);
+  assert.match(warns[1], /PRIVATE/);
+  // End to end: a messy xpub in the environment still gives a signed-in user a deposit address.
+  const ctx = makeApp({ env: { DEPOSIT_XPUB: messy } });
+  const r = await signIn(ctx);
+  assert.match(r.body.depositAddress, /^0x[0-9a-fA-F]{40}$/);
+});
