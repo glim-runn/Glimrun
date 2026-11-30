@@ -36,7 +36,9 @@ else
   read -rp  "    DEPOSIT_XPUB (xpub6...): " XPUB
   read -rsp "    Anthropic API key (optional, press Enter to skip): " AN_KEY; echo
   [ -n "$OR_KEY" ] || { echo "An OpenRouter key is required."; exit 1; }
+  XPUB="$(printf '%s' "$XPUB" | tr -d "[:space:]\"'\`")"
   case "$XPUB" in xpub*) ;; *) echo "DEPOSIT_XPUB must start with xpub."; exit 1;; esac
+  [ "${#XPUB}" = 111 ] || { echo "DEPOSIT_XPUB must be 111 characters (this one has ${#XPUB}). Copy only the xpub6... line."; exit 1; }
   umask 077
   cat > "$ENV" <<CONF
 PORT=8787
