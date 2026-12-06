@@ -12,7 +12,7 @@
 (() => {
 const GLIM_FEE = 0.10;
 const PRICE_SOURCE = 'OpenRouter and Anthropic list prices';
-const LIST_CHECKED = '5 December 2026';
+const LIST_CHECKED = '6 December 2026';
 const IMAGE_TOKENS = 1290;
 const M = [
   { name: 'Claude Fable 5.2', kind: 'chat', maker: 'Anthropic', lin: 8.0, lout: 40.0, pin: 8.8, pout: 44.0, ctx: 1000000, route: 'anthropic', upstreamId: 'anthropic/claude-fable-5.2', anthropicId: 'claude-fable-5-2' },
@@ -34,11 +34,11 @@ const M = [
   { name: 'Gemini 3.8 Flash', kind: 'chat', maker: 'Google', lin: 0.825, lout: 4.125, pin: 0.9075, pout: 4.5375, ctx: 1048576, route: 'upstream', upstreamId: 'google/gemini-3.8-flash', anthropicId: null },
   { name: 'Grok 4.7', kind: 'chat', maker: 'xAI', lin: 2.0, lout: 6.0, pin: 2.2, pout: 6.6, ctx: 500000, route: 'upstream', upstreamId: 'x-ai/grok-4.7', anthropicId: null },
   { name: 'Grok 4.20', kind: 'chat', maker: 'xAI', lin: 1.25, lout: 2.5, pin: 1.375, pout: 2.75, ctx: 2000000, route: 'upstream', upstreamId: 'x-ai/grok-4.20', anthropicId: null },
-  { name: 'DeepSeek V4 Pro', kind: 'chat', maker: 'DeepSeek', lin: 0.54432, lout: 1.5427, pin: 0.598752, pout: 1.69697, ctx: 1048576, route: 'upstream', upstreamId: 'deepseek/deepseek-v4-pro', anthropicId: null },
+  { name: 'DeepSeek V4 Pro', kind: 'chat', maker: 'DeepSeek', lin: 0.89, lout: 1.5069, pin: 0.979, pout: 1.65759, ctx: 1048576, route: 'upstream', upstreamId: 'deepseek/deepseek-v4-pro', anthropicId: null },
   { name: 'DeepSeek V4.1 Flash', kind: 'chat', maker: 'DeepSeek', lin: 0.0503, lout: 0.48, pin: 0.05533, pout: 0.528, ctx: 1048576, route: 'upstream', upstreamId: 'deepseek/deepseek-v4.1-flash', anthropicId: null },
   { name: 'Qwen4 Max', kind: 'chat', maker: 'Alibaba', lin: 1.425, lout: 4.275, pin: 1.5675, pout: 4.7025, ctx: 1000000, route: 'upstream', upstreamId: 'qwen/qwen4-max', anthropicId: null },
   { name: 'Qwen3.8 Flash', kind: 'chat', maker: 'Alibaba', lin: 0.15, lout: 0.47, pin: 0.165, pout: 0.517, ctx: 1000000, route: 'upstream', upstreamId: 'qwen/qwen3.8-flash', anthropicId: null },
-  { name: 'Kimi K3.1 Pro', kind: 'chat', maker: 'Moonshot', lin: 0.253, lout: 8.8, pin: 0.2783, pout: 9.68, ctx: 1048576, route: 'upstream', upstreamId: 'moonshotai/kimi-k3.1-pro', anthropicId: null },
+  { name: 'Kimi K3.1 Pro', kind: 'chat', maker: 'Moonshot', lin: 0.253, lout: 8.1, pin: 0.2783, pout: 8.91, ctx: 1048576, route: 'upstream', upstreamId: 'moonshotai/kimi-k3.1-pro', anthropicId: null },
   { name: 'Kimi K3', kind: 'chat', maker: 'Moonshot', lin: 0.192, lout: 15.9, pin: 0.2112, pout: 17.49, ctx: 1048576, route: 'upstream', upstreamId: 'moonshotai/kimi-k3', anthropicId: null },
   { name: 'GLM 5.3 Prime', kind: 'chat', maker: 'Zhipu', lin: 1.68, lout: 5.28, pin: 1.848, pout: 5.808, ctx: 1000000, route: 'upstream', upstreamId: 'z-ai/glm-5.3-prime', anthropicId: null },
   { name: 'GLM 5.3 Flash', kind: 'chat', maker: 'Zhipu', lin: 0.15, lout: 0.5, pin: 0.165, pout: 0.55, ctx: 1048576, route: 'upstream', upstreamId: 'z-ai/glm-5.3-flash', anthropicId: null },
